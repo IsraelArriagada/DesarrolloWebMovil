@@ -1,0 +1,27 @@
+# PR 10 — Broker de mensajería (RabbitMQ con STOMP)
+#   docker compose up -d
+# STOMP en localhost:61613 — panel web en http://localhost:15672
+# Usuario/clave por defecto: craftbeer / craftbeer123
+# (cámbialos: STOMP_USUARIO=yo STOMP_CLAVE=otra docker compose up -d)
+
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    hostname: craftbeer-rabbit   # fijo, para que los mensajes persistentes sobrevivan al reinicio
+    environment:
+      RABBITMQ_DEFAULT_USER: ${STOMP_USUARIO:-craftbeer}
+      RABBITMQ_DEFAULT_PASS: ${STOMP_CLAVE:-craftbeer123}
+    volumes:
+      - ./rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+      - rabbitmq-datos:/var/lib/rabbitmq
+    ports:
+      - "61613:61613"   # STOMP
+      - "15672:15672"   # panel de administración
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  rabbitmq-datos:
