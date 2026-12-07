@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prueba de identidades técnicas y mínimo privilegio (mejora C5).
+"""Prueba de identidades técnicas y mínimo privilegio (mejora C5, ADR-003).
 Corre DENTRO de la red interna de Docker, porque los servicios no publican puertos:
     docker compose --profile test run --rm tester
 Llama directo a cada microservicio con la clave de distintos servicios y verifica que solo el
@@ -10,7 +10,11 @@ import json, os, sys, urllib.error, urllib.request
 try: sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception: pass
 
-KEYS = {n: os.environ[f"SVC_{n.upper()}_KEY"] for n in ("orders", "payments", "delivery", "graphql")}
+def clave(n):
+    ruta = f"/run/secrets/SVC_{n.upper()}_KEY"   # Docker secret montado solo en el contenedor tester
+    return open(ruta).read().strip() if os.path.exists(ruta) else os.environ[f"SVC_{n.upper()}_KEY"]
+
+KEYS = {n: clave(n) for n in ("orders", "payments", "delivery", "graphql")}
 KEYS["falsa"] = "clave-inventada-que-no-existe"
 NO_EXISTE = 999999999
 ok = total = 0

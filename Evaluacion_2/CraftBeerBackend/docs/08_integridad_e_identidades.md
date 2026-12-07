@@ -1,16 +1,17 @@
-# Arquitectura — CraftBeerBackend (versión mejorada)
+# Módulo 8 — Integridad del pago e identidades técnicas (recuperación)
 
-Los diagramas están en Mermaid: GitHub los muestra como imagen al abrir este archivo.
+Complementa `02_uml_y_limites.md` y `uml/`. Decisiones: ADR-002 (outbox) y ADR-003 (identidades). Los diagramas están en Mermaid y GitHub los muestra como imagen.
 
 ## 1. Componentes y límites de microservicios
 
 ```mermaid
 flowchart LR
-    U[Cliente web / móvil] -->|HTTPS + JWT| GW
-    PSP[Pasarela de pago] -->|webhook firmado HMAC| GW
+    U[Navegador] -->|:8080| WEB[web nginx<br/>frontend + /api/v1]
+    PSP[Pasarela de prueba :5100] -->|webhook firmado HMAC| GW
+    WEB --> GW
 
-    subgraph Red interna Docker
-      GW[API Gateway<br/>Ocelot · JWT · rate limit<br/>elimina X-User-*/X-Service-Key]
+    GW[API Gateway<br/>Ocelot · JWT · rate limit por IP<br/>elimina X-User-*/X-Service-Key]
+    subgraph BK["Red backend (internal, sin puertos)"]
       GQL[GraphQL Gateway<br/>HotChocolate · DataLoader]
       CLI[Clients + Auth]
       INV[Inventory]
@@ -18,7 +19,7 @@ flowchart LR
       PAY[Payments<br/>+ worker Outbox]
       DEL[Delivery]
       NOT[Notifications<br/>+ worker de correo]
-      subgraph Oracle 21c XE · un esquema por servicio
+      subgraph ORA["Oracle 21c XE: un esquema por servicio"]
         DCLI[(CLIENTS)]
         DINV[(INVENTORY)]
         DORD[(ORDERS)]
@@ -72,7 +73,7 @@ sequenceDiagram
     P->>O: PEDIDO_PAGADO
     P->>I: RESERVA_CONFIRMAR
     P-xD: DESPACHO_CREAR / BOLETA_NOTIFICAR (servicio caído)
-    Note over P,D: el evento queda PENDIENTE; el worker reintenta 5 s, 10 s, 20 s… (máx. 5 min)
+    Note over P,D: el evento queda PENDIENTE y el worker reintenta 5 s, 10 s, 20 s… (máx. 5 min)
     P->>D: reintento exitoso → ENVIADO
 ```
 
@@ -106,17 +107,5 @@ stateDiagram-v2
 
 Las claves se comparan en tiempo constante (`CryptographicOperations.FixedTimeEquals`). La prueba es `scripts/prueba_identidades.py`.
 
-## 5. Secretos por contenedor (mínimo privilegio)
-
-| Contenedor | Secretos que recibe |
-|---|---|
-| gateway | `JWT_SECRET`, `GATEWAY_INTERNAL_TOKEN` |
-| graphql | `GATEWAY_INTERNAL_TOKEN`, `SVC_GRAPHQL_KEY` |
-| clients | su clave de BD, `JWT_SECRET`, `SEED_ADMIN_PWD`, claves de orders y payments |
-| inventory | su clave de BD, claves de orders, payments y graphql |
-| orders | su clave de BD, su propia clave y las de payments, delivery y graphql |
-| payments | su clave de BD, su propia clave, `WEBHOOK_SECRET` |
-| delivery | su clave de BD, su propia clave, clave de payments |
-| notifications | su clave de BD, clave de payments |
-
-Antes, los 9 contenedores recibían el `.env` completo. Por ejemplo, Notifications conocía el `JWT_SECRET` y podía fabricar tokens de administrador. La prueba es `scripts/verificar_secretos.py`.
+## 5. Secretos por contenedor
+Los secretos son Docker secrets (`/run/secrets/<NOMBRE>`, generados por `scripts/gen_secrets.py`); el detalle de cada uno está en `docs/05_rutas_y_secretos.md`. En la recuperación se retiraron además las claves de servicio que un contenedor montaba sin necesitarlas, de modo que cada uno monta solo su propia clave y las de quienes lo pueden llamar. La prueba es `scripts/verificar_secretos.py`.

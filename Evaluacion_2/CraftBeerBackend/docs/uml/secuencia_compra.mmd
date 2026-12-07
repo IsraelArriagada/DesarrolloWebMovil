@@ -1,0 +1,52 @@
+%% Módulo 3 — Secuencia del flujo representativo: compra, pago y despacho
+%% Actualizado en la recuperación: Idempotency-Key, transacción del pedido y outbox de pagos (ADR-002/003)
+sequenceDiagram
+  autonumber
+  actor U as Cliente (navegador)
+  participant W as web/nginx
+  participant G as API Gateway
+  participant O as orders
+  participant C as clients
+  participant I as inventory
+  participant PA as payments
+  participant PP as Pasarela (proveedor)
+  participant D as delivery
+  participant N as notifications
+
+  U->>W: POST /api/v1/orders {items:[id,cant], dirección, km, +18} + Idempotency-Key
+  W->>G: proxy (X-Real-IP)
+  G->>G: valida JWT, descarta X-User-*/X-Service-Key, inyecta identidad
+  G->>O: POST /orders (X-Gateway-Token, X-User-Id, X-User-Role)
+  opt clave ya usada por este cliente
+    O-->>U: 200 mismo pedido (reutilizado, sin nueva reserva)
+  end
+  O->>C: GET /clients/{id}/eligibility (X-Service-Key orders)
+  C-->>O: elegible (edad ≥ 18, activo)
+  O->>I: POST /stock/reservations (SP atómico, FOR UPDATE, 15 min)
+  alt sin stock
+    I-->>O: 409 SIN_STOCK
+    O-->>U: 409
+  else reservado
+    I-->>O: precios oficiales
+    O->>O: TRANSACCIÓN: SP_CREAR_PEDIDO (subtotal + envío = total) + detalle + clave idempotencia
+    O-->>U: 201 {total calculado por servidor, PENDIENTE_PAGO}
+  end
+  U->>G: POST /payments {idPedido}
+  G->>PA: identidad verificada
+  PA->>O: GET /orders/{id} (monto oficial)
+  PA-->>U: checkoutUrl (monto = total del pedido)
+  U->>PP: checkout → Aprobar
+  PP->>G: POST /payments/webhook + X-Signature (HMAC WEBHOOK_SECRET)
+  G->>PA: webhook
+  PA->>PA: verifica firma, monto y estado
+  PA->>PA: TRANSACCIÓN: SP_CONFIRMAR_PAGO (idempotente, txId único) + 4 eventos OUTBOX_EVENTO
+  PA->>O: PEDIDO_PAGADO (solo payments puede fijar PAGADO)
+  PA->>I: RESERVA_CONFIRMAR (solo payments)
+  PA->>D: DESPACHO_CREAR (idempotente por pedido)
+  PA->>N: BOLETA_NOTIFICAR
+  alt un servicio no responde
+    Note over PA,N: el evento queda PENDIENTE y el worker reintenta 5 s, 10 s, 20 s… (máx. 5 min). Visible en GET /admin/outbox
+  end
+  PA-->>PP: 200 confirmado + N° boleta + efectosPendientes
+  PP-->>U: 303 → /cuenta.html?pedido=…&pago=ok
+  Note over D: Entrega solo con edadVerificada=true (Ley 19.925)

@@ -1,11 +1,33 @@
-# Despliegue reproducible:
-#   python scripts/generar_env.py      (crea .env con secretos aleatorios; no se sube a git)
-#   docker compose up --build
-# Solo el API Gateway publica puerto (5000). Servicios y Oracle quedan en la red interna.
+# Despliegue reproducible de Craft & Beer (Caso 10).
+#   python scripts/gen_secrets.py     # 1 vez: crea ./secrets/* y .env (no se versionan)
+#   docker compose up --build -d      # primera vez Oracle tarda ~2-3 min en crear los esquemas
+#   python scripts/smoke_test.py      # pruebas de integración + evidencia
 #
-# Mejora C5 (mínimo privilegio en secretos): antes TODOS los contenedores recibían el .env completo
-# (env_file). Ahora cada servicio recibe solo los secretos que usa. Compose los toma del .env por
-# interpolación; ${VAR:?...} hace fallar el arranque con un mensaje claro si falta alguno.
+# Fronteras de red:
+#   - edge     : web (frontend + proxy /api), pasarela de prueba y API Gateway.
+#   - backend  : internal: true -> sin salida a Internet ni puertos publicados. Microservicios,
+#                GraphQL Gateway y Oracle solo son alcanzables desde el API Gateway / entre sí.
+# Puertos publicados en el host: SOLO 8080 (web) y 5100 (pasarela de prueba = "proveedor externo").
+#
+# Secretos: Docker secrets, un archivo por secreto. Cada contenedor monta únicamente los que usa
+# (mínimo privilegio). Ningún secreto va en variables de entorno, imágenes ni en el repositorio.
+
+x-dotnet-health: &dotnet-health
+  # La imagen aspnet no trae curl: se consulta /health con bash y /dev/tcp.
+  # Los servicios responden "Healthy" solo si además pueden abrir conexión con su esquema Oracle.
+  test: ["CMD", "bash", "-c", 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf "GET /health HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3 && grep -q Healthy <&3']
+  interval: 10s
+  timeout: 5s
+  retries: 12
+  start_period: 20s
+
+x-svc: &svc
+  restart: on-failure
+  networks: [backend]
+  healthcheck: *dotnet-health
+  depends_on:
+    oracle: { condition: service_healthy }
+
 x-urls: &urls
   ORACLE_HOST: oracle
   INVENTORY_URL: http://inventory:8080
@@ -13,126 +35,166 @@ x-urls: &urls
   ORDERS_URL: http://orders:8080
   DELIVERY_URL: http://delivery:8080
   NOTIFICATIONS_URL: http://notifications:8080
-  GATEWAY_INTERNAL_TOKEN: ${GATEWAY_INTERNAL_TOKEN:?falta GATEWAY_INTERNAL_TOKEN en .env}
-
-x-svc: &svc
-  restart: on-failure
-  depends_on:
-    oracle: { condition: service_healthy }
 
 services:
   oracle:
     image: gvenzl/oracle-xe:21-slim
+    networks: [backend]
     environment:
-      ORACLE_PASSWORD: ${ORACLE_PWD:?falta ORACLE_PWD en .env}
-      # el script de init crea un usuario/esquema por servicio con estas claves
-      DB_CLIENTS_PWD: ${DB_CLIENTS_PWD:?falta DB_CLIENTS_PWD}
-      DB_INVENTORY_PWD: ${DB_INVENTORY_PWD:?falta DB_INVENTORY_PWD}
-      DB_ORDERS_PWD: ${DB_ORDERS_PWD:?falta DB_ORDERS_PWD}
-      DB_PAYMENTS_PWD: ${DB_PAYMENTS_PWD:?falta DB_PAYMENTS_PWD}
-      DB_DELIVERY_PWD: ${DB_DELIVERY_PWD:?falta DB_DELIVERY_PWD}
-      DB_NOTIFICATIONS_PWD: ${DB_NOTIFICATIONS_PWD:?falta DB_NOTIFICATIONS_PWD}
+      ORACLE_PASSWORD_FILE: /run/secrets/ORACLE_PWD
+    secrets: [ORACLE_PWD, DB_CLIENTS_PWD, DB_INVENTORY_PWD, DB_ORDERS_PWD, DB_PAYMENTS_PWD, DB_DELIVERY_PWD, DB_NOTIFICATIONS_PWD]
     volumes:
       - ./db/init:/container-entrypoint-initdb.d:ro
       - ./db/schemas:/opt/oracle/schemas:ro
-      - oradata:/opt/oracle/oradata   # persistencia: los datos sobreviven a reinicios
+      - oradata:/opt/oracle/oradata
     healthcheck:
-      test: ["CMD", "healthcheck.sh"]
+      # healthcheck.sh solo dice que la BD está abierta; además se exige el marcador que escribe
+      # db/init/01_users.sh al terminar de crear TODOS los esquemas (antes los servicios podían
+      # arrancar con la BD abierta pero sin tablas).
+      test: ["CMD-SHELL", "healthcheck.sh && test -f /opt/oracle/oradata/SCHEMAS_READY"]
       interval: 15s
       timeout: 10s
-      retries: 30
+      retries: 40
       start_period: 120s
 
   clients:
     <<: *svc
     build: { context: ., dockerfile: ClientsService/Dockerfile }
-    environment:
-      <<: *urls
-      DB_CLIENTS_PWD: ${DB_CLIENTS_PWD}
-      JWT_SECRET: ${JWT_SECRET:?falta JWT_SECRET}
-      SEED_ADMIN_PWD: ${SEED_ADMIN_PWD:?falta SEED_ADMIN_PWD}
-      SVC_ORDERS_KEY: ${SVC_ORDERS_KEY:?falta SVC_ORDERS_KEY}        # puede llamarlo: orders
-      SVC_PAYMENTS_KEY: ${SVC_PAYMENTS_KEY:?falta SVC_PAYMENTS_KEY}  # puede llamarlo: payments
+    environment: { <<: *urls }
+    # Lo pueden llamar: orders (elegibilidad al comprar) y payments (contacto para boleta/despacho). Ver ADR-003.
+    secrets: [DB_CLIENTS_PWD, JWT_SECRET, SEED_ADMIN_PWD, GATEWAY_INTERNAL_TOKEN, SVC_ORDERS_KEY, SVC_PAYMENTS_KEY]
 
   inventory:
     <<: *svc
     build: { context: ., dockerfile: InventoryService/Dockerfile }
-    environment:
-      <<: *urls
-      DB_INVENTORY_PWD: ${DB_INVENTORY_PWD}
-      SVC_ORDERS_KEY: ${SVC_ORDERS_KEY}
-      SVC_PAYMENTS_KEY: ${SVC_PAYMENTS_KEY}
-      SVC_GRAPHQL_KEY: ${SVC_GRAPHQL_KEY:?falta SVC_GRAPHQL_KEY}
+    environment: { <<: *urls }
+    # orders reserva/libera, payments confirma, graphql lee productos
+    secrets: [DB_INVENTORY_PWD, GATEWAY_INTERNAL_TOKEN, SVC_ORDERS_KEY, SVC_PAYMENTS_KEY, SVC_GRAPHQL_KEY]
 
   orders:
     <<: *svc
     build: { context: ., dockerfile: OrdersService/Dockerfile }
-    environment:
-      <<: *urls
-      DB_ORDERS_PWD: ${DB_ORDERS_PWD}
-      SVC_ORDERS_KEY: ${SVC_ORDERS_KEY}        # su propia identidad al llamar a otros
-      SVC_PAYMENTS_KEY: ${SVC_PAYMENTS_KEY}
-      SVC_DELIVERY_KEY: ${SVC_DELIVERY_KEY:?falta SVC_DELIVERY_KEY}
-      SVC_GRAPHQL_KEY: ${SVC_GRAPHQL_KEY}
+    environment: { <<: *urls }
+    # su propia clave + las de quienes lo llaman: payments (PAGADO), delivery (despacho), graphql (lectura con usuario)
+    secrets: [DB_ORDERS_PWD, GATEWAY_INTERNAL_TOKEN, SVC_ORDERS_KEY, SVC_PAYMENTS_KEY, SVC_DELIVERY_KEY, SVC_GRAPHQL_KEY]
 
   payments:
     <<: *svc
     build: { context: ., dockerfile: PaymentsService/Dockerfile }
     environment:
       <<: *urls
-      DB_PAYMENTS_PWD: ${DB_PAYMENTS_PWD}
-      SVC_PAYMENTS_KEY: ${SVC_PAYMENTS_KEY}
-      WEBHOOK_SECRET: ${WEBHOOK_SECRET:?falta WEBHOOK_SECRET}
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-fake}
+      PAYMENT_CHECKOUT_URL: ${PAYMENT_CHECKOUT_URL:-http://localhost:5100}
+    # ningún servicio llama a payments: solo necesita su propia clave para el outbox (ADR-002)
+    secrets: [DB_PAYMENTS_PWD, GATEWAY_INTERNAL_TOKEN, SVC_PAYMENTS_KEY, WEBHOOK_SECRET]
 
   delivery:
     <<: *svc
     build: { context: ., dockerfile: DeliveryService/Dockerfile }
-    environment:
-      <<: *urls
-      DB_DELIVERY_PWD: ${DB_DELIVERY_PWD}
-      SVC_DELIVERY_KEY: ${SVC_DELIVERY_KEY}
-      SVC_PAYMENTS_KEY: ${SVC_PAYMENTS_KEY}
+    environment: { <<: *urls }
+    secrets: [DB_DELIVERY_PWD, GATEWAY_INTERNAL_TOKEN, SVC_DELIVERY_KEY, SVC_PAYMENTS_KEY]
 
   notifications:
     <<: *svc
     build: { context: ., dockerfile: NotificationsService/Dockerfile }
     environment:
       <<: *urls
-      DB_NOTIFICATIONS_PWD: ${DB_NOTIFICATIONS_PWD}
-      SVC_PAYMENTS_KEY: ${SVC_PAYMENTS_KEY}
       MAIL_PROVIDER: ${MAIL_PROVIDER:-fake}
+    # solo payments envía correos (boletas)
+    secrets: [DB_NOTIFICATIONS_PWD, GATEWAY_INTERNAL_TOKEN, SVC_PAYMENTS_KEY]
 
   graphql:
-    <<: *svc
+    restart: on-failure
+    networks: [backend]
+    healthcheck: *dotnet-health
     build: { context: ., dockerfile: GraphQLGateway/Dockerfile }
-    environment:
-      <<: *urls
-      SVC_GRAPHQL_KEY: ${SVC_GRAPHQL_KEY}
+    environment: { <<: *urls }
+    secrets: [GATEWAY_INTERNAL_TOKEN, SVC_GRAPHQL_KEY]
+    depends_on:
+      orders: { condition: service_healthy }
+      inventory: { condition: service_healthy }
 
   gateway:
-    build: { context: ., dockerfile: ApiGateway/Dockerfile }
     restart: on-failure
+    networks: [edge, backend]
+    healthcheck: *dotnet-health
+    build: { context: ., dockerfile: ApiGateway/Dockerfile }
     environment:
-      GATEWAY_INTERNAL_TOKEN: ${GATEWAY_INTERNAL_TOKEN}
-      JWT_SECRET: ${JWT_SECRET}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5500,http://127.0.0.1:5500}
-    ports: ["5000:8080"]
-    depends_on: [clients, inventory, orders, payments, delivery, notifications, graphql]
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+    secrets: [JWT_SECRET, GATEWAY_INTERNAL_TOKEN]
+    # Sin "ports": el Gateway solo es accesible a través de "web" (una única puerta de entrada).
+    depends_on:
+      clients: { condition: service_healthy }
+      inventory: { condition: service_healthy }
+      orders: { condition: service_healthy }
+      payments: { condition: service_healthy }
+      delivery: { condition: service_healthy }
+      notifications: { condition: service_healthy }
+      graphql: { condition: service_healthy }
 
-  # Pruebas de identidades técnicas DENTRO de la red interna (los servicios no publican puertos):
+  web:
+    image: nginx:1.27-alpine
+    networks: [edge]
+    ports: ["8080:80"]
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./web/default.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      gateway: { condition: service_healthy }
+
+  pasarela:
+    build: { context: ., dockerfile: PasarelaPrueba/Dockerfile }
+    networks: [edge]
+    ports: ["5100:5100"]
+    environment:
+      WEBHOOK_URL: http://gateway:8080/api/v1/payments/webhook
+      RETURN_URL: http://localhost:8080/cuenta.html
+    secrets: [WEBHOOK_SECRET]
+    depends_on:
+      gateway: { condition: service_healthy }
+
+  # Pruebas de identidades técnicas DENTRO de la red privada (los servicios no publican puertos):
   #   docker compose --profile test run --rm tester
   tester:
     image: python:3.12-slim
     profiles: ["test"]
+    networks: [backend]
     volumes: ["./scripts:/scripts:ro"]
-    environment:
-      SVC_ORDERS_KEY: ${SVC_ORDERS_KEY}
-      SVC_PAYMENTS_KEY: ${SVC_PAYMENTS_KEY}
-      SVC_DELIVERY_KEY: ${SVC_DELIVERY_KEY}
-      SVC_GRAPHQL_KEY: ${SVC_GRAPHQL_KEY}
+    secrets: [SVC_ORDERS_KEY, SVC_PAYMENTS_KEY, SVC_DELIVERY_KEY, SVC_GRAPHQL_KEY]
     command: ["python", "-u", "/scripts/prueba_identidades.py"]
-    depends_on: [orders, inventory, clients, delivery, notifications]
+    depends_on:
+      orders: { condition: service_healthy }
+      inventory: { condition: service_healthy }
+      clients: { condition: service_healthy }
+      delivery: { condition: service_healthy }
+      notifications: { condition: service_healthy }
+
+networks:
+  edge: {}
+  backend:
+    internal: true
 
 volumes:
   oradata:
+
+secrets:
+  ORACLE_PWD:             { file: ./secrets/ORACLE_PWD }
+  DB_CLIENTS_PWD:         { file: ./secrets/DB_CLIENTS_PWD }
+  DB_INVENTORY_PWD:       { file: ./secrets/DB_INVENTORY_PWD }
+  DB_ORDERS_PWD:          { file: ./secrets/DB_ORDERS_PWD }
+  DB_PAYMENTS_PWD:        { file: ./secrets/DB_PAYMENTS_PWD }
+  DB_DELIVERY_PWD:        { file: ./secrets/DB_DELIVERY_PWD }
+  DB_NOTIFICATIONS_PWD:   { file: ./secrets/DB_NOTIFICATIONS_PWD }
+  JWT_SECRET:             { file: ./secrets/JWT_SECRET }
+  GATEWAY_INTERNAL_TOKEN: { file: ./secrets/GATEWAY_INTERNAL_TOKEN }
+  SVC_ORDERS_KEY:         { file: ./secrets/SVC_ORDERS_KEY }
+  SVC_PAYMENTS_KEY:       { file: ./secrets/SVC_PAYMENTS_KEY }
+  SVC_DELIVERY_KEY:       { file: ./secrets/SVC_DELIVERY_KEY }
+  SVC_GRAPHQL_KEY:        { file: ./secrets/SVC_GRAPHQL_KEY }
+  WEBHOOK_SECRET:         { file: ./secrets/WEBHOOK_SECRET }
+  SEED_ADMIN_PWD:         { file: ./secrets/SEED_ADMIN_PWD }

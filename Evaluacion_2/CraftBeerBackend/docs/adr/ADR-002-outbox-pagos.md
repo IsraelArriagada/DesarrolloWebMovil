@@ -1,6 +1,6 @@
-# ADR-001 — Outbox transaccional para los efectos del pago
+# ADR-002 — Outbox transaccional para los efectos del pago
 
-**Estado:** aceptado (recuperación Evaluación 2) · **Criterios:** C8, C9
+**Estado:** aceptado (recuperación Evaluación 2) · **Criterios:** C8, C9 · **Relacionado:** ADR-003, `docs/08_integridad_e_identidades.md`
 
 ## Contexto
 Cuando la pasarela confirma un pago, hay que: marcar el pedido PAGADO (Orders), confirmar la reserva de stock (Inventory), crear la orden de despacho (Delivery) y enviar la boleta (Notifications). En la versión original, Payments hacía esas 4 llamadas HTTP **después** de guardar el pago. Si alguna fallaba, solo quedaba un mensaje en el log. El código decía *"se reintentan por cola/outbox"*, pero ese outbox no existía.

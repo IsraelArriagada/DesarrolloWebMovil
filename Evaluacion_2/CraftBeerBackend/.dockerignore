@@ -1,0 +1,8 @@
+# El contexto de build no debe incluir secretos ni archivos ajenos a las imágenes
+secrets/
+.env
+docs/
+evidencia/
+frontend/
+**/bin/
+**/obj/

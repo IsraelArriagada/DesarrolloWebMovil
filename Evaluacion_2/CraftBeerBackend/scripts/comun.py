@@ -10,7 +10,7 @@ for _s in (sys.stdout, sys.stderr):
 
 
 def cargar_env():
-    """Lee .env (si existe) sin pisar variables ya definidas. Así no hace falta 'set -a; . ./.env'."""
+    """Lee .env (configuración no secreta) sin pisar variables ya definidas."""
     ruta = os.path.join(RAIZ, ".env")
     if os.path.exists(ruta):
         with open(ruta, encoding="utf-8") as f:
@@ -21,8 +21,19 @@ def cargar_env():
                     os.environ.setdefault(k.strip(), v.strip())
 
 
+def secreto(nombre):
+    """Lee un secreto de ./secrets/<NOMBRE> (Docker secrets, ver gen_secrets.py) o de la variable de entorno."""
+    ruta = os.path.join(RAIZ, "secrets", nombre)
+    if os.path.exists(ruta):
+        with open(ruta, encoding="ascii") as f:
+            return f.read().strip()
+    if os.environ.get(nombre):
+        return os.environ[nombre]
+    sys.exit(f"Falta el secreto {nombre}: ejecuta `python scripts/gen_secrets.py`.")
+
+
 cargar_env()
-GW = os.environ.get("GW", "http://localhost:5000/api/v1")
+GW = os.environ.get("WEB", "http://localhost:8080") + "/api/v1"   # única entrada pública (nginx -> Gateway)
 
 
 def call(method, path, body=None, token=None, headers=None, raw=None, base=None, con_headers=False):
@@ -54,7 +65,7 @@ def _json(b):
 def webhook(order_id, tx, amount, status="APPROVED"):
     """Simula a la pasarela de pago: firma el cuerpo con HMAC-SHA256 (WEBHOOK_SECRET)."""
     body = json.dumps({"orderId": order_id, "txId": tx, "amount": amount, "status": status}).encode()
-    sig = hmac.new(os.environ["WEBHOOK_SECRET"].encode(), body, hashlib.sha256).hexdigest()
+    sig = hmac.new(secreto("WEBHOOK_SECRET").encode(), body, hashlib.sha256).hexdigest()
     return call("POST", "/payments/webhook", raw=body, headers={"X-Signature": sig})
 
 
@@ -73,7 +84,7 @@ def login(correo, password):
 
 
 def login_staff(usuario):
-    return login(f"{usuario}@craftbeer.cl", os.environ.get("SEED_ADMIN_PWD", ""))
+    return login(f"{usuario}@craftbeer.cl", secreto("SEED_ADMIN_PWD"))
 
 
 def compose(*args, check=True):
@@ -101,7 +112,9 @@ class Reporte:
         fin = f"RESULTADO: {self.ok}/{self.total} pruebas OK  ({datetime.datetime.now().isoformat(timespec='seconds')})"
         print(fin); self.lineas.append(fin)
         if self.archivo:
-            with open(os.path.join(RAIZ, self.archivo), "w", encoding="utf-8") as f:
+            os.makedirs(os.path.join(RAIZ, "evidencia"), exist_ok=True)
+            ruta = os.path.join("evidencia", self.archivo)
+            with open(os.path.join(RAIZ, ruta), "w", encoding="utf-8") as f:
                 f.write("\n".join(self.lineas) + "\n")
-            print(f"Evidencia guardada en {self.archivo}")
+            print(f"Evidencia guardada en {ruta}")
         sys.exit(0 if self.ok == self.total else 1)

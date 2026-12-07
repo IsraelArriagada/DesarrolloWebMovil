@@ -1,56 +1,51 @@
-# Guion del video — Recuperación Evaluación 2 (≈ 14 min)
+# Guion del video — Recuperación Evaluación 2 (≈ 15 min)
 
-> Reglas de la pauta: **todos los integrantes hablan**. **No mostrar** el archivo `.env`, contraseñas, tokens ni datos personales reales. Los scripts solo imprimen nombres de variables y datos de prueba.
-> Antes de grabar, haz un ensayo completo (sección "Preparación").
+> Reglas de la pauta: **todos los integrantes hablan**. **No mostrar** la carpeta `secrets/`, contraseñas, tokens ni datos personales reales. Los scripts solo imprimen nombres y datos de prueba. Para entrar como staff, escribe la clave fuera de cámara.
 
 ## Preparación (no se graba)
 ```bash
 cd Evaluacion_2/CraftBeerBackend
-docker compose down -v                 # SOLO la primera vez: el esquema SQL cambió
-python scripts/generar_env.py          # si no tienes .env
-docker compose up --build -d           # la primera vez Oracle tarda 2-3 min
-docker compose ps                      # todos "running"; oracle "healthy"
-python scripts/smoke_test.py           # ensayo: debe terminar con todas PASS
+docker compose down -v                   # SOLO la primera vez: el esquema SQL cambió
+python scripts/gen_secrets.py            # crea ./secrets y .env si no existen
+docker compose up -d --build             # la primera vez Oracle tarda 2-3 min
+docker compose ps                        # todo "healthy"
+python scripts/smoke_test.py             # ensayo: todo PASS (espera 1 min antes de volver a correrlo: rate limit de login)
+python scripts/load_test.py              # pega la tabla resultante en docs/adr/ADR-001 §5
 ```
-Deja abiertas: una terminal grande (letra 16+), VS Code con el repo y GitHub en `docs/ARQUITECTURA.md`.
+Deja abiertos: una terminal con letra grande, VS Code con el repo, el navegador en http://localhost:8080 y GitHub en `docs/`.
 
 ---
 
 ## Parte 1 — Diagnóstico (00:00 – 01:45) · Integrante 1
-- "Somos el equipo ___, sección ___, caso **Craft & Beer**. Nuestra nota en la Evaluación 2 fue ___."
-- Estado inicial: backend .NET 8 con 6 microservicios, Oracle con un esquema por servicio, Gateway Ocelot y GraphQL. Funcionaba en el camino feliz (33 pruebas), **pero**:
-  1. Si un servicio se caía al pagar, **el pedido pagado podía terminar anulado** o nunca despacharse (D4).
-  2. Cualquier servicio interno podía hacer cualquier cosa: **GraphQL podía marcar un pedido como pagado** (D3), y todos los contenedores tenían todos los secretos (D2).
-  3. **No se podía levantar desde cero**: faltaba `.env.example` (D1).
-- Priorización: primero dinero y stock, luego seguridad entre servicios, luego reproducibilidad y pruebas. Mostrar la tabla de `docs/MATRIZ_MEJORAS.md` §1.
+- "Somos el equipo XPL2 de la sección 1, caso **Craft & Beer**: backend .NET 8 con Oracle, Ocelot y GraphQL. Nuestra nota fue **5,1** (68,25 puntos)."
+- Mostrar la tabla de niveles de `docs/MATRIZ_MEJORAS.md` §1.1: "Los más bajos fueron **C8 = 2**, porque el frontend estaba estático; **C7.1 = 1**, porque el ADR no tenía datos; y **C2 = 2**, porque el UML no tenía fuentes editables."
+- "Además auditamos el código y encontramos defectos que la evaluación no detectó: si un servicio se caía al pagar, **un pedido pagado podía terminar anulado**; **cualquier servicio interno podía marcar un pedido como pagado**; y faltaba el `.env.example`, así que no se podía levantar desde cero."
+- Priorización: C8 primero (integración e integridad del dinero), luego C7.1 y C2, y luego seguridad y reproducibilidad.
 
-## Parte 2 — Decisiones y mejoras (01:45 – 05:30) · Integrante 2
-Mostrar cada archivo en VS Code (o el commit "Evaluación 2: mejora del backend" en GitHub):
-- **01:45 · `docker-compose.yml`**: antes `env_file: .env` para todos; ahora cada servicio con sus secretos y `${VAR:?}`. "Notifications ya no conoce el JWT_SECRET".
-- **02:30 · `Shared/Middleware.cs` + `Shared/Bootstrap.cs`**: `Callers`, `CalledBy`, `FixedTimeEquals`, timeout de 5 s. Luego `OrdersService/Program.cs` → diccionario `setBy`: "PAGADO solo lo fija payments".
-- **03:15 · `PaymentsService/Program.cs`**: webhook con `InTransactionAsync` → PAGO + 4 eventos en la misma transacción; clase `OutboxProcessor` con reintentos exponenciales. Mostrar el diagrama de secuencia de `docs/ARQUITECTURA.md` §2.
-- **04:15 · `Shared/Db.cs` + `POST /orders`**: transacción de pedido + detalle; `Idempotency-Key`; el cliente ya no anula pedidos pagados.
-- **05:00 · `docs/`**: diagramas y ADR-001/002/003. "No implementamos gRPC y lo justificamos con la demanda (ADR-003)".
+## Parte 2 — Decisiones y mejoras (01:45 – 05:15) · Integrante 2
+- **01:45 · `docker-compose.yml`**: red `backend` interna, única entrada :8080, Docker secrets por contenedor y el healthcheck de Oracle que espera `SCHEMAS_READY` (C9, C5).
+- **02:30 · `Shared/Middleware.cs`** (`Callers`, `CalledBy`, `FixedTimeEquals`) y `OrdersService` → diccionario `setBy`: "PAGADO solo lo fija payments" (C5, ADR-003).
+- **03:10 · `PaymentsService`**: webhook con `InTransactionAsync` → pago + 4 eventos en una transacción; clase `OutboxProcessor`. Mostrar `docs/uml/secuencia_compra.svg` (C8, ADR-002).
+- **03:50 · `Shared/Db.cs` + `POST /orders`**: transacción del pedido, `Idempotency-Key` (y dónde la envía `frontend/js/productos.js`), regla de anulación.
+- **04:20 · `docs/`**: `uml/*.mmd` editables (C2), `07_trazabilidad.md`, ADR-001 con umbrales (C7.1).
 
-## Parte 3 — Demostración (05:30 – 11:00) · Integrante 3 (y 1)
-1. **05:30 Reproducibilidad**: `docker compose ps` (todo arriba). Explicar que se levantó con `generar_env.py` + `docker compose up --build`.
-2. **06:00 Secretos mínimos**: `python scripts/verificar_secretos.py` → señalar "orders: NO conoce WEBHOOK_SECRET".
-3. **06:45 Identidades técnicas**: `docker compose --profile test run --rm tester` → señalar "GraphQL NO puede marcar PAGADO … 403" y "Payments SÍ … 404 (autorizado)".
-4. **08:00 Resiliencia del pago**: `python scripts/prueba_outbox.py`. Narrar mientras corre:
-   - "Detenemos Delivery y Notifications… llega el pago… se confirma igual."
-   - "El pedido queda PAGADO y el despacho y la boleta quedan PENDIENTES, no se pierden."
-   - "Volvemos a levantar los servicios… el worker reintenta… todo ENVIADO." *(Si la espera es larga, se puede cortar en la edición diciendo "adelantamos 40 segundos".)*
-5. **10:00 Persistencia**: `python scripts/prueba_persistencia.py`. Destruye y recrea los contenedores y comprueba que el cliente, el pedido pagado y la boleta siguen ahí. *(Cortar la espera de Oracle en la edición.)*
+## Parte 3 — Demostración (05:15 – 11:15) · Integrante 3 (y 1)
+1. **05:15 Arranque**: `docker compose ps` → todo healthy. "Oracle solo queda healthy cuando existen los 6 esquemas."
+2. **05:30 Secretos**: `python scripts/verificar_secretos.py` → señalar "orders: NO tiene WEBHOOK_SECRET".
+3. **06:00 Recorrido de compra en el navegador (C8)**: registrarse (+18) → catálogo → carrito → confirmar ("el total lo calcula el servidor") → **Pagar** → pasarela :5100 → Aprobar → vuelve a "Mis pedidos": **PAGADO** → detalle (GraphQL: precio pagado frente a precio actual) → **Ver boleta**. Mostrar que el botón Anular ya no aparece.
+4. **08:15 Staff**: entrar como `despacho@craftbeer.cl` → cola → En preparación → En ruta → Entregar **sin** marcar la cédula (rechazado) → marcarla (entregado). En la cuenta del cliente, el pedido aparece ENTREGADO.
+5. **09:00 Identidades**: `docker compose --profile test run --rm tester` → "GraphQL NO puede marcar PAGADO … 403", "Payments SÍ … 404 (autorizado)".
+6. **09:45 Resiliencia del pago**: `python scripts/prueba_outbox.py` → "Detenemos Delivery y Notifications… el pago se confirma igual… el pedido queda PAGADO… despacho y boleta PENDIENTES… los levantamos… ENVIADOS". *(Cortar la espera en la edición.)*
+7. **10:45 Persistencia**: `python scripts/prueba_persistencia.py` → destruye y recrea los contenedores; los datos siguen ahí. *(Cortar la espera de Oracle.)*
 
-## Parte 4 — Pruebas (11:00 – 13:00) · Integrante 2
-- `python scripts/smoke_test.py` → se desplaza hasta la **sección 10**. Por cada prueba nueva: qué verifica, qué se esperaba y qué se obtuvo. Ejemplo: "Misma Idempotency-Key → mismo pedido: esperado 201 y luego 200 con el mismo id → PASS → criterio C8".
-- Mostrar los archivos de evidencia: `evidencia_pruebas.txt`, `evidencia_outbox.txt`, `evidencia_persistencia.txt`, `evidencia_secretos.txt`.
-- Mencionar los escenarios de rechazo: 403, 409, 400, 401.
+## Parte 4 — Pruebas y mediciones (11:15 – 13:30) · Integrante 2
+- **11:15** `python scripts/smoke_test.py --resiliencia` (ya ejecutado; mostrar `evidencia/smoke_*_resiliencia.txt`). Recorrer: commit de git en la cabecera → T61 (sin sobreventa) → T62 (429) → **T72–T85** (idempotencia, outbox, anulación, contratos de error) → T63–T69 (resiliencia). Por cada uno: qué verifica, qué se esperaba, qué se obtuvo y a qué criterio corresponde.
+- **12:45** ADR-001 §5: la tabla de `load_test.py` con p50/p95/p99, throughput y errores frente a los umbrales. "Con estos números, gRPC no se justifica" (C7.1, C7.2).
 
-## Parte 5 — Conclusiones (13:00 – 14:00) · Integrante 1
-- Avances: el pago ya no pierde efectos, cada servicio tiene solo sus permisos y sus secretos, el proyecto se levanta desde cero, y la persistencia y la resiliencia están demostradas con pruebas.
-- Limitaciones (de `MATRIZ_MEJORAS.md` §3): claves compartidas (siguiente paso: mTLS), entrega al menos una vez, falta un flujo de reembolso automático y faltan pruebas unitarias.
-- Siguiente iteración: publicar los eventos del outbox en un broker (RabbitMQ/STOMP, como el PR 10) y agregar pruebas xUnit.
+## Parte 5 — Conclusiones (13:30 – 14:30) · Integrante 1
+- Avances: frontend integrado con compra y pago reales, pagos que no pierden efectos, servicios con permisos mínimos, despliegue reproducible desde cero y decisiones respaldadas con mediciones.
+- Limitaciones (`MATRIZ_MEJORAS.md` §3): falta mTLS/TLS, la entrega es al menos una vez, no hay reembolso automático ni pruebas unitarias.
+- Siguiente iteración: publicar los eventos del outbox en RabbitMQ/STOMP (como en el PR 10) y agregar pruebas xUnit.
 
 ---
-**Después de grabar:** completar la columna *Minuto* de `docs/MATRIZ_MEJORAS.md` con los tiempos reales y subir a Canvas el video, el enlace al repositorio (rama + commit) y la matriz.
+**Después de grabar:** completa la columna *Minuto* y el hash del commit en `docs/MATRIZ_MEJORAS.md`, y sube a Canvas el video, el enlace al commit en GitHub y la matriz.

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Prueba de persistencia (C3): los datos sobreviven a destruir y recrear TODOS los contenedores.
+"""Prueba de persistencia (C3): los datos sobreviven a destruir y recrear TODOS los contenedores
+(complementa T68/T69 de smoke_test.py --resiliencia, que reinician solo orders y payments).
   1) crea un cliente y un pedido pagado
   2) docker compose down   (sin -v: el volumen de Oracle se conserva)
   3) docker compose up -d  y espera a que el sistema responda
@@ -12,7 +13,7 @@ from comun import RAIZ, Reporte, call, compose, login, webhook
 
 ESTADO = os.path.join(RAIZ, ".persistencia.json")
 fase = sys.argv[sys.argv.index("--fase") + 1] if "--fase" in sys.argv else "todo"
-R = Reporte("evidencia_persistencia.txt")
+R = Reporte("persistencia.txt")
 
 if fase in ("crear", "todo"):
     correo = f"persiste{time.strftime('%H%M%S')}@test.cl"

@@ -708,6 +708,7 @@
   "GlobalConfiguration": {
     "BaseUrl": "http://localhost:5000",
     "RateLimitOptions": {
+      "ClientIdHeader": "X-RateLimit-Client",
       "QuotaExceededMessage": "{\"error\":\"Demasiadas solicitudes\"}",
       "HttpStatusCode": 429
     }

@@ -1,0 +1,158 @@
+%% Módulo 2 — UML de clases del dominio y servicios públicos (Craft & Beer, Caso 10)
+%% Fuente editable: Mermaid. Renderizar: npx @mermaid-js/mermaid-cli -i dominio.mmd -o dominio.svg
+classDiagram
+  direction LR
+
+  namespace clients {
+    class Usuario {
+      +long idUsuario
+      +string correo
+      -string passwordHash
+      +Rol rol
+      -int intentosFallidos
+      -DateTime bloqueadoHasta
+      +bool activo
+    }
+    class Cliente {
+      +long idCliente
+      +string nombre
+      +string telefono
+      +string direccion
+      -Date fechaNacimiento
+      +bool aceptaTerminos
+    }
+  }
+  namespace inventory {
+    class Producto {
+      +long idProducto
+      +string nombre
+      +string categoria
+      +long precio
+      +long stock
+      +bool disponible
+    }
+    class ReservaStock {
+      +long idReserva
+      +string refPedido
+      +int cantidad
+      +EstadoReserva estado
+      +DateTime expira
+    }
+  }
+  namespace orders {
+    class Pedido {
+      +long idPedido
+      +string referencia
+      +long idCliente
+      +EstadoPedido estado
+      +long subtotal
+      +long costoEnvio
+      +long total
+      +string direccionEntrega
+      +DateTime expira
+    }
+    class DetallePedido {
+      +long idProducto
+      +string nombreProducto
+      +long precioUnitario
+      +int cantidad
+    }
+    class ZonaDespacho {
+      +int radioGratisKm
+      +long tarifaFuera
+      +long montoEnvioGratis
+    }
+  }
+  namespace payments {
+    class Pago {
+      +long idPago
+      +long monto
+      +string metodo
+      +EstadoPago estado
+      +string idTransaccionExt
+    }
+    class Venta {
+      +long idVenta
+      +long total
+      +DateTime fecha
+    }
+    class Boleta {
+      +string numero
+      +long total
+      +json detalle
+      +DateTime emitida
+    }
+  }
+  namespace delivery {
+    class OrdenDespacho {
+      +long idOrden
+      +EstadoDespacho estado
+      +bool edadVerificada
+    }
+    class Chofer {
+      +long idChofer
+      +string nombre
+    }
+  }
+
+  class CatalogService {
+    <<service>>
+    +consultarCatalogo(filtro) ProductoDTO[]  S01
+    +consultarProducto(id) ProductoDTO  S20
+    +crearProducto(ProductoReq)  S13
+    +actualizarProducto(id, ProductoReq)  S14
+    +cambiarDisponibilidad(id, bool)  S15
+  }
+  class AuthService {
+    <<service>>
+    +iniciarSesion(correo, clave) TokenDTO  S02
+  }
+  class ClientService {
+    <<service>>
+    +registrarCliente(RegistroReq) S04
+    +consultarMiPerfil() PerfilDTO  S03
+    +consultarCliente(id) PerfilDTO  S21
+    +actualizarPerfil(id, PerfilReq)  S11
+  }
+  class OrderService {
+    <<service>>
+    +crearPedido(PedidoReq) PedidoCreadoDTO  S05
+    +listarMisPedidos(pagina) PedidoResumenDTO[]  S06
+    +consultarPedido(id) PedidoDTO  S07
+    +anularPedido(id, motivo)  S12
+  }
+  class PaymentService {
+    <<service>>
+    +iniciarPago(idPedido) CheckoutDTO  S08
+    +recibirNotificacion(webhook)  S10
+    +consultarBoleta(idPedido) BoletaDTO  S09
+    +reenviarBoleta(idPedido)  S16
+    +reporteVentas(desde, hasta) VentaDiaDTO[]  S17
+  }
+  class DispatchService {
+    <<service>>
+    +listarOrdenes(estado) OrdenDespachoDTO[]  S18
+    +cambiarEstado(id, estado, edadVerificada)  S19
+  }
+
+  Usuario "1" -- "0..1" Cliente : identifica
+  Cliente "1" -- "0..*" Pedido : realiza
+  Pedido "1" *-- "1..*" DetallePedido : contiene
+  DetallePedido "0..*" --> "1" Producto : referencia
+  Producto "1" -- "0..*" ReservaStock : reserva
+  Pedido "1" -- "1..*" ReservaStock : bloquea
+  Pedido "0..*" --> "1" ZonaDespacho : tarifa
+  Pedido "1" -- "0..*" Pago : intentos
+  Pago "1" -- "0..1" Venta : origina
+  Venta "1" -- "1" Boleta : respalda
+  Pedido "1" -- "0..1" OrdenDespacho : despacha
+  OrdenDespacho "0..*" --> "0..1" Chofer : asignada
+
+  CatalogService ..> Producto : usa
+  AuthService ..> Usuario : usa
+  ClientService ..> Cliente : usa
+  OrderService ..> Pedido : usa
+  OrderService ..> CatalogService : reserva stock (I02)
+  PaymentService ..> Pago : usa
+  PaymentService ..> Boleta : usa
+  DispatchService ..> OrdenDespacho : usa

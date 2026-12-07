@@ -62,7 +62,11 @@ app.MapPost("/payments", async (HttpContext ctx, PayReq p) =>
     if (prev.Count == 0)
         await db.ExecAsync("INSERT INTO PAGO(ID_PEDIDO,REF_PEDIDO,MONTO,METODO) VALUES(:p,:r,:m,:me)",
             ("p", o.Id), ("r", o.Referencia), ("m", o.Total), ("me", metodo));
-    return Results.Ok(new { idPedido = o.Id, monto = o.Total, checkoutId = checkout, reutilizado = prev.Count > 0 });
+    // URL de la pasarela (sandbox) a la que el navegador redirige. El frontend no decide el pago:
+    // la confirmación llega solo por el webhook firmado (HMAC) del proveedor.
+    var checkoutBase = Environment.GetEnvironmentVariable("PAYMENT_CHECKOUT_URL") ?? "http://localhost:5100";
+    return Results.Ok(new { idPedido = o.Id, monto = o.Total, checkoutId = checkout, reutilizado = prev.Count > 0,
+        checkoutUrl = $"{checkoutBase}/checkout?id={Uri.EscapeDataString(checkout)}" });
 });
 
 // Webhook del proveedor: firma HMAC, idempotente, monto verificado contra el pedido.

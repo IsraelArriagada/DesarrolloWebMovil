@@ -18,6 +18,8 @@ CREATE TABLE BOLETA (
   NUMERO VARCHAR2(20) NOT NULL UNIQUE, TOTAL NUMBER(10) NOT NULL,
   DETALLE_JSON CLOB, EMITIDA TIMESTAMP DEFAULT SYSTIMESTAMP);
 CREATE SEQUENCE SEQ_BOLETA START WITH 1000;
+-- ADR-001: el reporte de ventas filtra por rango de fechas; el índice evita recorrer toda la tabla.
+CREATE INDEX IX_VENTA_FECHA ON VENTA(FECHA);
 
 -- Mejora C8: outbox transaccional. Los efectos del pago se guardan junto con el pago y un worker los entrega.
 CREATE TABLE OUTBOX_EVENTO (

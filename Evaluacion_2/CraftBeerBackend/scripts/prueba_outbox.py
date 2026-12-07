@@ -7,7 +7,7 @@ Uso (con el sistema levantado):  python scripts/prueba_outbox.py"""
 import time
 from comun import Reporte, call, compose, login_staff, nuevo_cliente, webhook
 
-R = Reporte("evidencia_outbox.txt")
+R = Reporte("outbox.txt")
 check = R.check
 
 tok = nuevo_cliente("outbox")

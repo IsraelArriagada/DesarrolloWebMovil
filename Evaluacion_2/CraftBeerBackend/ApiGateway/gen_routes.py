@@ -1,3 +1,5 @@
+"""Genera ocelot.json (lista EXPLÍCITA de rutas y verbos; nada se publica por omisión).
+Uso: python gen_routes.py  -> sobrescribe ocelot.json. Ver docs/rutas_y_secretos.md."""
 import json
 SVC = {"inventory":"inventory","clients":"clients","orders":"orders","payments":"payments","delivery":"delivery","graphql":"graphql"}
 routes = []
@@ -39,13 +41,15 @@ r("/payments","/payments","payments",["POST"])
 r("/receipts/{orderId}","/receipts/{orderId}","payments",["GET"])
 r("/receipts/{orderId}/resend","/receipts/{orderId}/resend","payments",["POST"])
 r("/reports/sales","/reports/sales","payments",["GET"])
-r("/admin/outbox","/admin/outbox","payments",["GET"],role="ADMIN")   # mejora: visibilidad del outbox
+r("/admin/outbox","/admin/outbox","payments",["GET"],role="ADMIN")   # ADR-002: visibilidad del outbox de pagos
 # despacho
 r("/dispatch-orders","/dispatch-orders","delivery",["GET"])
 r("/dispatch-orders/{id}/status","/dispatch-orders/{id}/status","delivery",["PATCH"])
 # GraphQL (privado: solo accesible vía gateway, requiere JWT)
 r("/graphql","/graphql","graphql",["POST"])
 cfg={"Routes":routes,"GlobalConfiguration":{"BaseUrl":"http://localhost:5000",
-  "RateLimitOptions":{"QuotaExceededMessage":"{\"error\":\"Demasiadas solicitudes\"}","HttpStatusCode":429}}}
+  # ClientIdHeader: el Gateway escribe aquí la IP real del cliente (ver Program.cs), así el límite es POR CLIENTE
+  # y no un cupo global compartido (sin esta cabecera Ocelot agrupa a todos bajo el mismo id).
+  "RateLimitOptions":{"ClientIdHeader":"X-RateLimit-Client","QuotaExceededMessage":"{\"error\":\"Demasiadas solicitudes\"}","HttpStatusCode":429}}}
 json.dump(cfg,open("ocelot.json","w"),indent=2)
 print(len(routes),"rutas")

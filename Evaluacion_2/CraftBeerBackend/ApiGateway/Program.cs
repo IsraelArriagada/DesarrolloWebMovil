@@ -10,7 +10,7 @@ b.Configuration.AddJsonFile("ocelot.json", optional: false, reloadOnChange: fals
 b.Services.AddOcelot(b.Configuration);
 b.Services.AddHealthChecks();
 b.Services.AddCors(o => o.AddDefaultPolicy(p => p
-    .WithOrigins((Environment.GetEnvironmentVariable("CORS_ORIGINS") ?? "http://localhost:5500,http://127.0.0.1:5500").Split(','))
+    .WithOrigins((Environment.GetEnvironmentVariable("CORS_ORIGINS") ?? "http://localhost:8080,http://127.0.0.1:8080").Split(','))
     .AllowAnyHeader().AllowAnyMethod()));
 b.Services.AddAuthentication().AddJwtBearer("Bearer", o =>
 {
@@ -39,8 +39,13 @@ app.Use(async (ctx, next) =>
     ctx.Request.Headers["X-Correlation-Id"] = cid;
     ctx.Response.Headers["X-Correlation-Id"] = cid;
     // Elimina cualquier cabecera de identidad/servicio enviada por el cliente (anti-suplantación)
-    foreach (var h in new[] { "X-User-Id", "X-User-Role", "X-Gateway-Token", "X-Service-Key" })
+    foreach (var h in new[] { "X-User-Id", "X-User-Role", "X-Gateway-Token", "X-Service-Key", "X-RateLimit-Client" })
         ctx.Request.Headers.Remove(h);
+    // Identificador para el rate limit de Ocelot: IP real del cliente. El Gateway NO publica puerto;
+    // solo lo alcanza el proxy web (que sobrescribe X-Real-IP con $remote_addr) y servicios internos,
+    // por lo que el navegador no puede falsificar este valor para evadir el límite.
+    var clientIp = ctx.Request.Headers["X-Real-IP"].FirstOrDefault() ?? ctx.Connection.RemoteIpAddress?.ToString() ?? "desconocido";
+    ctx.Request.Headers["X-RateLimit-Client"] = clientIp;
     // El Gateway se identifica ante los servicios
     ctx.Request.Headers["X-Gateway-Token"] = internalToken;
     log.LogInformation("GW {m} {p} cid={c}", ctx.Request.Method, ctx.Request.Path, cid);
