@@ -21,7 +21,9 @@ b.Services
     .AddMaxExecutionDepthRule(5)                                   // límite de profundidad
     .ModifyRequestOptions(o =>
     {
-        o.Complexity.Enable = true;                                // límite de costo/complejidad
+        // Límite de costo/complejidad con los costos por defecto de HotChocolate 13 (paginación multiplica por first/last).
+        // El atributo [GraphQLComplexity] de la entrega original no existe en HC 13.9 y rompía la compilación.
+        o.Complexity.Enable = true;
         o.Complexity.MaximumAllowed = 150;
         o.ExecutionTimeout = TimeSpan.FromSeconds(10);
     })

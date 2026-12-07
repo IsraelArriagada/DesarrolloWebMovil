@@ -23,8 +23,11 @@
 | Contratos de error (C1) | C1 (3) | 409 producto duplicado, 400 método de pago o datos inválidos, 404 al editar cliente inexistente, 400 webhook con JSON inválido (antes 500/204); login sin enumeración por tiempo; timeout de 5 s entre servicios | servicios, T72, T76–T79, T84, T85 |
 | «Persistencia tras reinicio» | C3 (3) | Además de T68/T69, prueba de `docker compose down` + `up` completo | `scripts/prueba_persistencia.py` |
 
+## Verificación en el despliegue real (7-dic-2026, PC del equipo con Docker Desktop)
+`docker compose up -d --build` desde cero: los 11 contenedores quedaron healthy y Oracle creó los 6 esquemas sin errores. Resultados: `smoke_test.py --resiliencia` **85/85**, identidades **22/22**, secretos **27/27**, outbox con servicios caídos **10/10**, persistencia tras `down`/`up` **6/6**, y carga con todos los escenarios dentro del umbral (tabla en ADR-001 §5).
+**Defecto encontrado al compilar:** `GraphQLGateway/Schema.cs` usaba `[GraphQLComplexity]`, que no existe en HotChocolate 13.9, y el GraphQL Gateway **no compilaba**. Se quitó el atributo y el límite de complejidad global sigue activo (T48 lo verifica).
+
 ## Pendiente del equipo antes de entregar
-1. `docker compose down -v` (el esquema SQL cambió), `docker compose up -d --build` y comprobar que todo queda healthy. Los servicios se compilaron fuera de Docker con dependencias simuladas; la compilación real (con Ocelot, HotChocolate y el driver de Oracle) ocurre en `--build`.
-2. Ejecutar `smoke_test.py --resiliencia`, `docker compose --profile test run --rm tester`, `verificar_secretos.py`, `prueba_outbox.py`, `prueba_persistencia.py` y `load_test.py`, y pegar la tabla de carga en el ADR-001 §5.
-3. Tomar las capturas de `docs/07_trazabilidad.md` en <http://localhost:8080>.
-4. Alinear los IDs R01–R14 con la numeración oficial del Caso 10 si es distinta.
+1. Clonar el repositorio, ejecutar `docker compose down -v` (si había una versión anterior) y repetir las pruebas para que la evidencia lleve el hash del commit.
+2. Tomar las capturas de `docs/07_trazabilidad.md` en <http://localhost:8080>.
+3. Alinear los IDs R01–R14 con la numeración oficial del Caso 10 si es distinta.

@@ -67,8 +67,20 @@ python scripts/load_test.py --duracion 60 --rps 6
 ```
 El script registra el entorno (commit, CPU, sistema operativo), los datos usados, la concurrencia, la duración, p50/p95/p99, el throughput, los errores y la CPU y memoria por contenedor (`docker stats`). Deja `evidencia/carga_<fecha>.md` y `.json`, y estima el **costo de un salto REST interno** como p50(E3) − p50(E4).
 
-> **Resultados:** pega aquí la tabla de `evidencia/carga_<fecha>.md` de la ejecución entregada.
-> Si algún escenario **no** cumple, se informa igual y se aplica la sección 7 antes de cambiar de protocolo.
+### Resultados (medición original, 7-dic-2026)
+Despliegue completo con `docker compose` en el PC del equipo (Windows 11, 12 CPU lógicas, Docker Desktop), 60 s a 6 req/s por escenario, con los 5 escenarios en paralelo (30 req/s en total), sobre la versión entregada:
+
+| Escenario | Solicitudes | OK | Error % | Throughput (req/s) | p50 ms | p95 ms | p99 ms | Umbral p95 | Cumple |
+|---|---|---|---|---|---|---|---|---|---|
+| E1 Catálogo (GET /products) | 361 | 361 | 0.0 | 6.01 | 12.0 | 24.4 | 28.8 | 300 | Sí |
+| E2 Crear pedido (POST /orders) | 361 | 361 | 0.0 | 6.01 | 20.1 | 30.8 | 39.7 | 800 | Sí |
+| E3 Resumen pedido (GraphQL) | 361 | 361 | 0.0 | 6.01 | 15.3 | 28.4 | 31.9 | 500 | Sí |
+| E4 Pedido (GET /orders/{id}) | 361 | 361 | 0.0 | 6.01 | 13.7 | 26.8 | 29.8 | 300 | Sí |
+| E5 Reporte ventas 365 d | 361 | 361 | 0.0 | 6.01 | 14.0 | 27.6 | 29.0 | 1500 | Sí |
+
+- **Costo medido de un salto REST interno adicional (p50 E3 − p50 E4): 1,6 ms.** Es el ahorro máximo que podría aportar gRPC por salto, y es despreciable frente a los umbrales. Esto **confirma la decisión de no implementar gRPC** (sección 3).
+- Recursos en el pico: Oracle ≈ 2,1 GB de memoria (el mayor consumidor); Gateway hasta 59 % de un núcleo; el resto de los servicios por debajo de 140 MiB.
+- Si algún escenario **no** cumple en una ejecución futura, se informa igual y se aplica la sección 7 antes de cambiar de protocolo. Para la entrega se repite la medición desde el repositorio clonado, de modo que la evidencia incluya el hash del commit.
 
 ## 6. Consecuencias
 

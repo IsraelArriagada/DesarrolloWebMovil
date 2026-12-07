@@ -34,7 +34,6 @@ public class Query
     /// <summary>Catálogo paginado (público dentro del GraphQL autenticado).</summary>
     [Authorize]
     [UsePaging(MaxPageSize = 20, IncludeTotalCount = true)]
-    [GraphQLComplexity(2)]
     public async Task<IEnumerable<Producto>> Catalogo(string? categoria, [Service] Upstream up)
     {
         var url = "/products?size=50" + (categoria != null ? "&categoria=" + Uri.EscapeDataString(categoria) : "");
@@ -45,7 +44,6 @@ public class Query
 
     /// <summary>Resumen de pedido: agrega Orders + Inventory. Solo el dueño o staff (la propiedad la valida Orders).</summary>
     [Authorize]
-    [GraphQLComplexity(10)]
     public async Task<Pedido?> ResumenPedido(long id, [Service] Upstream up)
     {
         var res = await up.Client("orders").SendAsync(up.Req(HttpMethod.Get, "orders", $"/orders/{id}"));
@@ -69,7 +67,6 @@ public class ResumenPedidoType : ObjectType<Pedido>
 public class ItemPedidoExt
 {
     /// <summary>Datos vivos del producto desde Inventory, con DataLoader (1 llamada batch para N ítems).</summary>
-    [GraphQLComplexity(5)]
     public Task<Producto> Producto([Parent] ItemPedido item, ProductoByIdDataLoader loader) => loader.LoadAsync(item.IdProducto);
 }
 

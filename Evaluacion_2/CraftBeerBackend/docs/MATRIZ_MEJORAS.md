@@ -55,6 +55,7 @@ Completa la columna **Minuto** después de grabar. Los valores sugeridos corresp
 | C3 | Persistencia tras reinicio | T68/T69 (reinicio de servicios) + `docker compose down`/`up` completo | `python scripts/prueba_persistencia.py` | Cliente, pedido PAGADO y boleta intactos | 10:45 |
 | C1 / C4 | A7 errores y enumeración | Validaciones y códigos correctos; login sin enumeración; timeout de 5 s | T72, T76, T77, T79, T84, T85 | 400/404/409 en vez de 500/204 | 12:00 |
 | C1 | Contratos y trazabilidad | Catálogo S01–S22, G01–G02, I01–I08 con errores y ejemplos; matriz requisito → prueba | `docs/01`, `docs/07` | Cada requisito con su prueba | 04:20 |
+| C6 / C9 | **Defecto encontrado al compilar:** el GraphQL Gateway no compilaba (`[GraphQLComplexity]` no existe en HotChocolate 13.9) | Se quitó el atributo; el límite global de complejidad se mantiene | `docker compose up --build`; T48 | Gateway GraphQL compila y rechaza consultas costosas | 12:00 |
 | C9 | Pruebas de la versión exacta | `smoke_test.py --resiliencia`: **85 pruebas** con ID y commit de git en la evidencia | `evidencia/smoke_*_resiliencia.txt` | 85/85 PASS | 12:00 |
 
 ## 3. Limitaciones pendientes (siguiente iteración)
