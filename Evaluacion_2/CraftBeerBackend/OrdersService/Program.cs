@@ -1,10 +1,12 @@
 using System.Net.Http.Json;
+using System.Text.RegularExpressions;
 using CraftBeer.Shared;
 using Oracle.ManagedDataAccess.Client;
 
 var b = WebApplication.CreateBuilder(args);
 var db = new Db(Conn.For("orders", "DB_ORDERS_PWD"));
-b.AddCommon(db, [Secrets.Get("SVC_PAYMENTS_KEY"), Secrets.Get("SVC_DELIVERY_KEY"), Secrets.Get("SVC_GRAPHQL_KEY")]);
+// Quién puede llamar a Orders servicio-a-servicio (cada uno con su propia clave)
+b.AddCommon(db, "payments", "delivery", "graphql");
 var app = b.Build();
 app.UseCommon();
 
@@ -25,13 +27,41 @@ HttpRequestMessage Req(HttpMethod m, string url, HttpContext ctx, object? body =
 bool Owns(HttpContext ctx, long idCliente) =>
     ctx.InRole("ADMIN", "CAJERO", "DUENO") || (ctx.InRole("CLIENTE") && ctx.UserId() == idCliente);
 
+// Mejora C8: Idempotency-Key. Si el cliente reintenta (doble clic, red lenta) con la misma clave,
+// se devuelve el MISMO pedido y no se reserva stock dos veces.
+var idemRx = new Regex("^[A-Za-z0-9_-]{8,64}$");
+
+async Task<long?> FindIdem(long cid, string key)
+{
+    var r = await db.QueryAsync("SELECT ID_PEDIDO FROM PEDIDO_IDEMPOTENCIA WHERE ID_CLIENTE=:c AND CLAVE=:k", ("c", cid), ("k", key));
+    return r.Count == 0 ? null : Convert.ToInt64(r[0]["ID_PEDIDO"]);
+}
+
+async Task<IResult> Replay(HttpContext ctx, long id)
+{
+    var r = await db.QueryAsync("SELECT REF,ESTADO,SUBTOTAL,COSTO_ENVIO,TOTAL FROM PEDIDO WHERE ID_PEDIDO=:i", ("i", id));
+    var x = r[0];
+    ctx.Response.Headers["Idempotent-Replayed"] = "true";
+    return Results.Ok(new { id, referencia = x["REF"], subtotal = Convert.ToInt64(x["SUBTOTAL"]), costoEnvio = Convert.ToInt64(x["COSTO_ENVIO"]),
+        total = Convert.ToInt64(x["TOTAL"]), estado = x["ESTADO"], reutilizado = true });
+}
+
 app.MapPost("/orders", async (HttpContext ctx, CreateOrder o) =>
 {
-    if (!ctx.InRole("CLIENTE") || ctx.UserId() is not { } cid) return Results.Json(new { error = "Acceso denegado" }, statusCode: 403);
-    if (o.Items is null || o.Items.Length == 0 || o.Items.Any(i => i.Cantidad <= 0 || i.Cantidad > 50))
+    if (!ctx.InRole("CLIENTE") || ctx.UserId() is not { } cid) return Ext.Forbidden();
+    if (o.Items is null || o.Items.Length == 0 || o.Items.Length > 20 || o.Items.Any(i => i.Cantidad <= 0 || i.Cantidad > 50))
         return Results.BadRequest(new { error = "Items inválidos" });
-    if (string.IsNullOrWhiteSpace(o.Direccion)) return Results.BadRequest(new { error = "Dirección requerida" });
+    if (o.Items.Select(i => i.IdProducto).Distinct().Count() != o.Items.Length)
+        return Results.BadRequest(new { error = "Producto repetido: agrupe las cantidades en un solo ítem" });
+    if (string.IsNullOrWhiteSpace(o.Direccion) || o.Direccion.Length > 200) return Results.BadRequest(new { error = "Dirección requerida (máx. 200)" });
     if (!o.ConfirmaMayorEdad) return Results.Json(new { error = "Debes confirmar mayoría de edad" }, statusCode: 422);
+
+    var idemKey = ctx.Request.Headers["Idempotency-Key"].FirstOrDefault();
+    if (idemKey != null)
+    {
+        if (!idemRx.IsMatch(idemKey)) return Results.BadRequest(new { error = "Idempotency-Key inválida (8-64 caracteres A-Z, 0-9, - o _)" });
+        if (await FindIdem(cid, idemKey) is { } prev) return await Replay(ctx, prev);
+    }
 
     var client = http.CreateClient();
     HttpResponseMessage er;
@@ -52,21 +82,44 @@ app.MapPost("/orders", async (HttpContext ctx, CreateOrder o) =>
     // Precios SIEMPRE desde inventario; el frontend no define montos.
     var subtotal = res!.Items.Sum(i => i.PrecioUnitario * i.Cantidad);
     var km = Math.Clamp(o.DistanciaKm ?? 0, 0, 100);
+
+    async Task Release()
+    {
+        try { await client.SendAsync(Req(HttpMethod.Delete, $"{invUrl}/stock/reservations/{reference}", ctx)); }
+        catch (Exception e) { app.Logger.LogWarning("Reserva {r} no liberada ahora; el job de expiración la recuperará: {m}", reference, e.Message); }
+    }
+
     try
     {
-        var oc = await db.CallAsync("SP_CREAR_PEDIDO",
-            [("p_ref", reference), ("p_cliente", cid), ("p_dir", o.Direccion), ("p_km", km), ("p_subtotal", subtotal)],
-            [("o_id", OracleDbType.Int64, 0), ("o_envio", OracleDbType.Int64, 0), ("o_total", OracleDbType.Int64, 0)]);
-        var id = long.Parse(oc["o_id"]!);
-        foreach (var i in res.Items)
-            await db.ExecAsync("INSERT INTO DETALLE_PEDIDO(ID_PEDIDO,ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD) VALUES(:p,:i,:n,:pr,:c)",
-                ("p", id), ("i", i.IdProducto), ("n", i.Nombre), ("pr", i.PrecioUnitario), ("c", i.Cantidad));
-        return Results.Created($"/orders/{id}", new { id, referencia = reference, subtotal, costoEnvio = long.Parse(oc["o_envio"]!), total = long.Parse(oc["o_total"]!), estado = "PENDIENTE_PAGO" });
+        // Mejora C8: cabecera + detalle + clave de idempotencia en UNA transacción.
+        // Antes cada INSERT iba por separado: un fallo a mitad dejaba un pedido sin ítems cobrándose igual.
+        var (id, envio, total) = await db.InTransactionAsync(async tx =>
+        {
+            var oc = await tx.CallAsync("SP_CREAR_PEDIDO",
+                [("p_ref", reference), ("p_cliente", cid), ("p_dir", o.Direccion), ("p_km", km), ("p_subtotal", subtotal)],
+                [("o_id", OracleDbType.Int64, 0), ("o_envio", OracleDbType.Int64, 0), ("o_total", OracleDbType.Int64, 0)]);
+            var newId = long.Parse(oc["o_id"]!);
+            foreach (var i in res.Items)
+                await tx.ExecAsync("INSERT INTO DETALLE_PEDIDO(ID_PEDIDO,ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD) VALUES(:p,:i,:n,:pr,:c)",
+                    ("p", newId), ("i", i.IdProducto), ("n", i.Nombre), ("pr", i.PrecioUnitario), ("c", i.Cantidad));
+            if (idemKey != null)
+                await tx.ExecAsync("INSERT INTO PEDIDO_IDEMPOTENCIA(ID_CLIENTE,CLAVE,ID_PEDIDO) VALUES(:c,:k,:p)",
+                    ("c", cid), ("k", idemKey), ("p", newId));
+            return (newId, long.Parse(oc["o_envio"]!), long.Parse(oc["o_total"]!));
+        });
+        return Results.Created($"/orders/{id}", new { id, referencia = reference, subtotal, costoEnvio = envio, total, estado = "PENDIENTE_PAGO" });
+    }
+    catch (OracleException e) when (idemKey != null && e.IsUniqueViolation())
+    {
+        // Dos peticiones simultáneas con la misma clave: gana la primera; esta se deshace y devuelve la ganadora.
+        await Release();
+        if (await FindIdem(cid, idemKey) is { } prev) return await Replay(ctx, prev);
+        return Results.Json(new { error = "No se pudo crear el pedido" }, statusCode: 500);
     }
     catch (Exception e)
     {
-        app.Logger.LogError(e, "Fallo al crear pedido {ref}; liberando reserva", reference);
-        try { await client.SendAsync(Req(HttpMethod.Delete, $"{invUrl}/stock/reservations/{reference}", ctx)); } catch { }
+        app.Logger.LogError(e, "Fallo al crear pedido {ref}; transacción revertida y reserva liberada", reference);
+        await Release();
         return Results.Json(new { error = "No se pudo crear el pedido" }, statusCode: 500);
     }
 });
@@ -89,7 +142,7 @@ async Task<object?> Load(long id)
 
 app.MapGet("/orders/me", async (HttpContext ctx, int? page, int? size) =>
 {
-    if (!ctx.InRole("CLIENTE") || ctx.UserId() is not { } cid) return Results.Json(new { error = "Acceso denegado" }, statusCode: 403);
+    if (!ctx.InRole("CLIENTE") || ctx.UserId() is not { } cid) return Ext.Forbidden();
     var s = Math.Clamp(size ?? 20, 1, 50); var p = Math.Max(1, page ?? 1);
     var rows = await db.QueryAsync("SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY",
         ("c", cid), ("o", (p - 1) * s), ("s", s));
@@ -98,20 +151,26 @@ app.MapGet("/orders/me", async (HttpContext ctx, int? page, int? size) =>
 
 app.MapGet("/orders/{id:long}", async (HttpContext ctx, long id) =>
 {
-    if (ctx.UserId() is null && !ctx.IsInternal()) return Results.Unauthorized();
+    // Sin usuario solo pueden consultar Payments y Delivery (antes: cualquier servicio interno).
+    var systemCall = ctx.UserId() is null && ctx.CalledBy("payments", "delivery");
+    if (ctx.UserId() is null && !systemCall) return Results.Unauthorized();
     var o = await Load(id);
     if (o is null) return Results.NotFound();
     var owner = (long)o.GetType().GetProperty("idCliente")!.GetValue(o)!;
-    // Bypass solo para llamadas servicio-a-servicio SIN usuario; el GraphQL reenvía el usuario y se valida propiedad.
-    if (!(ctx.IsInternal() && ctx.UserId() is null) && !Owns(ctx, owner)) return Results.NotFound(); // no revelar existencia
+    // El GraphQL reenvía el usuario, así que para él siempre se valida propiedad.
+    if (!systemCall && !Owns(ctx, owner)) return Results.NotFound(); // no revelar existencia
     return Results.Ok(o);
 });
 
 app.MapPatch("/orders/{id:long}/cancel", async (HttpContext ctx, long id, CancelReq c) =>
 {
     if (string.IsNullOrWhiteSpace(c.Motivo)) return Results.BadRequest(new { error = "Motivo requerido" });
-    var h = await db.QueryAsync("SELECT ID_CLIENTE FROM PEDIDO WHERE ID_PEDIDO=:i", ("i", id));
+    var h = await db.QueryAsync("SELECT ID_CLIENTE,ESTADO FROM PEDIDO WHERE ID_PEDIDO=:i", ("i", id));
     if (h.Count == 0 || !Owns(ctx, Convert.ToInt64(h[0]["ID_CLIENTE"]))) return Results.NotFound();
+    // Mejora C8: un pedido ya pagado no lo anula el cliente (no hay reembolso automático ni devolución de stock);
+    // lo gestiona el staff. Antes el cliente podía anular un pedido PAGADO y quedaba cobrado y anulado a la vez.
+    if (ctx.InRole("CLIENTE") && (string?)h[0]["ESTADO"] != "PENDIENTE_PAGO")
+        return Results.Conflict(new { error = "El pedido ya fue pagado: solicita la anulación a la tienda" });
     try
     {
         var o = await db.CallAsync("SP_ANULAR_PEDIDO", [("p_id", id), ("p_motivo", c.Motivo)], [("o_ref", OracleDbType.Varchar2, 40)]);
@@ -128,9 +187,17 @@ var allowed = new Dictionary<string, string[]>
     ["PENDIENTE_PAGO"] = ["PAGADO"], ["PAGADO"] = ["EN_PREPARACION", "EN_DESPACHO"],
     ["EN_PREPARACION"] = ["EN_DESPACHO"], ["EN_DESPACHO"] = ["ENTREGADO"]
 };
+// Mejora C5 (mínimo privilegio): cada estado solo lo puede fijar el servicio dueño de ese paso.
+// Antes cualquier servicio con clave (incluido GraphQL) podía marcar un pedido como PAGADO.
+var setBy = new Dictionary<string, string>
+{
+    ["PAGADO"] = "payments", ["EN_PREPARACION"] = "delivery", ["EN_DESPACHO"] = "delivery", ["ENTREGADO"] = "delivery"
+};
 app.MapPatch("/orders/{id:long}/status", async (HttpContext ctx, long id, StatusReq s) =>
 {
-    if (!ctx.IsInternal()) return Results.Json(new { error = "Acceso denegado" }, statusCode: 403);
+    if (!ctx.IsInternal()) return Ext.Forbidden();
+    if (!setBy.TryGetValue(s.Estado ?? "", out var owner) || !ctx.CalledBy(owner))
+        return Ext.Forbidden($"El servicio '{ctx.Caller()}' no puede fijar el estado {s.Estado}");
     var h = await db.QueryAsync("SELECT ESTADO FROM PEDIDO WHERE ID_PEDIDO=:i", ("i", id));
     if (h.Count == 0) return Results.NotFound();
     var cur = (string)h[0]["ESTADO"]!;
@@ -146,7 +213,7 @@ app.Run();
 record Item(long IdProducto, int Cantidad);
 record CreateOrder(Item[] Items, string Direccion, double? DistanciaKm, bool ConfirmaMayorEdad);
 record CancelReq(string Motivo);
-record StatusReq(string Estado);
+record StatusReq(string? Estado);
 record Elig(bool Elegible, string? Nombre, string? Telefono, string? Direccion, string? Correo);
 record ResItem(long IdProducto, string Nombre, long PrecioUnitario, int Cantidad);
 record ReserveRes(string Reserva, ResItem[] Items);

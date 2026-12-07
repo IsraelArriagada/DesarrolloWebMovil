@@ -570,6 +570,42 @@
       }
     },
     {
+      "UpstreamPathTemplate": "/api/v1/admin/outbox",
+      "DownstreamPathTemplate": "/admin/outbox",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "payments",
+          "Port": 8080
+        }
+      ],
+      "UpstreamHttpMethod": [
+        "GET"
+      ],
+      "Priority": 0,
+      "AddHeadersToRequest": {
+        "X-User-Id": "Claims[sub] > value",
+        "X-User-Role": "Claims[role] > value"
+      },
+      "RateLimitOptions": {
+        "EnableRateLimiting": true,
+        "ClientWhitelist": [],
+        "Period": "1s",
+        "PeriodTimespan": 1,
+        "Limit": 10
+      },
+      "QoSOptions": {
+        "TimeoutValue": 8000
+      },
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "Bearer",
+        "AllowedScopes": []
+      },
+      "RouteClaimsRequirement": {
+        "role": "ADMIN"
+      }
+    },
+    {
       "UpstreamPathTemplate": "/api/v1/dispatch-orders",
       "DownstreamPathTemplate": "/dispatch-orders",
       "DownstreamScheme": "http",

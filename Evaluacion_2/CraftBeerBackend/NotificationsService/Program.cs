@@ -3,15 +3,15 @@ using Oracle.ManagedDataAccess.Client;
 
 var b = WebApplication.CreateBuilder(args);
 var db = new Db(Conn.For("notifications", "DB_NOTIFICATIONS_PWD"));
-b.AddCommon(db, [Secrets.Get("SVC_ORDERS_KEY"), Secrets.Get("SVC_PAYMENTS_KEY"), Secrets.Get("SVC_DELIVERY_KEY")]);
+b.AddCommon(db, "payments"); // hoy solo Payments envía correos (boletas)
 b.Services.AddHostedService<MailWorker>();
 var app = b.Build();
 app.UseCommon();
 
 app.MapPost("/notifications", async (HttpContext ctx, NewNotif n) =>
 {
-    if (!ctx.IsInternal()) return Results.Json(new { error = "Acceso denegado" }, statusCode: 403);
-    if (!n.Destinatario.Contains('@')) return Results.BadRequest(new { error = "Destinatario inválido" });
+    if (!ctx.CalledBy("payments")) return Ext.Forbidden();
+    if (string.IsNullOrWhiteSpace(n.Destinatario) || !n.Destinatario.Contains('@')) return Results.BadRequest(new { error = "Destinatario inválido" });
     var o = await db.CallAsync("SP_ENCOLAR_NOTIFICACION",
         [("p_tipo", n.Tipo), ("p_dest", n.Destinatario), ("p_asunto", n.Asunto), ("p_cuerpo", n.Cuerpo)],
         [("o_id", OracleDbType.Int64, 0)]);

@@ -4,7 +4,7 @@ using Oracle.ManagedDataAccess.Client;
 
 var b = WebApplication.CreateBuilder(args);
 var db = new Db(Conn.For("delivery", "DB_DELIVERY_PWD"));
-b.AddCommon(db, [Secrets.Get("SVC_PAYMENTS_KEY")]);
+b.AddCommon(db, "payments");
 var app = b.Build();
 app.UseCommon();
 
@@ -12,10 +12,11 @@ var ordersUrl = Environment.GetEnvironmentVariable("ORDERS_URL") ?? "http://orde
 var myKey = Secrets.Get("SVC_DELIVERY_KEY");
 var http = app.Services.GetRequiredService<IHttpClientFactory>();
 
-// Creación interna (desde Pagos, tras confirmar pago). Idempotente por ID_PEDIDO.
+// Creación interna (solo Payments, desde su outbox tras confirmar el pago). Idempotente por ID_PEDIDO.
 app.MapPost("/dispatch-orders", async (HttpContext ctx, NewDispatch d) =>
 {
-    if (!ctx.IsInternal()) return Results.Json(new { error = "Acceso denegado" }, statusCode: 403);
+    if (!ctx.CalledBy("payments")) return Ext.Forbidden();
+    if (d.IdPedido <= 0 || string.IsNullOrWhiteSpace(d.Direccion)) return Results.BadRequest(new { error = "Datos de despacho inválidos" });
     var o = await db.CallAsync("SP_CREAR_ORDEN_DESPACHO",
         [("p_pedido", d.IdPedido), ("p_cli", d.IdCliente), ("p_dir", d.Direccion), ("p_tel", d.Telefono)],
         [("o_id", OracleDbType.Int64, 0)]);
@@ -24,7 +25,7 @@ app.MapPost("/dispatch-orders", async (HttpContext ctx, NewDispatch d) =>
 
 app.MapGet("/dispatch-orders", async (HttpContext ctx, string? estado, int? page, int? size) =>
 {
-    if (!ctx.InRole("ADMIN", "DESPACHO")) return Results.Json(new { error = "Acceso denegado" }, statusCode: 403);
+    if (!ctx.InRole("ADMIN", "DESPACHO")) return Ext.Forbidden();
     var s = Math.Clamp(size ?? 20, 1, 50); var p = Math.Max(1, page ?? 1);
     var rows = await db.QueryAsync(@"SELECT ID_ORDEN,ID_PEDIDO,DIRECCION,TELEFONO,ESTADO,EDAD_VERIFICADA FROM ORDEN_DESPACHO
         WHERE (:e IS NULL OR ESTADO=:e) ORDER BY CREADO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY",
@@ -39,7 +40,7 @@ var transitions = new Dictionary<string, string[]>
 };
 app.MapPatch("/dispatch-orders/{id:long}/status", async (HttpContext ctx, long id, DStatus s) =>
 {
-    if (!ctx.InRole("ADMIN", "DESPACHO")) return Results.Json(new { error = "Acceso denegado" }, statusCode: 403);
+    if (!ctx.InRole("ADMIN", "DESPACHO")) return Ext.Forbidden();
     var r = await db.QueryAsync("SELECT ID_PEDIDO,ESTADO FROM ORDEN_DESPACHO WHERE ID_ORDEN=:i", ("i", id));
     if (r.Count == 0) return Results.NotFound();
     var cur = (string)r[0]["ESTADO"]!;
@@ -57,7 +58,8 @@ app.MapPatch("/dispatch-orders/{id:long}/status", async (HttpContext ctx, long i
         {
             var req = new HttpRequestMessage(HttpMethod.Patch, $"{ordersUrl}/orders/{r[0]["ID_PEDIDO"]}/status") { Content = JsonContent.Create(new { Estado = mapped }) };
             req.Headers.Add("X-Service-Key", myKey);
-            await http.CreateClient().SendAsync(req);
+            var resp = await http.CreateClient().SendAsync(req);
+            if (!resp.IsSuccessStatusCode) app.Logger.LogWarning("Orders rechazó el estado {e}: {s}", mapped, resp.StatusCode);
         }
         catch (Exception e) { app.Logger.LogWarning("Orders no disponible al sincronizar estado: {m}", e.Message); }
     }

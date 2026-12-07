@@ -3,7 +3,7 @@ using Oracle.ManagedDataAccess.Client;
 
 var b = WebApplication.CreateBuilder(args);
 var db = new Db(Conn.For("inventory", "DB_INVENTORY_PWD"));
-b.AddCommon(db, [Secrets.Get("SVC_ORDERS_KEY"), Secrets.Get("SVC_PAYMENTS_KEY"), Secrets.Get("SVC_GRAPHQL_KEY")]);
+b.AddCommon(db, "orders", "payments", "graphql");
 var app = b.Build();
 app.UseCommon();
 
@@ -37,18 +37,31 @@ app.MapPost("/products/batch", async (long[] ids) =>
     return Results.Ok(rows.Select(Map));
 });
 
+string? Validate(ProdReq p) =>
+    p.Id <= 0 ? "Id inválido" :
+    string.IsNullOrWhiteSpace(p.Nombre) || p.Nombre.Length > 100 ? "Nombre requerido (máx. 100)" :
+    string.IsNullOrWhiteSpace(p.Categoria) || p.Categoria.Length > 30 ? "Categoría requerida (máx. 30)" :
+    p.Precio <= 0 || p.Stock < 0 ? "Precio/stock inválido" : null;
+
 app.MapPost("/products", async (HttpContext ctx, ProdReq p) =>
 {
-    if (!ctx.InRole("ADMIN")) return Results.Json(new { error = "Acceso denegado" }, statusCode: 403);
-    if (p.Precio <= 0 || p.Stock < 0) return Results.BadRequest(new { error = "Precio/stock inválido" });
-    await db.ExecAsync("INSERT INTO PRODUCTO VALUES(:i,:n,:c,:p,:s,1)", ("i", p.Id), ("n", p.Nombre), ("c", p.Categoria), ("p", p.Precio), ("s", p.Stock));
+    if (!ctx.InRole("ADMIN")) return Ext.Forbidden();
+    if (Validate(p) is { } err) return Results.BadRequest(new { error = err });
+    try
+    {
+        await db.ExecAsync("INSERT INTO PRODUCTO VALUES(:i,:n,:c,:p,:s,1)", ("i", p.Id), ("n", p.Nombre), ("c", p.Categoria), ("p", p.Precio), ("s", p.Stock));
+    }
+    catch (OracleException e) when (e.IsUniqueViolation())
+    {
+        return Results.Conflict(new { error = $"Ya existe un producto con id {p.Id}" }); // antes: 500
+    }
     return Results.Created($"/products/{p.Id}", new { p.Id });
 });
 
 app.MapPut("/products/{id:long}", async (HttpContext ctx, long id, ProdReq p) =>
 {
-    if (!ctx.InRole("ADMIN")) return Results.Json(new { error = "Acceso denegado" }, statusCode: 403);
-    if (p.Precio <= 0 || p.Stock < 0) return Results.BadRequest(new { error = "Precio/stock inválido" });
+    if (!ctx.InRole("ADMIN")) return Ext.Forbidden();
+    if (Validate(p with { Id = id }) is { } err) return Results.BadRequest(new { error = err });
     var n = await db.ExecAsync("UPDATE PRODUCTO SET NOMBRE=:n,CATEGORIA=:c,PRECIO=:p,STOCK=:s WHERE ID_PRODUCTO=:i",
         ("n", p.Nombre), ("c", p.Categoria), ("p", p.Precio), ("s", p.Stock), ("i", id));
     return n == 0 ? Results.NotFound() : Results.NoContent();
@@ -56,16 +69,18 @@ app.MapPut("/products/{id:long}", async (HttpContext ctx, long id, ProdReq p) =>
 
 app.MapPatch("/products/{id:long}/availability", async (HttpContext ctx, long id, AvailReq a) =>
 {
-    if (!ctx.InRole("ADMIN")) return Results.Json(new { error = "Acceso denegado" }, statusCode: 403);
+    if (!ctx.InRole("ADMIN")) return Ext.Forbidden();
     var n = await db.ExecAsync("UPDATE PRODUCTO SET DISPONIBLE=:d WHERE ID_PRODUCTO=:i", ("d", a.Disponible ? 1 : 0), ("i", id));
     return n == 0 ? Results.NotFound() : Results.NoContent();
 });
 
-// ---- Interno: reservas de stock (solo con X-Service-Key) ----
+// ---- Interno: reservas de stock ----
+// Mejora C5: reservar/liberar solo Orders; confirmar solo Payments (antes: cualquier servicio, incluido GraphQL).
 app.MapPost("/stock/reservations", async (HttpContext ctx, ReserveReq r) =>
 {
-    if (!ctx.IsInternal()) return Results.Json(new { error = "Acceso denegado" }, statusCode: 403);
-    if (r.Items.Length == 0 || r.Items.Any(i => i.Cantidad <= 0)) return Results.BadRequest(new { error = "Items inválidos" });
+    if (!ctx.CalledBy("orders")) return Ext.Forbidden("Solo el servicio de pedidos puede reservar stock");
+    if (string.IsNullOrWhiteSpace(r.Ref) || r.Items is null || r.Items.Length == 0 || r.Items.Any(i => i.Cantidad <= 0))
+        return Results.BadRequest(new { error = "Items inválidos" });
     var ids = string.Join(",", r.Items.Select(i => i.IdProducto));
     var cs = string.Join(",", r.Items.Select(i => i.Cantidad));
     var o = await db.CallAsync("SP_RESERVAR_STOCK", [("p_ref", r.Ref), ("p_ids", ids), ("p_cants", cs)],
@@ -82,14 +97,14 @@ app.MapPost("/stock/reservations", async (HttpContext ctx, ReserveReq r) =>
 
 app.MapDelete("/stock/reservations/{reference}", async (HttpContext ctx, string reference) =>
 {
-    if (!ctx.IsInternal()) return Results.Json(new { error = "Acceso denegado" }, statusCode: 403);
+    if (!ctx.CalledBy("orders")) return Ext.Forbidden("Solo el servicio de pedidos puede liberar reservas");
     await db.CallAsync("SP_LIBERAR_RESERVA", [("p_ref", reference)], []);
     return Results.NoContent();
 });
 
 app.MapPost("/stock/reservations/{reference}/confirm", async (HttpContext ctx, string reference) =>
 {
-    if (!ctx.IsInternal()) return Results.Json(new { error = "Acceso denegado" }, statusCode: 403);
+    if (!ctx.CalledBy("payments")) return Ext.Forbidden("Solo el servicio de pagos puede confirmar reservas");
     await db.CallAsync("SP_CONFIRMAR_RESERVA", [("p_ref", reference)], []);
     return Results.NoContent();
 });

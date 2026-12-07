@@ -39,6 +39,7 @@ r("/payments","/payments","payments",["POST"])
 r("/receipts/{orderId}","/receipts/{orderId}","payments",["GET"])
 r("/receipts/{orderId}/resend","/receipts/{orderId}/resend","payments",["POST"])
 r("/reports/sales","/reports/sales","payments",["GET"])
+r("/admin/outbox","/admin/outbox","payments",["GET"],role="ADMIN")   # mejora: visibilidad del outbox
 # despacho
 r("/dispatch-orders","/dispatch-orders","delivery",["GET"])
 r("/dispatch-orders/{id}/status","/dispatch-orders/{id}/status","delivery",["PATCH"])

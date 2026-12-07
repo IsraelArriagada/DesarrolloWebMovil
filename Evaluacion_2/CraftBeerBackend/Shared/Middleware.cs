@@ -1,11 +1,13 @@
-using Microsoft.Extensions.Logging;
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 
 namespace CraftBeer.Shared;
 
 /// <summary>Propaga/crea X-Correlation-Id y lo escribe en los logs.</summary>
-public class CorrelationMiddleware(RequestDelegate next, Microsoft.Extensions.Logging.ILogger<CorrelationMiddleware> log)
+public class CorrelationMiddleware(RequestDelegate next, ILogger<CorrelationMiddleware> log)
 {
     public const string Header = "X-Correlation-Id";
     public async Task Invoke(HttpContext ctx)
@@ -22,12 +24,20 @@ public class CorrelationMiddleware(RequestDelegate next, Microsoft.Extensions.Lo
 }
 
 /// <summary>
-/// Rechaza peticiones que no vengan del Gateway (X-Gateway-Token) o de otro servicio (X-Service-Key).
-/// Construye el ClaimsPrincipal desde X-User-Id / X-User-Role inyectados por el Gateway.
+/// Rechaza peticiones que no vengan del Gateway (X-Gateway-Token) o de un servicio autorizado (X-Service-Key).
+/// Mejora (recuperación E2): cada clave identifica a UN servicio concreto ("orders", "payments", ...),
+/// de modo que cada endpoint interno puede exigir quién lo llama (mínimo privilegio).
+/// Las claves se comparan en tiempo constante.
 /// </summary>
-public class GatewayTrustMiddleware(RequestDelegate next)
+public class GatewayTrustMiddleware(RequestDelegate next, ILogger<GatewayTrustMiddleware> log)
 {
-    public static string[] ServiceKeys = [];
+    /// <summary>Servicios que pueden llamar a este servicio: (nombre, clave).</summary>
+    public static (string Name, string Key)[] Callers = [];
+
+    public static bool SecretEquals(string? a, string? b) =>
+        a != null && b != null &&
+        CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(a), Encoding.UTF8.GetBytes(b));
+
     public async Task Invoke(HttpContext ctx)
     {
         var path = ctx.Request.Path.Value ?? "";
@@ -35,15 +45,21 @@ public class GatewayTrustMiddleware(RequestDelegate next)
 
         var gw = ctx.Request.Headers["X-Gateway-Token"].FirstOrDefault();
         var sk = ctx.Request.Headers["X-Service-Key"].FirstOrDefault();
-        var okGw = gw != null && gw == Secrets.Get("GATEWAY_INTERNAL_TOKEN");
-        var okSvc = sk != null && ServiceKeys.Contains(sk);
-        if (!okGw && !okSvc)
+        var okGw = SecretEquals(gw, Secrets.Get("GATEWAY_INTERNAL_TOKEN"));
+        string? caller = null;
+        if (sk != null)
+            foreach (var (name, key) in Callers)
+                if (SecretEquals(sk, key)) caller = name;
+
+        if (!okGw && caller is null)
         {
+            log.LogWarning("Acceso directo rechazado a {Path} (clave de servicio {Estado})", path, sk is null ? "ausente" : "desconocida");
             ctx.Response.StatusCode = 403;
             await ctx.Response.WriteAsJsonAsync(new { error = "Acceso directo no permitido" });
             return;
         }
-        ctx.Items["IsInternal"] = okSvc;
+        ctx.Items["IsInternal"] = caller != null;
+        ctx.Items["Caller"] = caller;
         var uid = ctx.Request.Headers["X-User-Id"].FirstOrDefault();
         var role = ctx.Request.Headers["X-User-Role"].FirstOrDefault();
         if (!string.IsNullOrEmpty(uid) && !string.IsNullOrEmpty(role))
@@ -59,9 +75,15 @@ public class GatewayTrustMiddleware(RequestDelegate next)
 public static class Ext
 {
     public static bool IsInternal(this HttpContext c) => c.Items["IsInternal"] as bool? ?? false;
+    /// <summary>Nombre del servicio que llama ("orders", "payments", ...), o null si viene del Gateway.</summary>
+    public static string? Caller(this HttpContext c) => c.Items["Caller"] as string;
+    /// <summary>true solo si la llamada es servicio-a-servicio y viene de alguno de los servicios indicados.</summary>
+    public static bool CalledBy(this HttpContext c, params string[] services) =>
+        c.Caller() is { } s && services.Contains(s);
     public static long? UserId(this HttpContext c) =>
         long.TryParse(c.User.FindFirstValue(ClaimTypes.NameIdentifier), out var v) ? v : null;
     public static string? Role(this HttpContext c) => c.User.FindFirstValue(ClaimTypes.Role);
     public static bool InRole(this HttpContext c, params string[] roles) =>
         c.Role() is { } r && roles.Contains(r);
+    public static IResult Forbidden(string msg = "Acceso denegado") => Results.Json(new { error = msg }, statusCode: 403);
 }

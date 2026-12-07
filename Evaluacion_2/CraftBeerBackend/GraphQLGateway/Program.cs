@@ -3,7 +3,7 @@ using GraphQLGateway;
 using HotChocolate.Execution.Configuration;
 
 var b = WebApplication.CreateBuilder(args);
-GatewayTrustMiddleware.ServiceKeys = []; // solo acepta tráfico del API Gateway (X-Gateway-Token)
+GatewayTrustMiddleware.Callers = []; // solo acepta tráfico del API Gateway (X-Gateway-Token)
 b.Services.AddHttpClient("orders", c => c.BaseAddress = new Uri(Environment.GetEnvironmentVariable("ORDERS_URL") ?? "http://orders:8080"));
 b.Services.AddHttpClient("inventory", c => c.BaseAddress = new Uri(Environment.GetEnvironmentVariable("INVENTORY_URL") ?? "http://inventory:8080"));
 b.Services.AddHttpContextAccessor();

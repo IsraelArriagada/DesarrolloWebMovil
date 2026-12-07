@@ -1,28 +1,41 @@
-# Despliegue reproducible: docker compose up --build   (requiere .env, ver .env.example)
+# Despliegue reproducible:
+#   python scripts/generar_env.py      (crea .env con secretos aleatorios; no se sube a git)
+#   docker compose up --build
 # Solo el API Gateway publica puerto (5000). Servicios y Oracle quedan en la red interna.
-x-common: &common
-  env_file: .env
+#
+# Mejora C5 (mínimo privilegio en secretos): antes TODOS los contenedores recibían el .env completo
+# (env_file). Ahora cada servicio recibe solo los secretos que usa. Compose los toma del .env por
+# interpolación; ${VAR:?...} hace fallar el arranque con un mensaje claro si falta alguno.
+x-urls: &urls
+  ORACLE_HOST: oracle
+  INVENTORY_URL: http://inventory:8080
+  CLIENTS_URL: http://clients:8080
+  ORDERS_URL: http://orders:8080
+  DELIVERY_URL: http://delivery:8080
+  NOTIFICATIONS_URL: http://notifications:8080
+  GATEWAY_INTERNAL_TOKEN: ${GATEWAY_INTERNAL_TOKEN:?falta GATEWAY_INTERNAL_TOKEN en .env}
+
+x-svc: &svc
   restart: on-failure
-  environment: &commonenv
-    ORACLE_HOST: oracle
-    INVENTORY_URL: http://inventory:8080
-    CLIENTS_URL: http://clients:8080
-    ORDERS_URL: http://orders:8080
-    DELIVERY_URL: http://delivery:8080
-    NOTIFICATIONS_URL: http://notifications:8080
   depends_on:
     oracle: { condition: service_healthy }
 
 services:
   oracle:
     image: gvenzl/oracle-xe:21-slim
-    env_file: .env
     environment:
-      ORACLE_PASSWORD: ${ORACLE_PWD}
+      ORACLE_PASSWORD: ${ORACLE_PWD:?falta ORACLE_PWD en .env}
+      # el script de init crea un usuario/esquema por servicio con estas claves
+      DB_CLIENTS_PWD: ${DB_CLIENTS_PWD:?falta DB_CLIENTS_PWD}
+      DB_INVENTORY_PWD: ${DB_INVENTORY_PWD:?falta DB_INVENTORY_PWD}
+      DB_ORDERS_PWD: ${DB_ORDERS_PWD:?falta DB_ORDERS_PWD}
+      DB_PAYMENTS_PWD: ${DB_PAYMENTS_PWD:?falta DB_PAYMENTS_PWD}
+      DB_DELIVERY_PWD: ${DB_DELIVERY_PWD:?falta DB_DELIVERY_PWD}
+      DB_NOTIFICATIONS_PWD: ${DB_NOTIFICATIONS_PWD:?falta DB_NOTIFICATIONS_PWD}
     volumes:
       - ./db/init:/container-entrypoint-initdb.d:ro
       - ./db/schemas:/opt/oracle/schemas:ro
-      - oradata:/opt/oracle/oradata
+      - oradata:/opt/oracle/oradata   # persistencia: los datos sobreviven a reinicios
     healthcheck:
       test: ["CMD", "healthcheck.sh"]
       interval: 15s
@@ -30,19 +43,96 @@ services:
       retries: 30
       start_period: 120s
 
-  clients:       { <<: *common, build: { context: ., dockerfile: ClientsService/Dockerfile } }
-  inventory:     { <<: *common, build: { context: ., dockerfile: InventoryService/Dockerfile } }
-  orders:        { <<: *common, build: { context: ., dockerfile: OrdersService/Dockerfile } }
-  payments:      { <<: *common, build: { context: ., dockerfile: PaymentsService/Dockerfile } }
-  delivery:      { <<: *common, build: { context: ., dockerfile: DeliveryService/Dockerfile } }
-  notifications: { <<: *common, build: { context: ., dockerfile: NotificationsService/Dockerfile } }
-  graphql:       { <<: *common, build: { context: ., dockerfile: GraphQLGateway/Dockerfile } }
+  clients:
+    <<: *svc
+    build: { context: ., dockerfile: ClientsService/Dockerfile }
+    environment:
+      <<: *urls
+      DB_CLIENTS_PWD: ${DB_CLIENTS_PWD}
+      JWT_SECRET: ${JWT_SECRET:?falta JWT_SECRET}
+      SEED_ADMIN_PWD: ${SEED_ADMIN_PWD:?falta SEED_ADMIN_PWD}
+      SVC_ORDERS_KEY: ${SVC_ORDERS_KEY:?falta SVC_ORDERS_KEY}        # puede llamarlo: orders
+      SVC_PAYMENTS_KEY: ${SVC_PAYMENTS_KEY:?falta SVC_PAYMENTS_KEY}  # puede llamarlo: payments
+
+  inventory:
+    <<: *svc
+    build: { context: ., dockerfile: InventoryService/Dockerfile }
+    environment:
+      <<: *urls
+      DB_INVENTORY_PWD: ${DB_INVENTORY_PWD}
+      SVC_ORDERS_KEY: ${SVC_ORDERS_KEY}
+      SVC_PAYMENTS_KEY: ${SVC_PAYMENTS_KEY}
+      SVC_GRAPHQL_KEY: ${SVC_GRAPHQL_KEY:?falta SVC_GRAPHQL_KEY}
+
+  orders:
+    <<: *svc
+    build: { context: ., dockerfile: OrdersService/Dockerfile }
+    environment:
+      <<: *urls
+      DB_ORDERS_PWD: ${DB_ORDERS_PWD}
+      SVC_ORDERS_KEY: ${SVC_ORDERS_KEY}        # su propia identidad al llamar a otros
+      SVC_PAYMENTS_KEY: ${SVC_PAYMENTS_KEY}
+      SVC_DELIVERY_KEY: ${SVC_DELIVERY_KEY:?falta SVC_DELIVERY_KEY}
+      SVC_GRAPHQL_KEY: ${SVC_GRAPHQL_KEY}
+
+  payments:
+    <<: *svc
+    build: { context: ., dockerfile: PaymentsService/Dockerfile }
+    environment:
+      <<: *urls
+      DB_PAYMENTS_PWD: ${DB_PAYMENTS_PWD}
+      SVC_PAYMENTS_KEY: ${SVC_PAYMENTS_KEY}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:?falta WEBHOOK_SECRET}
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-fake}
+
+  delivery:
+    <<: *svc
+    build: { context: ., dockerfile: DeliveryService/Dockerfile }
+    environment:
+      <<: *urls
+      DB_DELIVERY_PWD: ${DB_DELIVERY_PWD}
+      SVC_DELIVERY_KEY: ${SVC_DELIVERY_KEY}
+      SVC_PAYMENTS_KEY: ${SVC_PAYMENTS_KEY}
+
+  notifications:
+    <<: *svc
+    build: { context: ., dockerfile: NotificationsService/Dockerfile }
+    environment:
+      <<: *urls
+      DB_NOTIFICATIONS_PWD: ${DB_NOTIFICATIONS_PWD}
+      SVC_PAYMENTS_KEY: ${SVC_PAYMENTS_KEY}
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-fake}
+
+  graphql:
+    <<: *svc
+    build: { context: ., dockerfile: GraphQLGateway/Dockerfile }
+    environment:
+      <<: *urls
+      SVC_GRAPHQL_KEY: ${SVC_GRAPHQL_KEY}
 
   gateway:
     build: { context: ., dockerfile: ApiGateway/Dockerfile }
-    env_file: .env
+    restart: on-failure
+    environment:
+      GATEWAY_INTERNAL_TOKEN: ${GATEWAY_INTERNAL_TOKEN}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5500,http://127.0.0.1:5500}
     ports: ["5000:8080"]
-    depends_on: [clients, inventory, orders, payments, delivery, graphql]
+    depends_on: [clients, inventory, orders, payments, delivery, notifications, graphql]
+
+  # Pruebas de identidades técnicas DENTRO de la red interna (los servicios no publican puertos):
+  #   docker compose --profile test run --rm tester
+  tester:
+    image: python:3.12-slim
+    profiles: ["test"]
+    volumes: ["./scripts:/scripts:ro"]
+    environment:
+      SVC_ORDERS_KEY: ${SVC_ORDERS_KEY}
+      SVC_PAYMENTS_KEY: ${SVC_PAYMENTS_KEY}
+      SVC_DELIVERY_KEY: ${SVC_DELIVERY_KEY}
+      SVC_GRAPHQL_KEY: ${SVC_GRAPHQL_KEY}
+    command: ["python", "-u", "/scripts/prueba_identidades.py"]
+    depends_on: [orders, inventory, clients, delivery, notifications]
 
 volumes:
   oradata:
