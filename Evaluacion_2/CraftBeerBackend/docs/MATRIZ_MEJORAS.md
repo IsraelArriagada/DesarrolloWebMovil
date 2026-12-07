@@ -1,6 +1,6 @@
 # Matriz de mejoras — Recuperación Evaluación 2
 
-**Equipo:** S1 – XPL2 · **Caso:** Craft & Beer (Caso 10) · **Integrantes:** _completar_
+**Equipo:** S1 – XPL2 · **Caso:** Craft & Beer (Caso 10) · **Integrante:** Israel Arriagada (presentación individual)
 **Nota original:** 5,1 (68,25/100) · **Base de revisión docente:** `Informe_Arquitectura_Backend_CraftBeer_BN.pdf`
 **Versión evaluada:** repositorio `IsraelArriagada/DesarrolloWebMovil`, rama `main`, carpeta `Evaluacion_2/CraftBeerBackend`, commit _completar con el hash final_.
 
