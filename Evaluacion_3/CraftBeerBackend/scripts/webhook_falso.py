@@ -14,8 +14,22 @@ req = urllib.request.Request("http://localhost:8080/api/v1/payments/webhook", da
                                       "X-Correlation-Id": "demo-webhook-falso"})
 print(f"Enviando webhook FALSO: pedido {pedido} pagado por $1, con una firma inventada...")
 try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
+
+def mostrar(code, raw):
+    try:
+        txt = json.loads(raw).get("error") or raw.decode()
+    except Exception:
+        txt = raw.decode(errors="replace")
+    print(f"Respuesta: {code} - {txt}")
+
+
+try:
     with urllib.request.urlopen(req, timeout=10) as r:
-        print("Respuesta:", r.status, r.read().decode())
+        mostrar(r.status, r.read())
 except urllib.error.HTTPError as e:
-    print("Respuesta:", e.code, e.read().decode())
+    mostrar(e.code, e.read())
 print('Para ver qué hizo el backend:  python scripts\\ver_cadena.py demo-webhook-falso')
