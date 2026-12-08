@@ -1,0 +1,48 @@
+{
+  "id": "P03",
+  "flujo": "F02 Registro de menor de edad",
+  "requisito": "R02",
+  "criterio": "CA03",
+  "esperado": "Rechazo 422 con mensaje comprensible y sin filas creadas",
+  "critica": false,
+  "inicio": "2026-12-08T13:51:10-03:00",
+  "evidencias": [
+    "ENSAYO01_escritorio_P03_pantalla.png"
+  ],
+  "cids": [
+    "web-a574450eb782"
+  ],
+  "observado": "422 y mensaje 'Debes ser mayor de 18 años (Ley 19.925)'; 0 filas en USUARIO",
+  "motivo": "",
+  "estado": "APROBADA",
+  "red": [
+    {
+      "t": "2026-12-08T13:51:11-03:00",
+      "metodo": "POST",
+      "url": "/api/v1/clients",
+      "status": 422,
+      "X-Correlation-Id": "web-a574450eb782",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": "{\"error\":\"Debes ser mayor de 18 años (Ley 19.925)\"}",
+      "X-Correlation-Id(respuesta)": "web-a574450eb782"
+    }
+  ],
+  "consola": [
+    "[error] Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "[info] [api] POST /api/v1/clients -> 422 cid=web-a574450eb782"
+  ],
+  "logs": {
+    "gateway": [
+      "gateway-1  | 16:51:11.840 info: ApiGateway[0] => SpanId:412b839deb635dd0, TraceId:1eac99ec7ace6bca765b410a163c61ab, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM2M => RequestPath:/api/v1/clients RequestId:0HNQL9CAAFM2M:00000001 => cid=web-a574450eb782 GW <- POST /api/v1/clients desde 172.24.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 16:51:11.844 warn: Ocelot.Requester.Middleware.HttpRequesterMiddleware[0] => SpanId:412b839deb635dd0, TraceId:1eac99ec7ace6bca765b410a163c61ab, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM2M => RequestPath:/api/v1/clients RequestId:0HNQL9CAAFM2M:00000001 => cid=web-a574450eb782 requestId: 0HNQL9CAAFM2M:00000001, previousRequestId: No PreviousRequestId, message: '422 (Unprocessable Entity) status code of request URI: http://clients:8080/clients.'",
+      "gateway-1  | 16:51:11.845 info: ApiGateway[0] => SpanId:412b839deb635dd0, TraceId:1eac99ec7ace6bca765b410a163c61ab, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM2M => RequestPath:/api/v1/clients RequestId:0HNQL9CAAFM2M:00000001 => cid=web-a574450eb782 GW -> ENRUTADO a POST http://clients:8080/clients con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 422 (4 ms)"
+    ],
+    "clients": [
+      "clients-1  | 16:51:11.842 info: CraftBeer.Shared.CorrelationMiddleware[0] => SpanId:62fc86701c9c975f, TraceId:1eac99ec7ace6bca765b410a163c61ab, ParentId:575786b47f6c5bba => ConnectionId:0HNQL9C59A523 => RequestPath:/clients RequestId:0HNQL9C59A523:00000001 => cid=web-a574450eb782 <- POST /clients",
+      "clients-1  | 16:51:11.842 info: CraftBeer.Shared.GatewayTrustMiddleware[0] => SpanId:62fc86701c9c975f, TraceId:1eac99ec7ace6bca765b410a163c61ab, ParentId:575786b47f6c5bba => ConnectionId:0HNQL9C59A523 => RequestPath:/clients RequestId:0HNQL9C59A523:00000001 => cid=web-a574450eb782 SECRETOS: PERMITIDO POST /clients: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-",
+      "clients-1  | 16:51:11.844 info: CraftBeer.Shared.CorrelationMiddleware[0] => SpanId:62fc86701c9c975f, TraceId:1eac99ec7ace6bca765b410a163c61ab, ParentId:575786b47f6c5bba => ConnectionId:0HNQL9C59A523 => RequestPath:/clients RequestId:0HNQL9C59A523:00000001 => cid=web-a574450eb782 -> 422 POST /clients (1 ms)"
+    ]
+  },
+  "fin": "2026-12-08T13:51:14-03:00"
+}

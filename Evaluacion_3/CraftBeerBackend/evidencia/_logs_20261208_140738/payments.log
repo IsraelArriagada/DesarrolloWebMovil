@@ -1,0 +1,59 @@
+payments-1  | 2026-12-08T17:00:51.743789663Z 17:00:51.738 info: SecretManager[payments] Vault OK: GET secret/data/craftbeer/DB_PAYMENTS_PWD (versión 3, 24 caracteres; el valor no se registra)
+payments-1  | 2026-12-08T17:00:51.794040847Z 17:00:51.793 info: SecretManager[payments] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 3, 48 caracteres; el valor no se registra)
+payments-1  | 2026-12-08T17:00:51.798151131Z 17:00:51.797 info: SecretManager[payments] Vault OK: GET secret/data/craftbeer/WEBHOOK_SECRET (versión 3, 48 caracteres; el valor no se registra)
+payments-1  | 2026-12-08T17:00:52.142427659Z 17:00:52.138 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.
+payments-1  | 2026-12-08T17:02:02.070343178Z 17:02:02.069 info: CorrelationMiddleware cid=web-31b536ebabfb <- POST /payments
+payments-1  | 2026-12-08T17:02:02.075312775Z 17:02:02.075 info: SecretManager[payments] Vault OK: GET secret/data/craftbeer/GATEWAY_INTERNAL_TOKEN (versión 3, 48 caracteres; el valor no se registra)
+payments-1  | 2026-12-08T17:02:02.075898283Z 17:02:02.075 info: GatewayTrustMiddleware cid=web-31b536ebabfb SECRETOS: PERMITIDO POST /payments: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=2 rol=CLIENTE
+payments-1  | 2026-12-08T17:02:02.153158142Z 17:02:02.152 info: Oracle cid=web-31b536ebabfb BD PAYMENTS CONSULTA: SELECT ID_PAGO FROM PAGO WHERE ID_PEDIDO=:p AND ESTADO='PENDIENTE' -> 0 fila(s) (35 ms)
+payments-1  | 2026-12-08T17:02:02.203583977Z 17:02:02.203 info: Oracle cid=web-31b536ebabfb BD PAYMENTS MODIFICACIÓN: INSERT INTO PAGO(ID_PEDIDO,REF_PEDIDO,MONTO,METODO) VALUES(:p,:r,:m,:me) -> 1 fila(s) afectada(s), COMMIT (49 ms)
+payments-1  | 2026-12-08T17:02:02.203604821Z 17:02:02.203 info: PaymentsService cid=web-31b536ebabfb PAGO iniciado: pedido PED-2D697D72F827 cliente 2 monto 3990 (definido por el servidor) método SERVIPAG
+payments-1  | 2026-12-08T17:02:02.209139195Z 17:02:02.208 info: CorrelationMiddleware cid=web-31b536ebabfb -> 200 POST /payments (139 ms)
+payments-1  | 2026-12-08T17:02:02.365817036Z 17:02:02.365 info: CorrelationMiddleware cid=pasarela-1-3A80A96D <- POST /payments/webhook
+payments-1  | 2026-12-08T17:02:02.365832037Z 17:02:02.365 info: GatewayTrustMiddleware cid=pasarela-1-3A80A96D SECRETOS: PERMITIDO POST /payments/webhook: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+payments-1  | 2026-12-08T17:02:02.368351398Z 17:02:02.368 info: PaymentsService cid=pasarela-1-3A80A96D SECRETOS: webhook ACEPTADO: firma HMAC-SHA256 verificada con WEBHOOK_SECRET (Vault)
+payments-1  | 2026-12-08T17:02:02.376978044Z 17:02:02.376 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS [tx] BEGIN TRANSACTION
+payments-1  | 2026-12-08T17:02:02.482384015Z 17:02:02.481 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS [tx] PROCEDIMIENTO: SP_CONFIRMAR_PAGO -> OK o_dup=0, o_boleta=B-00001000 (104 ms)
+payments-1  | 2026-12-08T17:02:02.491249878Z 17:02:02.490 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS [tx] MODIFICACIÓN: INSERT INTO OUTBOX_EVENTO(ID_PEDIDO,TIPO,PAYLOAD,CORRELATION_ID) VALUES(:p,:t,:pl,:c) -> 1 fila(s) afectada(s) (7 ms)
+payments-1  | 2026-12-08T17:02:02.491605381Z 17:02:02.491 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS [tx] MODIFICACIÓN: INSERT INTO OUTBOX_EVENTO(ID_PEDIDO,TIPO,PAYLOAD,CORRELATION_ID) VALUES(:p,:t,:pl,:c) -> 1 fila(s) afectada(s) (0 ms)
+payments-1  | 2026-12-08T17:02:02.491867831Z 17:02:02.491 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS [tx] MODIFICACIÓN: INSERT INTO OUTBOX_EVENTO(ID_PEDIDO,TIPO,PAYLOAD,CORRELATION_ID) VALUES(:p,:t,:pl,:c) -> 1 fila(s) afectada(s) (0 ms)
+payments-1  | 2026-12-08T17:02:02.492271801Z 17:02:02.492 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS [tx] MODIFICACIÓN: INSERT INTO OUTBOX_EVENTO(ID_PEDIDO,TIPO,PAYLOAD,CORRELATION_ID) VALUES(:p,:t,:pl,:c) -> 1 fila(s) afectada(s) (0 ms)
+payments-1  | 2026-12-08T17:02:02.496975281Z 17:02:02.496 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS [tx] COMMIT (120 ms)
+payments-1  | 2026-12-08T17:02:02.496985692Z 17:02:02.496 info: PaymentsService cid=pasarela-1-3A80A96D PAGO confirmado: pedido PED-2D697D72F827 monto 3990 boleta B-00001000; 4 efectos guardados en OUTBOX_EVENTO
+payments-1  | 2026-12-08T17:02:02.511770216Z 17:02:02.511 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS CONSULTA: SELECT ID_EVENTO,TIPO,PAYLOAD,CORRELATION_ID FROM OUTBOX_EVENTO WHERE ESTADO='PENDIENTE' AND PROXIMO_INTENTO<=SYSTIMESTAMP AND (:p IS NULL O… -> 4 fila(s) (14 ms)
+payments-1  | 2026-12-08T17:02:02.544143992Z 17:02:02.543 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS MODIFICACIÓN: UPDATE OUTBOX_EVENTO SET ESTADO='ENVIADO', INTENTOS=INTENTOS+1, ENVIADO=SYSTIMESTAMP, ULTIMO_ERROR=NULL WHERE ID_EVENTO=:i -> 1 fila(s) afectada(s), COMMIT (13 ms)
+payments-1  | 2026-12-08T17:02:02.544197415Z 17:02:02.544 info: OutboxProcessor cid=pasarela-1-3A80A96D Outbox 1 PEDIDO_PAGADO entregado (HTTP 200, firmado con X-Service-Key de payments)
+payments-1  | 2026-12-08T17:02:02.556999976Z 17:02:02.556 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS MODIFICACIÓN: UPDATE OUTBOX_EVENTO SET ESTADO='ENVIADO', INTENTOS=INTENTOS+1, ENVIADO=SYSTIMESTAMP, ULTIMO_ERROR=NULL WHERE ID_EVENTO=:i -> 1 fila(s) afectada(s), COMMIT (1 ms)
+payments-1  | 2026-12-08T17:02:02.557011104Z 17:02:02.556 info: OutboxProcessor cid=pasarela-1-3A80A96D Outbox 2 RESERVA_CONFIRMAR entregado (HTTP 204, firmado con X-Service-Key de payments)
+payments-1  | 2026-12-08T17:02:02.805348840Z 17:02:02.805 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS MODIFICACIÓN: UPDATE OUTBOX_EVENTO SET ESTADO='ENVIADO', INTENTOS=INTENTOS+1, ENVIADO=SYSTIMESTAMP, ULTIMO_ERROR=NULL WHERE ID_EVENTO=:i -> 1 fila(s) afectada(s), COMMIT (1 ms)
+payments-1  | 2026-12-08T17:02:02.805360944Z 17:02:02.805 info: OutboxProcessor cid=pasarela-1-3A80A96D Outbox 3 DESPACHO_CREAR entregado (HTTP 200, firmado con X-Service-Key de payments)
+payments-1  | 2026-12-08T17:02:02.929789743Z 17:02:02.929 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS MODIFICACIÓN: UPDATE OUTBOX_EVENTO SET ESTADO='ENVIADO', INTENTOS=INTENTOS+1, ENVIADO=SYSTIMESTAMP, ULTIMO_ERROR=NULL WHERE ID_EVENTO=:i -> 1 fila(s) afectada(s), COMMIT (2 ms)
+payments-1  | 2026-12-08T17:02:02.930015500Z 17:02:02.929 info: OutboxProcessor cid=pasarela-1-3A80A96D Outbox 4 BOLETA_NOTIFICAR entregado (HTTP 202, firmado con X-Service-Key de payments)
+payments-1  | 2026-12-08T17:02:02.934090592Z 17:02:02.933 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS CONSULTA: SELECT COUNT(*) N FROM OUTBOX_EVENTO WHERE ID_PEDIDO=:p AND ESTADO<>'ENVIADO' -> 1 fila(s) (3 ms)
+payments-1  | 2026-12-08T17:02:02.936254008Z 17:02:02.935 info: CorrelationMiddleware cid=pasarela-1-3A80A96D -> 200 POST /payments/webhook (570 ms)
+payments-1  | 2026-12-08T17:02:09.969315246Z 17:02:09.969 info: CorrelationMiddleware cid=web-ac86b58062a7 <- GET /receipts/1
+payments-1  | 2026-12-08T17:02:09.969332410Z 17:02:09.969 info: GatewayTrustMiddleware cid=web-ac86b58062a7 SECRETOS: PERMITIDO GET /receipts/1: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=2 rol=CLIENTE
+payments-1  | 2026-12-08T17:02:10.002384921Z 17:02:10.000 info: Oracle cid=web-ac86b58062a7 BD PAYMENTS CONSULTA: SELECT NUMERO,ID_CLIENTE,TOTAL,DETALLE_JSON,EMITIDA FROM BOLETA WHERE ID_PEDIDO=:i -> 1 fila(s) (30 ms)
+payments-1  | 2026-12-08T17:02:10.009205633Z 17:02:10.008 info: CorrelationMiddleware cid=web-ac86b58062a7 -> 200 GET /receipts/1 (39 ms)
+payments-1  | 2026-12-08T17:02:13.972412182Z 17:02:13.972 info: CorrelationMiddleware cid=pasarela-1-3A80A96D <- POST /payments/webhook
+payments-1  | 2026-12-08T17:02:13.972439800Z 17:02:13.972 info: GatewayTrustMiddleware cid=pasarela-1-3A80A96D SECRETOS: PERMITIDO POST /payments/webhook: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+payments-1  | 2026-12-08T17:02:13.972654101Z 17:02:13.972 info: PaymentsService cid=pasarela-1-3A80A96D SECRETOS: webhook ACEPTADO: firma HMAC-SHA256 verificada con WEBHOOK_SECRET (Vault)
+payments-1  | 2026-12-08T17:02:13.975642698Z 17:02:13.975 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS [tx] BEGIN TRANSACTION
+payments-1  | 2026-12-08T17:02:13.978666666Z 17:02:13.978 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS [tx] PROCEDIMIENTO: SP_CONFIRMAR_PAGO -> OK o_dup=1, o_boleta=B-00001000 (2 ms)
+payments-1  | 2026-12-08T17:02:13.978936372Z 17:02:13.978 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS [tx] COMMIT (3 ms)
+payments-1  | 2026-12-08T17:02:13.978940627Z 17:02:13.978 info: PaymentsService cid=pasarela-1-3A80A96D PAGO duplicado ignorado (tx TX-118366ED3A80A96D ya registrada): no hay doble cobro
+payments-1  | 2026-12-08T17:02:13.980256922Z 17:02:13.979 info: CorrelationMiddleware cid=pasarela-1-3A80A96D -> 200 POST /payments/webhook (7 ms)
+payments-1  | 2026-12-08T17:03:54.484552985Z 17:03:54.484 info: CorrelationMiddleware cid=e2e-webhook-bc9b4d3b <- POST /payments/webhook
+payments-1  | 2026-12-08T17:03:54.484578216Z 17:03:54.484 info: GatewayTrustMiddleware cid=e2e-webhook-bc9b4d3b SECRETOS: PERMITIDO POST /payments/webhook: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+payments-1  | 2026-12-08T17:03:54.484583357Z 17:03:54.484 warn: PaymentsService cid=e2e-webhook-bc9b4d3b SECRETOS: webhook RECHAZADO: la firma X-Signature no coincide con HMAC-SHA256(WEBHOOK_SECRET de Vault) -> 401
+payments-1  | 2026-12-08T17:03:54.485837947Z 17:03:54.485 info: CorrelationMiddleware cid=e2e-webhook-bc9b4d3b -> 401 POST /payments/webhook (1 ms)
+payments-1  | 2026-12-08T17:04:02.795152224Z 17:04:02.794 info: CorrelationMiddleware cid=web-337b3cba3ca2 <- POST /payments
+payments-1  | 2026-12-08T17:04:02.795166892Z 17:04:02.794 info: GatewayTrustMiddleware cid=web-337b3cba3ca2 SECRETOS: PERMITIDO POST /payments: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=2 rol=CLIENTE
+payments-1  | 2026-12-08T17:04:02.833397624Z 17:04:02.832 info: Oracle cid=web-337b3cba3ca2 BD PAYMENTS CONSULTA: SELECT ID_PAGO FROM PAGO WHERE ID_PEDIDO=:p AND ESTADO='PENDIENTE' -> 0 fila(s) (8 ms)
+payments-1  | 2026-12-08T17:04:02.836487440Z 17:04:02.836 info: Oracle cid=web-337b3cba3ca2 BD PAYMENTS MODIFICACIÓN: INSERT INTO PAGO(ID_PEDIDO,REF_PEDIDO,MONTO,METODO) VALUES(:p,:r,:m,:me) -> 1 fila(s) afectada(s), COMMIT (3 ms)
+payments-1  | 2026-12-08T17:04:02.836500094Z 17:04:02.836 info: PaymentsService cid=web-337b3cba3ca2 PAGO iniciado: pedido PED-5BAB43C78D94 cliente 2 monto 3990 (definido por el servidor) método SERVIPAG
+payments-1  | 2026-12-08T17:04:02.836819343Z 17:04:02.836 info: CorrelationMiddleware cid=web-337b3cba3ca2 -> 200 POST /payments (41 ms)
+payments-1  | 2026-12-08T17:04:02.912901856Z 17:04:02.912 info: CorrelationMiddleware cid=pasarela-4-AD131389 <- POST /payments/webhook
+payments-1  | 2026-12-08T17:04:02.912925138Z 17:04:02.912 info: GatewayTrustMiddleware cid=pasarela-4-AD131389 SECRETOS: PERMITIDO POST /payments/webhook: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+payments-1  | 2026-12-08T17:04:02.913088591Z 17:04:02.912 info: PaymentsService cid=pasarela-4-AD131389 SECRETOS: webhook ACEPTADO: firma HMAC-SHA256 verificada con WEBHOOK_SECRET (Vault)
+payments-1  | 2026-12-08T17:04:02.914097492Z 17:04:02.913 info: CorrelationMiddleware cid=pasarela-4-AD131389 -> 200 POST /payments/webhook (1 ms)

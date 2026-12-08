@@ -1,0 +1,5 @@
+inventory-1  | 2026-12-08T16:48:05.747668069Z 16:48:05.741 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/DB_INVENTORY_PWD (versión 1, 24 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T16:48:05.765841351Z 16:48:05.765 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/SVC_ORDERS_KEY (versión 1, 48 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T16:48:05.771018690Z 16:48:05.770 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 1, 48 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T16:48:05.775882233Z 16:48:05.775 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/SVC_GRAPHQL_KEY (versión 1, 48 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T16:48:05.818125848Z 16:48:05.816 warn: Microsoft.AspNetCore.Hosting.Diagnostics[15] Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.

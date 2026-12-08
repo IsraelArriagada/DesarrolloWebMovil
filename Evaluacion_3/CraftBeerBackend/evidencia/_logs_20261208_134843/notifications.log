@@ -1,0 +1,3 @@
+notifications-1  | 2026-12-08T16:48:04.853971747Z 16:48:04.845 info: SecretManager[notifications] Vault OK: GET secret/data/craftbeer/DB_NOTIFICATIONS_PWD (versión 1, 24 caracteres; el valor no se registra)
+notifications-1  | 2026-12-08T16:48:04.886478968Z 16:48:04.886 info: SecretManager[notifications] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 1, 48 caracteres; el valor no se registra)
+notifications-1  | 2026-12-08T16:48:05.418841233Z 16:48:05.415 warn: Microsoft.AspNetCore.Hosting.Diagnostics[15] Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.

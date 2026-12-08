@@ -1,0 +1,167 @@
+{
+  "id": "P06",
+  "flujo": "F05 Crear pedido desde el carrito",
+  "requisito": "R05",
+  "criterio": "CA06",
+  "esperado": "201; la pantalla muestra la referencia y el total del servidor; PEDIDO+DETALLE en ORDERS y stock reservado (-1)",
+  "critica": true,
+  "inicio": "2026-12-08T14:01:52-03:00",
+  "evidencias": [
+    "ENSAYO02_escritorio_P06_pantalla.png"
+  ],
+  "cids": [
+    "web-19b317921ca8",
+    "web-43553ee85a3d",
+    "web-c9e1884b44c3",
+    "web-e711020fae88"
+  ],
+  "observado": "Pedido PED-2D697D72F827 total 3990 PENDIENTE_PAGO en pantalla y en ORDERS.PEDIDO; stock 60->59",
+  "motivo": "",
+  "datos": {
+    "respuesta": {
+      "id": 1,
+      "referencia": "PED-2D697D72F827",
+      "subtotal": 3990,
+      "costoEnvio": 0,
+      "total": 3990,
+      "estado": "PENDIENTE_PAGO"
+    },
+    "PEDIDO": [
+      {
+        "ID_PEDIDO": "1",
+        "ESTADO": "PENDIENTE_PAGO",
+        "TOTAL": "3990",
+        "ID_CLIENTE": "2"
+      }
+    ],
+    "DETALLE_PEDIDO": [
+      {
+        "ID_PRODUCTO": "1",
+        "CANTIDAD": "1",
+        "PRECIO_UNITARIO": "3990"
+      }
+    ],
+    "stock_antes": 60,
+    "stock_despues": 59,
+    "reserva": [
+      {
+        "N": "1"
+      }
+    ]
+  },
+  "buscar_en_logs": [
+    "PED-2D697D72F827"
+  ],
+  "estado": "APROBADA",
+  "red": [
+    {
+      "t": "2026-12-08T14:01:54-03:00",
+      "metodo": "POST",
+      "url": "/api/v1/auth/login",
+      "status": 200,
+      "X-Correlation-Id": "web-e711020fae88",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": null,
+      "X-Correlation-Id(respuesta)": "web-e711020fae88"
+    },
+    {
+      "t": "2026-12-08T14:01:54-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/products?size=50",
+      "status": 200,
+      "X-Correlation-Id": "web-19b317921ca8",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": "[{\"id\":1,\"nombre\":\"IPA Tropical 355ml\",\"categoria\":\"Botellas\",\"precio\":3990,\"stock\":60,\"disponible\":true},{\"id\":2,\"nombre\":\"Stout Imperial 355ml\",\"categoria\":\"Botellas\",\"precio\":4290,\"stock\":40,\"disponible\":true},{\"id\":3,\"nombre\":\"Pale Ale 355ml\",\"categoria\":\"Botellas\",\"precio\":3790,\"stock\":50,\"disponible\":true},{\"id\":4,\"nombre\":\"Growler 1L (llenado)\",\"categoria\":\"Growlers\",\"precio\":9990,\"stock\":30,\"disponible\":true},{\"id\":5,\"nombre\":\"Growler 1,9L (llenado)\",\"categoria\":\"Growlers\",\"precio\":16990,\"stock\":20,\"disponible\":true},{\"id\":6,\"nombre\":\"Pack Degustación 6 botellas\",\"categoria\":\"Packs\",\"precio\":21990,\"stock\":15,\"disponible\":true},{\"id\":7,\"nombre\":\"Suscripción Club Cervecero\",\"categoria\":\"Suscripciones\",\"precio\":24990,\"stock\":100,\"disponible\":true}]",
+      "X-Correlation-Id(respuesta)": "web-19b317921ca8"
+    },
+    {
+      "t": "2026-12-08T14:01:54-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/clients/me",
+      "status": 200,
+      "X-Correlation-Id": "web-43553ee85a3d",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": null,
+      "respuesta": "{\"ID_CLIENTE\":2,\"NOMBRE\":\"Cliente Prueba\",\"TELEFONO\":\"+56911112222\",\"DIRECCION\":\"Av. Prueba 123, Santiago\"}",
+      "X-Correlation-Id(respuesta)": "web-43553ee85a3d"
+    },
+    {
+      "t": "2026-12-08T14:01:55-03:00",
+      "metodo": "POST",
+      "url": "/api/v1/orders",
+      "status": 201,
+      "X-Correlation-Id": "web-c9e1884b44c3",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": "2c3f5f4f-82f6-44bc-87f4-5143a0b97519",
+      "respuesta": "{\"id\":1,\"referencia\":\"PED-2D697D72F827\",\"subtotal\":3990,\"costoEnvio\":0,\"total\":3990,\"estado\":\"PENDIENTE_PAGO\"}",
+      "X-Correlation-Id(respuesta)": "web-c9e1884b44c3"
+    }
+  ],
+  "consola": [
+    "[info] [api] POST /api/v1/auth/login -> 200 cid=web-e711020fae88",
+    "[info] [api] GET /api/v1/products?size=50 -> 200 cid=web-19b317921ca8",
+    "[info] [api] GET /api/v1/clients/me -> 200 cid=web-43553ee85a3d",
+    "[info] [api] POST /api/v1/orders -> 201 cid=web-c9e1884b44c3"
+  ],
+  "logs": {
+    "gateway": [
+      "gateway-1  | 17:01:53.832 info: ApiGateway cid=web-e711020fae88 GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 17:01:54.075 info: ApiGateway cid=web-e711020fae88 GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (242 ms)",
+      "gateway-1  | 17:01:54.114 info: ApiGateway cid=web-19b317921ca8 GW <- GET /api/v1/products?size=50 desde 172.24.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 17:01:54.120 info: ApiGateway cid=web-19b317921ca8 GW -> ENRUTADO a GET http://inventory:8080/products con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (5 ms)",
+      "gateway-1  | 17:01:54.234 info: ApiGateway cid=web-43553ee85a3d GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 17:01:54.238 info: ApiGateway cid=web-43553ee85a3d GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (4 ms)",
+      "gateway-1  | 17:01:54.700 info: ApiGateway cid=web-c9e1884b44c3 GW <- POST /api/v1/orders desde 172.24.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 17:01:55.600 info: ApiGateway cid=web-c9e1884b44c3 GW -> ENRUTADO a POST http://orders:8080/orders con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 201 (900 ms)"
+    ],
+    "auth": [
+      "auth-1  | 17:01:53.835 INFO: cid=web-e711020fae88 AUTENTICACIÓN: login de a***@prueba.cl -> pido a clients que verifique las credenciales (BCrypt)",
+      "auth-1  | 17:01:54.074 INFO: cid=web-e711020fae88 AUTENTICACIÓN OK: JWT HS256 emitido sub=2 rol=CLIENTE exp=17:31:54 (firmado con JWT_SECRET)",
+      "auth-1  | 17:01:54.233 INFO: cid=web-43553ee85a3d VALIDACIÓN: token válido (firma, emisor, audiencia, expiración) sub=2 rol=CLIENTE | AUTORIZACIÓN GET /api/v1/clients/me -> PERMITIDO (GET ^/api/v1/clients/me$ requiere CLIENTE)",
+      "auth-1  | 17:01:54.699 INFO: cid=web-c9e1884b44c3 VALIDACIÓN: token válido (firma, emisor, audiencia, expiración) sub=2 rol=CLIENTE | AUTORIZACIÓN POST /api/v1/orders -> PERMITIDO (POST ^/api/v1/orders$ requiere CLIENTE)"
+    ],
+    "clients": [
+      "clients-1  | 17:01:53.836 info: CorrelationMiddleware cid=web-e711020fae88 <- POST /internal/credentials/verify",
+      "clients-1  | 17:01:53.836 info: GatewayTrustMiddleware cid=web-e711020fae88 SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'",
+      "clients-1  | 17:01:53.837 info: Oracle cid=web-e711020fae88 BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)",
+      "clients-1  | 17:01:54.073 info: Oracle cid=web-e711020fae88 BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (2 ms)",
+      "clients-1  | 17:01:54.073 info: Oracle cid=web-e711020fae88 BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)",
+      "clients-1  | 17:01:54.073 info: ClientsService cid=web-e711020fae88 CREDENCIALES verificadas para el Auth Service: sub=2 rol=CLIENTE",
+      "clients-1  | 17:01:54.073 info: CorrelationMiddleware cid=web-e711020fae88 -> 200 POST /internal/credentials/verify (237 ms)",
+      "clients-1  | 17:01:54.236 info: CorrelationMiddleware cid=web-43553ee85a3d <- GET /clients/me",
+      "clients-1  | 17:01:54.237 info: GatewayTrustMiddleware cid=web-43553ee85a3d SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=2 rol=CLIENTE",
+      "clients-1  | 17:01:54.237 info: Oracle cid=web-43553ee85a3d BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)",
+      "clients-1  | 17:01:54.238 info: CorrelationMiddleware cid=web-43553ee85a3d -> 200 GET /clients/me (1 ms)",
+      "clients-1  | 17:01:54.747 info: CorrelationMiddleware cid=web-c9e1884b44c3 <- GET /clients/2/eligibility",
+      "clients-1  | 17:01:54.747 info: GatewayTrustMiddleware cid=web-c9e1884b44c3 SECRETOS: PERMITIDO GET /clients/2/eligibility: X-Service-Key = SVC_ORDERS_KEY (Vault) -> llamada del servicio 'orders'",
+      "clients-1  | 17:01:54.752 info: Oracle cid=web-c9e1884b44c3 BD CLIENTS CONSULTA: SELECT c.NOMBRE,c.TELEFONO,c.DIRECCION,u.CORREO,u.ACTIVO, TRUNC(MONTHS_BETWEEN(TRUNC(SYSDATE),c.FECHA_NACIMIENTO)/12) EDAD FROM CLIENTE c JO… -> 1 fila(s) (4 ms)",
+      "clients-1  | 17:01:54.754 info: CorrelationMiddleware cid=web-c9e1884b44c3 -> 200 GET /clients/2/eligibility (7 ms)"
+    ],
+    "inventory": [
+      "inventory-1  | 17:01:54.116 info: CorrelationMiddleware cid=web-19b317921ca8 <- GET /products?size=50",
+      "inventory-1  | 17:01:54.117 info: GatewayTrustMiddleware cid=web-19b317921ca8 SECRETOS: PERMITIDO GET /products: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-",
+      "inventory-1  | 17:01:54.119 info: Oracle cid=web-19b317921ca8 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE (:c IS NULL OR CATEGORIA=:c) ORDER BY ID_PRODUCTO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 7 fila(s) (2 ms)",
+      "inventory-1  | 17:01:54.119 info: CorrelationMiddleware cid=web-19b317921ca8 -> 200 GET /products (3 ms)",
+      "inventory-1  | 17:01:54.767 info: CorrelationMiddleware cid=web-c9e1884b44c3 <- POST /stock/reservations",
+      "inventory-1  | 17:01:54.767 info: GatewayTrustMiddleware cid=web-c9e1884b44c3 SECRETOS: PERMITIDO POST /stock/reservations: X-Service-Key = SVC_ORDERS_KEY (Vault) -> llamada del servicio 'orders'",
+      "inventory-1  | 17:01:54.828 info: Oracle cid=web-c9e1884b44c3 BD INVENTORY PROCEDIMIENTO: SP_RESERVAR_STOCK -> OK o_error= (48 ms)",
+      "inventory-1  | 17:01:54.831 info: Oracle cid=web-c9e1884b44c3 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (2 ms)",
+      "inventory-1  | 17:01:54.836 info: CorrelationMiddleware cid=web-c9e1884b44c3 -> 200 POST /stock/reservations (68 ms)"
+    ],
+    "orders": [
+      "orders-1  | 17:01:54.702 info: CorrelationMiddleware cid=web-c9e1884b44c3 <- POST /orders",
+      "orders-1  | 17:01:54.702 info: GatewayTrustMiddleware cid=web-c9e1884b44c3 SECRETOS: PERMITIDO POST /orders: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=2 rol=CLIENTE",
+      "orders-1  | 17:01:54.739 info: Oracle cid=web-c9e1884b44c3 BD ORDERS CONSULTA: SELECT ID_PEDIDO FROM PEDIDO_IDEMPOTENCIA WHERE ID_CLIENTE=:c AND CLAVE=:k -> 0 fila(s) (23 ms)",
+      "orders-1  | 17:01:54.844 info: Oracle cid=web-c9e1884b44c3 BD ORDERS [tx] BEGIN TRANSACTION",
+      "orders-1  | 17:01:55.562 info: Oracle cid=web-c9e1884b44c3 BD ORDERS [tx] PROCEDIMIENTO: SP_CREAR_PEDIDO -> OK o_id=1, o_envio=0, o_total=3990 (715 ms)",
+      "orders-1  | 17:01:55.588 info: Oracle cid=web-c9e1884b44c3 BD ORDERS [tx] MODIFICACIÓN: INSERT INTO DETALLE_PEDIDO(ID_PEDIDO,ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD) VALUES(:p,:i,:n,:pr,:c) -> 1 fila(s) afectada(s) (25 ms)",
+      "orders-1  | 17:01:55.592 info: Oracle cid=web-c9e1884b44c3 BD ORDERS [tx] MODIFICACIÓN: INSERT INTO PEDIDO_IDEMPOTENCIA(ID_CLIENTE,CLAVE,ID_PEDIDO) VALUES(:c,:k,:p) -> 1 fila(s) afectada(s) (3 ms)",
+      "orders-1  | 17:01:55.597 info: Oracle cid=web-c9e1884b44c3 BD ORDERS [tx] COMMIT (754 ms)",
+      "orders-1  | 17:01:55.597 info: OrdersService cid=web-c9e1884b44c3 PEDIDO creado: PED-2D697D72F827 cliente 2 subtotal 3990 envío 0 total 3990 -> PENDIENTE_PAGO",
+      "orders-1  | 17:01:55.599 info: CorrelationMiddleware cid=web-c9e1884b44c3 -> 201 POST /orders (896 ms)"
+    ]
+  },
+  "fin": "2026-12-08T14:01:59-03:00"
+}

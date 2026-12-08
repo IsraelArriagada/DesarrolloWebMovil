@@ -1,0 +1,49 @@
+{
+  "id": "P01",
+  "flujo": "F01 Consultar catálogo",
+  "requisito": "R01",
+  "criterio": "CA01",
+  "esperado": "La pantalla muestra los productos que devuelve inventory vía Gateway (200) y su número coincide con la tabla PRODUCTO",
+  "critica": true,
+  "inicio": "2026-12-08T13:50:55-03:00",
+  "evidencias": [
+    "ENSAYO01_escritorio_P01_pantalla.png"
+  ],
+  "cids": [
+    "web-8d7faa982200"
+  ],
+  "observado": "",
+  "motivo": "Error de la prueba: JSONDecodeError: Unterminated string starting at: line 1 column 599 (char 598)",
+  "estado": "FALLIDA",
+  "traza": "Traceback (most recent call last):\n  File \"C:\\Users\\israe\\Downloads\\Evaluacion3_CraftBeer\\scripts\\e2e\\suite.py\", line 104, in prueba\n    obs = fn(page, red, r)\n  File \"C:\\Users\\israe\\Downloads\\Evaluacion3_CraftBeer\\scripts\\e2e\\suite.py\", line 193, in p01\n    api_n = len(json.loads(c[\"respuesta\"])) if c.get(\"respuesta\") and c[\"respuesta\"].startswith(\"[\") else None\n                ~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\israe\\AppData\\Local\\Python\\pythoncore-3.15-64\\Lib\\json\\__init__.py\", line 371, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"C:\\Users\\israe\\AppData\\Local\\Python\\pythoncore-3.15-64\\Lib\\json\\decoder.py\", line 358, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\israe\\AppData\\Local\\Python\\pythoncore-3.15-64\\Lib\\json\\decoder.py\", line 374, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ~~~~~~~~~~~~~~^^^^^^^^\njson.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 599 (char 598)\n",
+  "red": [
+    {
+      "t": "2026-12-08T13:51:03-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/products?size=50",
+      "status": 200,
+      "X-Correlation-Id": "web-8d7faa982200",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": "[{\"id\":1,\"nombre\":\"IPA Tropical 355ml\",\"categoria\":\"Botellas\",\"precio\":3990,\"stock\":60,\"disponible\":true},{\"id\":2,\"nombre\":\"Stout Imperial 355ml\",\"categoria\":\"Botellas\",\"precio\":4290,\"stock\":40,\"disponible\":true},{\"id\":3,\"nombre\":\"Pale Ale 355ml\",\"categoria\":\"Botellas\",\"precio\":3790,\"stock\":50,\"disponible\":true},{\"id\":4,\"nombre\":\"Growler 1L (llenado)\",\"categoria\":\"Growlers\",\"precio\":9990,\"stock\":30,\"disponible\":true},{\"id\":5,\"nombre\":\"Growler 1,9L (llenado)\",\"categoria\":\"Growlers\",\"precio\":16990,\"stock\":20,\"disponible\":true},{\"id\":6,\"nombre\":\"Pack Degustación 6 botellas\",\"categoria\":\"Packs\",\"p",
+      "X-Correlation-Id(respuesta)": "web-8d7faa982200"
+    }
+  ],
+  "consola": [
+    "[info] [api] GET /api/v1/products?size=50 -> 200 cid=web-8d7faa982200"
+  ],
+  "logs": {
+    "gateway": [
+      "gateway-1  | 16:51:02.856 info: ApiGateway[0] => SpanId:76b8ea8fc1ce6fed, TraceId:d3d90b49d7fae04ee59c4f123a97f5a6, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM2G => RequestPath:/api/v1/products RequestId:0HNQL9CAAFM2G:00000001 => cid=web-8d7faa982200 GW <- GET /api/v1/products?size=50 desde 172.24.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 16:51:02.895 warn: Ocelot.Requester.DelegatingHandlerHandlerFactory[0] => SpanId:76b8ea8fc1ce6fed, TraceId:d3d90b49d7fae04ee59c4f123a97f5a6, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM2G => RequestPath:/api/v1/products RequestId:0HNQL9CAAFM2G:00000001 => cid=web-8d7faa982200 requestId: 0HNQL9CAAFM2G:00000001, previousRequestId: No PreviousRequestId, message: 'Route Ocelot.Values.UpstreamPathTemplate specifies use QoS but no QosHandler found in DI container. Will use not use a QosHandler, please check your setup!'",
+      "gateway-1  | 16:51:03.039 info: ApiGateway[0] => SpanId:76b8ea8fc1ce6fed, TraceId:d3d90b49d7fae04ee59c4f123a97f5a6, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM2G => RequestPath:/api/v1/products RequestId:0HNQL9CAAFM2G:00000001 => cid=web-8d7faa982200 GW -> ENRUTADO a GET http://inventory:8080/products con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (183 ms)"
+    ],
+    "inventory": [
+      "inventory-1  | 16:51:02.902 info: CraftBeer.Shared.CorrelationMiddleware[0] => SpanId:db974a5c03be0f3e, TraceId:d3d90b49d7fae04ee59c4f123a97f5a6, ParentId:114efd75d9d39861 => ConnectionId:0HNQL9C5HE316 => RequestPath:/products RequestId:0HNQL9C5HE316:00000001 => cid=web-8d7faa982200 <- GET /products?size=50",
+      "inventory-1  | 16:51:02.913 info: CraftBeer.Shared.GatewayTrustMiddleware[0] => SpanId:db974a5c03be0f3e, TraceId:d3d90b49d7fae04ee59c4f123a97f5a6, ParentId:114efd75d9d39861 => ConnectionId:0HNQL9C5HE316 => RequestPath:/products RequestId:0HNQL9C5HE316:00000001 => cid=web-8d7faa982200 SECRETOS: PERMITIDO GET /products: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-",
+      "inventory-1  | 16:51:03.019 info: Persistencia.Oracle[0] => SpanId:db974a5c03be0f3e, TraceId:d3d90b49d7fae04ee59c4f123a97f5a6, ParentId:114efd75d9d39861 => ConnectionId:0HNQL9C5HE316 => RequestPath:/products RequestId:0HNQL9C5HE316:00000001 => cid=web-8d7faa982200 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE (:c IS NULL OR CATEGORIA=:c) ORDER BY ID_PRODUCTO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 7 fila(s) (100 ms)",
+      "inventory-1  | 16:51:03.030 info: CraftBeer.Shared.CorrelationMiddleware[0] => SpanId:db974a5c03be0f3e, TraceId:d3d90b49d7fae04ee59c4f123a97f5a6, ParentId:114efd75d9d39861 => ConnectionId:0HNQL9C5HE316 => RequestPath:/products RequestId:0HNQL9C5HE316:00000001 => cid=web-8d7faa982200 -> 200 GET /products (128 ms)"
+    ]
+  },
+  "fin": "2026-12-08T13:51:05-03:00"
+}

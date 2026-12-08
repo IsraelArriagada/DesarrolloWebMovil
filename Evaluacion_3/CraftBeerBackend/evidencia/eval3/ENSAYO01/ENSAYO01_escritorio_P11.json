@@ -1,0 +1,113 @@
+{
+  "id": "P11",
+  "flujo": "F05 Cantidad fuera de límite",
+  "requisito": "R05",
+  "criterio": "CA11",
+  "esperado": "400 con mensaje; ningún pedido creado",
+  "critica": false,
+  "inicio": "2026-12-08T13:52:01-03:00",
+  "evidencias": [
+    "ENSAYO01_escritorio_P11_pantalla.png"
+  ],
+  "cids": [
+    "web-2c377b1cd877",
+    "web-5c1920d742b0",
+    "web-7c6066951ecd",
+    "web-ced213c6258c"
+  ],
+  "observado": "",
+  "motivo": "esperado 400, obtenido 401",
+  "estado": "FALLIDA",
+  "red": [
+    {
+      "t": "2026-12-08T13:52:03-03:00",
+      "metodo": "POST",
+      "url": "/api/v1/auth/login",
+      "status": 200,
+      "X-Correlation-Id": "web-ced213c6258c",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": "{\"token\": \"<JWT depurado>\", \"rol\": \"CLIENTE\", \"expiraEnMin\": 30}",
+      "X-Correlation-Id(respuesta)": "web-ced213c6258c"
+    },
+    {
+      "t": "2026-12-08T13:52:03-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/clients/me",
+      "status": 401,
+      "X-Correlation-Id": "web-2c377b1cd877",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": null,
+      "respuesta": "",
+      "X-Correlation-Id(respuesta)": "web-2c377b1cd877"
+    },
+    {
+      "t": "2026-12-08T13:52:03-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/orders/me?size=50",
+      "status": 401,
+      "X-Correlation-Id": "web-7c6066951ecd",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": null,
+      "respuesta": "",
+      "X-Correlation-Id(respuesta)": "web-7c6066951ecd"
+    },
+    {
+      "t": "2026-12-08T13:52:03-03:00",
+      "metodo": "POST",
+      "url": "/api/v1/orders",
+      "status": 401,
+      "X-Correlation-Id": "web-5c1920d742b0",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": "",
+      "X-Correlation-Id(respuesta)": "web-5c1920d742b0"
+    }
+  ],
+  "consola": [
+    "[info] [api] POST /api/v1/auth/login -> 200 cid=web-ced213c6258c",
+    "[error] Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "[info] [api] GET /api/v1/clients/me -> 401 cid=web-2c377b1cd877",
+    "[error] Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "[info] [api] GET /api/v1/orders/me?size=50 -> 401 cid=web-7c6066951ecd",
+    "[error] Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "[info] [api] POST /api/v1/orders -> 401 cid=web-5c1920d742b0"
+  ],
+  "logs": {
+    "gateway": [
+      "gateway-1  | 16:52:02.906 info: ApiGateway[0] => SpanId:27de790b4f4b1894, TraceId:2bc3a3e4cdbc8d714a6ccb9a51cf2382, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM38 => RequestPath:/api/v1/auth/login RequestId:0HNQL9CAAFM38:00000001 => cid=web-ced213c6258c GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 16:52:03.153 info: ApiGateway[0] => SpanId:27de790b4f4b1894, TraceId:2bc3a3e4cdbc8d714a6ccb9a51cf2382, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM38 => RequestPath:/api/v1/auth/login RequestId:0HNQL9CAAFM38:00000001 => cid=web-ced213c6258c GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (246 ms)",
+      "gateway-1  | 16:52:03.158 info: ApiGateway[0] => SpanId:8197b2cfa24d790b, TraceId:a4dc961b5cd92160b6b4e7c8fb132c10, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM39 => RequestPath:/api/v1/clients/me RequestId:0HNQL9CAAFM39:00000001 => cid=web-2c377b1cd877 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 16:52:03.158 info: AuthServiceHandler[7] => SpanId:8197b2cfa24d790b, TraceId:a4dc961b5cd92160b6b4e7c8fb132c10, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM39 => RequestPath:/api/v1/clients/me RequestId:0HNQL9CAAFM39:00000001 => cid=web-2c377b1cd877 Bearer was not authenticated. Failure message: token mal formado",
+      "gateway-1  | 16:52:03.158 warn: Ocelot.Authentication.Middleware.AuthenticationMiddleware[0] => SpanId:8197b2cfa24d790b, TraceId:a4dc961b5cd92160b6b4e7c8fb132c10, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM39 => RequestPath:/api/v1/clients/me RequestId:0HNQL9CAAFM39:00000001 => cid=web-2c377b1cd877 requestId: 0HNQL9CAAFM39:00000001, previousRequestId: No PreviousRequestId, message: 'Client has NOT been authenticated for path '/api/v1/clients/me' and pipeline error set. Request for authenticated route '/api/v1/clients/me' was unauthenticated;'",
+      "gateway-1  | 16:52:03.158 warn: Ocelot.Responder.Middleware.ResponderMiddleware[0] => SpanId:8197b2cfa24d790b, TraceId:a4dc961b5cd92160b6b4e7c8fb132c10, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM39 => RequestPath:/api/v1/clients/me RequestId:0HNQL9CAAFM39:00000001 => cid=web-2c377b1cd877 requestId: 0HNQL9CAAFM39:00000001, previousRequestId: No PreviousRequestId, message: 'Error Code: UnauthenticatedError Message: Request for authenticated route '/api/v1/clients/me' was unauthenticated errors found in ResponderMiddleware. Setting error response for request path:/api/v1/clients/me, request method: GET'",
+      "gateway-1  | 16:52:03.158 info: ApiGateway[0] => SpanId:8197b2cfa24d790b, TraceId:a4dc961b5cd92160b6b4e7c8fb132c10, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM39 => RequestPath:/api/v1/clients/me RequestId:0HNQL9CAAFM39:00000001 => cid=web-2c377b1cd877 GW -> ENRUTADO a GET http://localhost:80/api/v1/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 401 (0 ms)",
+      "gateway-1  | 16:52:03.163 info: ApiGateway[0] => SpanId:7232f100007a19e8, TraceId:17052fce928317445b6c456c7247eddf, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM3A => RequestPath:/api/v1/orders/me RequestId:0HNQL9CAAFM3A:00000001 => cid=web-7c6066951ecd GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 16:52:03.163 info: AuthServiceHandler[7] => SpanId:7232f100007a19e8, TraceId:17052fce928317445b6c456c7247eddf, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM3A => RequestPath:/api/v1/orders/me RequestId:0HNQL9CAAFM3A:00000001 => cid=web-7c6066951ecd Bearer was not authenticated. Failure message: token mal formado",
+      "gateway-1  | 16:52:03.163 warn: Ocelot.Authentication.Middleware.AuthenticationMiddleware[0] => SpanId:7232f100007a19e8, TraceId:17052fce928317445b6c456c7247eddf, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM3A => RequestPath:/api/v1/orders/me RequestId:0HNQL9CAAFM3A:00000001 => cid=web-7c6066951ecd requestId: 0HNQL9CAAFM3A:00000001, previousRequestId: No PreviousRequestId, message: 'Client has NOT been authenticated for path '/api/v1/orders/me' and pipeline error set. Request for authenticated route '/api/v1/orders/me' was unauthenticated;'",
+      "gateway-1  | 16:52:03.163 warn: Ocelot.Responder.Middleware.ResponderMiddleware[0] => SpanId:7232f100007a19e8, TraceId:17052fce928317445b6c456c7247eddf, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM3A => RequestPath:/api/v1/orders/me RequestId:0HNQL9CAAFM3A:00000001 => cid=web-7c6066951ecd requestId: 0HNQL9CAAFM3A:00000001, previousRequestId: No PreviousRequestId, message: 'Error Code: UnauthenticatedError Message: Request for authenticated route '/api/v1/orders/me' was unauthenticated errors found in ResponderMiddleware. Setting error response for request path:/api/v1/orders/me, request method: GET'",
+      "gateway-1  | 16:52:03.163 info: ApiGateway[0] => SpanId:7232f100007a19e8, TraceId:17052fce928317445b6c456c7247eddf, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM3A => RequestPath:/api/v1/orders/me RequestId:0HNQL9CAAFM3A:00000001 => cid=web-7c6066951ecd GW -> ENRUTADO a GET http://localhost:80/api/v1/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 401 (0 ms)",
+      "gateway-1  | 16:52:03.226 info: ApiGateway[0] => SpanId:e266e0a6757f9168, TraceId:d90322b2a670975b39e732b8b48ad0f9, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM3B => RequestPath:/api/v1/orders RequestId:0HNQL9CAAFM3B:00000001 => cid=web-5c1920d742b0 GW <- POST /api/v1/orders desde 172.24.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 16:52:03.227 info: AuthServiceHandler[7] => SpanId:e266e0a6757f9168, TraceId:d90322b2a670975b39e732b8b48ad0f9, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM3B => RequestPath:/api/v1/orders RequestId:0HNQL9CAAFM3B:00000001 => cid=web-5c1920d742b0 Bearer was not authenticated. Failure message: Sin token",
+      "gateway-1  | 16:52:03.227 warn: Ocelot.Authentication.Middleware.AuthenticationMiddleware[0] => SpanId:e266e0a6757f9168, TraceId:d90322b2a670975b39e732b8b48ad0f9, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM3B => RequestPath:/api/v1/orders RequestId:0HNQL9CAAFM3B:00000001 => cid=web-5c1920d742b0 requestId: 0HNQL9CAAFM3B:00000001, previousRequestId: No PreviousRequestId, message: 'Client has NOT been authenticated for path '/api/v1/orders' and pipeline error set. Request for authenticated route '/api/v1/orders' was unauthenticated;'",
+      "gateway-1  | 16:52:03.227 warn: Ocelot.Responder.Middleware.ResponderMiddleware[0] => SpanId:e266e0a6757f9168, TraceId:d90322b2a670975b39e732b8b48ad0f9, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM3B => RequestPath:/api/v1/orders RequestId:0HNQL9CAAFM3B:00000001 => cid=web-5c1920d742b0 requestId: 0HNQL9CAAFM3B:00000001, previousRequestId: No PreviousRequestId, message: 'Error Code: UnauthenticatedError Message: Request for authenticated route '/api/v1/orders' was unauthenticated errors found in ResponderMiddleware. Setting error response for request path:/api/v1/orders, request method: POST'",
+      "gateway-1  | 16:52:03.227 info: ApiGateway[0] => SpanId:e266e0a6757f9168, TraceId:d90322b2a670975b39e732b8b48ad0f9, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM3B => RequestPath:/api/v1/orders RequestId:0HNQL9CAAFM3B:00000001 => cid=web-5c1920d742b0 GW -> ENRUTADO a POST http://localhost:80/api/v1/orders con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 401 (0 ms)"
+    ],
+    "auth": [
+      "auth-1  | 16:52:02.908 INFO: cid=web-ced213c6258c AUTENTICACIÓN: login de a***@prueba.cl -> pido a clients que verifique las credenciales (BCrypt)",
+      "auth-1  | 16:52:03.152 INFO: cid=web-ced213c6258c AUTENTICACIÓN OK: JWT HS256 emitido sub=1 rol=CLIENTE exp=17:22:03 (firmado con JWT_SECRET)",
+      "auth-1  | 16:52:03.157 WARNING: cid=web-2c377b1cd877 VALIDACIÓN:   -> NO AUTENTICADO (token mal formado) -> 401",
+      "auth-1  | 16:52:03.162 WARNING: cid=web-7c6066951ecd VALIDACIÓN:   -> NO AUTENTICADO (token mal formado) -> 401"
+    ],
+    "clients": [
+      "clients-1  | 16:52:02.909 info: CraftBeer.Shared.CorrelationMiddleware[0] => SpanId:72dbb3d8c492a46d, TraceId:35a795bd791cb2e4fd813a9a580d5fac, ParentId:0000000000000000 => ConnectionId:0HNQL9C59A52D => RequestPath:/internal/credentials/verify RequestId:0HNQL9C59A52D:00000001 => cid=web-ced213c6258c <- POST /internal/credentials/verify",
+      "clients-1  | 16:52:02.909 info: CraftBeer.Shared.GatewayTrustMiddleware[0] => SpanId:72dbb3d8c492a46d, TraceId:35a795bd791cb2e4fd813a9a580d5fac, ParentId:0000000000000000 => ConnectionId:0HNQL9C59A52D => RequestPath:/internal/credentials/verify RequestId:0HNQL9C59A52D:00000001 => cid=web-ced213c6258c SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'",
+      "clients-1  | 16:52:02.910 info: Persistencia.Oracle[0] => SpanId:72dbb3d8c492a46d, TraceId:35a795bd791cb2e4fd813a9a580d5fac, ParentId:0000000000000000 => ConnectionId:0HNQL9C59A52D => RequestPath:/internal/credentials/verify RequestId:0HNQL9C59A52D:00000001 => cid=web-ced213c6258c BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)",
+      "clients-1  | 16:52:03.151 info: Persistencia.Oracle[0] => SpanId:72dbb3d8c492a46d, TraceId:35a795bd791cb2e4fd813a9a580d5fac, ParentId:0000000000000000 => ConnectionId:0HNQL9C59A52D => RequestPath:/internal/credentials/verify RequestId:0HNQL9C59A52D:00000001 => cid=web-ced213c6258c BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (2 ms)",
+      "clients-1  | 16:52:03.152 info: Persistencia.Oracle[0] => SpanId:72dbb3d8c492a46d, TraceId:35a795bd791cb2e4fd813a9a580d5fac, ParentId:0000000000000000 => ConnectionId:0HNQL9C59A52D => RequestPath:/internal/credentials/verify RequestId:0HNQL9C59A52D:00000001 => cid=web-ced213c6258c BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)",
+      "clients-1  | 16:52:03.152 info: ClientsService[0] => SpanId:72dbb3d8c492a46d, TraceId:35a795bd791cb2e4fd813a9a580d5fac, ParentId:0000000000000000 => ConnectionId:0HNQL9C59A52D => RequestPath:/internal/credentials/verify RequestId:0HNQL9C59A52D:00000001 => cid=web-ced213c6258c CREDENCIALES verificadas para el Auth Service: sub=1 rol=CLIENTE",
+      "clients-1  | 16:52:03.152 info: CraftBeer.Shared.CorrelationMiddleware[0] => SpanId:72dbb3d8c492a46d, TraceId:35a795bd791cb2e4fd813a9a580d5fac, ParentId:0000000000000000 => ConnectionId:0HNQL9C59A52D => RequestPath:/internal/credentials/verify RequestId:0HNQL9C59A52D:00000001 => cid=web-ced213c6258c -> 200 POST /internal/credentials/verify (242 ms)"
+    ]
+  },
+  "fin": "2026-12-08T13:52:05-03:00"
+}

@@ -1,0 +1,4 @@
+payments-1  | 2026-12-08T17:00:51.743789663Z 17:00:51.738 info: SecretManager[payments] Vault OK: GET secret/data/craftbeer/DB_PAYMENTS_PWD (versión 3, 24 caracteres; el valor no se registra)
+payments-1  | 2026-12-08T17:00:51.794040847Z 17:00:51.793 info: SecretManager[payments] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 3, 48 caracteres; el valor no se registra)
+payments-1  | 2026-12-08T17:00:51.798151131Z 17:00:51.797 info: SecretManager[payments] Vault OK: GET secret/data/craftbeer/WEBHOOK_SECRET (versión 3, 48 caracteres; el valor no se registra)
+payments-1  | 2026-12-08T17:00:52.142427659Z 17:00:52.138 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.

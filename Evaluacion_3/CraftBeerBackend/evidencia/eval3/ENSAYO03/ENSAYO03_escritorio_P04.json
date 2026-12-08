@@ -1,0 +1,53 @@
+{
+  "id": "P04",
+  "flujo": "F03 Login con clave incorrecta",
+  "requisito": "R03",
+  "criterio": "CA04",
+  "esperado": "401 sin token; el Auth Service registra autenticación fallida",
+  "critica": false,
+  "inicio": "2026-12-08T14:08:05-03:00",
+  "evidencias": [
+    "ENSAYO03_escritorio_P04_pantalla.png"
+  ],
+  "cids": [
+    "web-bdfb08e54845"
+  ],
+  "observado": "401 y mensaje 'Credenciales inválidas'; sin token",
+  "motivo": "",
+  "estado": "APROBADA",
+  "red": [
+    {
+      "t": "2026-12-08T14:08:06-03:00",
+      "metodo": "POST",
+      "url": "/api/v1/auth/login",
+      "status": 401,
+      "X-Correlation-Id": "web-bdfb08e54845",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": "{\"error\": \"Credenciales inv\\u00e1lidas\"}",
+      "X-Correlation-Id(respuesta)": "web-bdfb08e54845"
+    }
+  ],
+  "consola": [
+    "[error] Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "[info] [api] POST /api/v1/auth/login -> 401 cid=web-bdfb08e54845"
+  ],
+  "logs": {
+    "gateway": [
+      "gateway-1  | 17:08:06.567 info: ApiGateway cid=web-bdfb08e54845 GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 17:08:06.810 info: ApiGateway cid=web-bdfb08e54845 GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 401 (243 ms)"
+    ],
+    "auth": [
+      "auth-1  | 17:08:06.569 INFO: cid=web-bdfb08e54845 AUTENTICACIÓN: login de a***@prueba.cl -> pido a clients que verifique las credenciales (BCrypt)",
+      "auth-1  | 17:08:06.809 WARNING: cid=web-bdfb08e54845 AUTENTICACIÓN FALLIDA para a***@prueba.cl: credenciales inválidas -> sin token"
+    ],
+    "clients": [
+      "clients-1  | 17:08:06.570 info: CorrelationMiddleware cid=web-bdfb08e54845 <- POST /internal/credentials/verify",
+      "clients-1  | 17:08:06.570 info: GatewayTrustMiddleware cid=web-bdfb08e54845 SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'",
+      "clients-1  | 17:08:06.570 info: Oracle cid=web-bdfb08e54845 BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)",
+      "clients-1  | 17:08:06.809 info: Oracle cid=web-bdfb08e54845 BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (4 ms)",
+      "clients-1  | 17:08:06.809 info: CorrelationMiddleware cid=web-bdfb08e54845 -> 401 POST /internal/credentials/verify (239 ms)"
+    ]
+  },
+  "fin": "2026-12-08T14:08:08-03:00"
+}

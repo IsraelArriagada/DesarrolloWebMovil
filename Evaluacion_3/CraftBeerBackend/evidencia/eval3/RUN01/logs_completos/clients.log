@@ -1,0 +1,232 @@
+clients-1  | 2026-12-08T17:14:34.381401958Z 17:14:34.374 info: SecretManager[clients] Vault OK: GET secret/data/craftbeer/DB_CLIENTS_PWD (versión 1, 24 caracteres; el valor no se registra)
+clients-1  | 2026-12-08T17:14:34.399509889Z 17:14:34.399 info: SecretManager[clients] Vault OK: GET secret/data/craftbeer/SVC_ORDERS_KEY (versión 1, 48 caracteres; el valor no se registra)
+clients-1  | 2026-12-08T17:14:34.404998386Z 17:14:34.404 info: SecretManager[clients] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 1, 48 caracteres; el valor no se registra)
+clients-1  | 2026-12-08T17:14:34.409443233Z 17:14:34.409 info: SecretManager[clients] Vault OK: GET secret/data/craftbeer/SVC_AUTH_KEY (versión 1, 48 caracteres; el valor no se registra)
+clients-1  | 2026-12-08T17:14:34.922418452Z 17:14:34.921 info: Oracle BD CLIENTS CONSULTA: SELECT 1 X FROM USUARIO WHERE CORREO=:c -> 0 fila(s) (459 ms)
+clients-1  | 2026-12-08T17:14:34.934436742Z 17:14:34.934 info: SecretManager[clients] Vault OK: GET secret/data/craftbeer/SEED_ADMIN_PWD (versión 1, 16 caracteres; el valor no se registra)
+clients-1  | 2026-12-08T17:14:35.279267796Z 17:14:35.278 info: Oracle BD CLIENTS MODIFICACIÓN: INSERT INTO USUARIO(CORREO,PASSWORD_HASH,ROL) VALUES(:c,:h,:r) -> 1 fila(s) afectada(s), COMMIT (33 ms)
+clients-1  | 2026-12-08T17:14:35.283840676Z 17:14:35.283 info: Oracle BD CLIENTS CONSULTA: SELECT 1 X FROM USUARIO WHERE CORREO=:c -> 0 fila(s) (4 ms)
+clients-1  | 2026-12-08T17:14:35.531317427Z 17:14:35.531 info: Oracle BD CLIENTS MODIFICACIÓN: INSERT INTO USUARIO(CORREO,PASSWORD_HASH,ROL) VALUES(:c,:h,:r) -> 1 fila(s) afectada(s), COMMIT (4 ms)
+clients-1  | 2026-12-08T17:14:35.531964087Z 17:14:35.531 info: Oracle BD CLIENTS CONSULTA: SELECT 1 X FROM USUARIO WHERE CORREO=:c -> 0 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:14:35.771767088Z 17:14:35.771 info: Oracle BD CLIENTS MODIFICACIÓN: INSERT INTO USUARIO(CORREO,PASSWORD_HASH,ROL) VALUES(:c,:h,:r) -> 1 fila(s) afectada(s), COMMIT (2 ms)
+clients-1  | 2026-12-08T17:14:35.772674210Z 17:14:35.772 info: Oracle BD CLIENTS CONSULTA: SELECT 1 X FROM USUARIO WHERE CORREO=:c -> 0 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:14:36.023750309Z 17:14:36.023 info: Oracle BD CLIENTS MODIFICACIÓN: INSERT INTO USUARIO(CORREO,PASSWORD_HASH,ROL) VALUES(:c,:h,:r) -> 1 fila(s) afectada(s), COMMIT (10 ms)
+clients-1  | 2026-12-08T17:14:36.275041531Z 17:14:36.274 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.
+clients-1  | 2026-12-08T17:15:30.463998566Z 17:15:30.463 info: CorrelationMiddleware cid=web-96a96a729978 <- POST /clients
+clients-1  | 2026-12-08T17:15:30.468895838Z 17:15:30.468 info: SecretManager[clients] Vault OK: GET secret/data/craftbeer/GATEWAY_INTERNAL_TOKEN (versión 1, 48 caracteres; el valor no se registra)
+clients-1  | 2026-12-08T17:15:30.469407184Z 17:15:30.469 info: GatewayTrustMiddleware cid=web-96a96a729978 SECRETOS: PERMITIDO POST /clients: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+clients-1  | 2026-12-08T17:15:30.828414111Z 17:15:30.828 info: Oracle cid=web-96a96a729978 BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_CLIENTE -> OK o_id_usuario=5, o_id_cliente=1 (58 ms)
+clients-1  | 2026-12-08T17:15:30.837987268Z 17:15:30.837 info: CorrelationMiddleware cid=web-96a96a729978 -> 201 POST /clients (374 ms)
+clients-1  | 2026-12-08T17:15:30.895358270Z 17:15:30.894 info: CorrelationMiddleware cid=web-1de2ad0da403 <- POST /internal/credentials/verify
+clients-1  | 2026-12-08T17:15:30.895376907Z 17:15:30.895 info: GatewayTrustMiddleware cid=web-1de2ad0da403 SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'
+clients-1  | 2026-12-08T17:15:30.995369927Z 17:15:30.994 info: Oracle cid=web-1de2ad0da403 BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (97 ms)
+clients-1  | 2026-12-08T17:15:31.265188828Z 17:15:31.264 info: Oracle cid=web-1de2ad0da403 BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (34 ms)
+clients-1  | 2026-12-08T17:15:31.300000671Z 17:15:31.299 info: Oracle cid=web-1de2ad0da403 BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (33 ms)
+clients-1  | 2026-12-08T17:15:31.300020428Z 17:15:31.299 info: ClientsService cid=web-1de2ad0da403 CREDENCIALES verificadas para el Auth Service: sub=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:15:31.303253395Z 17:15:31.302 info: CorrelationMiddleware cid=web-1de2ad0da403 -> 200 POST /internal/credentials/verify (407 ms)
+clients-1  | 2026-12-08T17:15:31.397334416Z 17:15:31.396 info: CorrelationMiddleware cid=web-475ad70974d5 <- GET /clients/me
+clients-1  | 2026-12-08T17:15:31.397346846Z 17:15:31.396 info: GatewayTrustMiddleware cid=web-475ad70974d5 SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:15:31.463768462Z 17:15:31.463 info: Oracle cid=web-475ad70974d5 BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (62 ms)
+clients-1  | 2026-12-08T17:15:31.475418811Z 17:15:31.475 info: CorrelationMiddleware cid=web-475ad70974d5 -> 200 GET /clients/me (78 ms)
+clients-1  | 2026-12-08T17:15:36.250564958Z 17:15:36.250 info: CorrelationMiddleware cid=web-567d7e743dcd <- POST /clients
+clients-1  | 2026-12-08T17:15:36.250581031Z 17:15:36.250 info: GatewayTrustMiddleware cid=web-567d7e743dcd SECRETOS: PERMITIDO POST /clients: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+clients-1  | 2026-12-08T17:15:36.251683144Z 17:15:36.251 info: CorrelationMiddleware cid=web-567d7e743dcd -> 422 POST /clients (1 ms)
+clients-1  | 2026-12-08T17:15:40.486389759Z 17:15:40.486 info: CorrelationMiddleware cid=web-00f6ade21cd6 <- POST /internal/credentials/verify
+clients-1  | 2026-12-08T17:15:40.486407378Z 17:15:40.486 info: GatewayTrustMiddleware cid=web-00f6ade21cd6 SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'
+clients-1  | 2026-12-08T17:15:40.488057140Z 17:15:40.487 info: Oracle cid=web-00f6ade21cd6 BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (1 ms)
+clients-1  | 2026-12-08T17:15:40.729022023Z 17:15:40.728 info: Oracle cid=web-00f6ade21cd6 BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (10 ms)
+clients-1  | 2026-12-08T17:15:40.729246416Z 17:15:40.728 info: CorrelationMiddleware cid=web-00f6ade21cd6 -> 401 POST /internal/credentials/verify (242 ms)
+clients-1  | 2026-12-08T17:15:44.556420817Z 17:15:44.556 info: CorrelationMiddleware cid=web-1001942edb28 <- POST /internal/credentials/verify
+clients-1  | 2026-12-08T17:15:44.556440683Z 17:15:44.556 info: GatewayTrustMiddleware cid=web-1001942edb28 SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'
+clients-1  | 2026-12-08T17:15:44.557193955Z 17:15:44.556 info: Oracle cid=web-1001942edb28 BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:15:44.805635890Z 17:15:44.805 info: Oracle cid=web-1001942edb28 BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (4 ms)
+clients-1  | 2026-12-08T17:15:44.806201997Z 17:15:44.806 info: Oracle cid=web-1001942edb28 BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:15:44.806210990Z 17:15:44.806 info: ClientsService cid=web-1001942edb28 CREDENCIALES verificadas para el Auth Service: sub=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:15:44.806471804Z 17:15:44.806 info: CorrelationMiddleware cid=web-1001942edb28 -> 200 POST /internal/credentials/verify (250 ms)
+clients-1  | 2026-12-08T17:15:44.815218393Z 17:15:44.814 info: CorrelationMiddleware cid=web-640aa71d06ef <- GET /clients/me
+clients-1  | 2026-12-08T17:15:44.815235397Z 17:15:44.814 info: GatewayTrustMiddleware cid=web-640aa71d06ef SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:15:44.816204369Z 17:15:44.815 info: Oracle cid=web-640aa71d06ef BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:15:44.816354167Z 17:15:44.816 info: CorrelationMiddleware cid=web-640aa71d06ef -> 200 GET /clients/me (1 ms)
+clients-1  | 2026-12-08T17:15:48.837566868Z 17:15:48.836 info: CorrelationMiddleware cid=web-ae9ee2c92cac <- POST /internal/credentials/verify
+clients-1  | 2026-12-08T17:15:48.837598019Z 17:15:48.837 info: GatewayTrustMiddleware cid=web-ae9ee2c92cac SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'
+clients-1  | 2026-12-08T17:15:48.838861079Z 17:15:48.838 info: Oracle cid=web-ae9ee2c92cac BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:15:49.081970051Z 17:15:49.081 info: Oracle cid=web-ae9ee2c92cac BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (2 ms)
+clients-1  | 2026-12-08T17:15:49.082525310Z 17:15:49.082 info: Oracle cid=web-ae9ee2c92cac BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:15:49.082534145Z 17:15:49.082 info: ClientsService cid=web-ae9ee2c92cac CREDENCIALES verificadas para el Auth Service: sub=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:15:49.083205654Z 17:15:49.082 info: CorrelationMiddleware cid=web-ae9ee2c92cac -> 200 POST /internal/credentials/verify (245 ms)
+clients-1  | 2026-12-08T17:15:49.268205126Z 17:15:49.268 info: CorrelationMiddleware cid=web-8d16b3890ecc <- GET /clients/me
+clients-1  | 2026-12-08T17:15:49.268231482Z 17:15:49.268 info: GatewayTrustMiddleware cid=web-8d16b3890ecc SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:15:49.268794913Z 17:15:49.268 info: Oracle cid=web-8d16b3890ecc BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:15:49.269064867Z 17:15:49.268 info: CorrelationMiddleware cid=web-8d16b3890ecc -> 200 GET /clients/me (0 ms)
+clients-1  | 2026-12-08T17:15:49.776855573Z 17:15:49.776 info: CorrelationMiddleware cid=web-238f78fdad11 <- GET /clients/1/eligibility
+clients-1  | 2026-12-08T17:15:49.776874199Z 17:15:49.776 info: GatewayTrustMiddleware cid=web-238f78fdad11 SECRETOS: PERMITIDO GET /clients/1/eligibility: X-Service-Key = SVC_ORDERS_KEY (Vault) -> llamada del servicio 'orders'
+clients-1  | 2026-12-08T17:15:49.788285172Z 17:15:49.788 info: Oracle cid=web-238f78fdad11 BD CLIENTS CONSULTA: SELECT c.NOMBRE,c.TELEFONO,c.DIRECCION,u.CORREO,u.ACTIVO, TRUNC(MONTHS_BETWEEN(TRUNC(SYSDATE),c.FECHA_NACIMIENTO)/12) EDAD FROM CLIENTE c JO… -> 1 fila(s) (10 ms)
+clients-1  | 2026-12-08T17:15:49.790334637Z 17:15:49.790 info: CorrelationMiddleware cid=web-238f78fdad11 -> 200 GET /clients/1/eligibility (13 ms)
+clients-1  | 2026-12-08T17:15:55.780083715Z 17:15:55.779 info: CorrelationMiddleware cid=web-02a8ccfc323c <- POST /internal/credentials/verify
+clients-1  | 2026-12-08T17:15:55.780110904Z 17:15:55.779 info: GatewayTrustMiddleware cid=web-02a8ccfc323c SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'
+clients-1  | 2026-12-08T17:15:55.781039187Z 17:15:55.780 info: Oracle cid=web-02a8ccfc323c BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:15:56.029004919Z 17:15:56.028 info: Oracle cid=web-02a8ccfc323c BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (9 ms)
+clients-1  | 2026-12-08T17:15:56.029860573Z 17:15:56.029 info: Oracle cid=web-02a8ccfc323c BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:15:56.029872197Z 17:15:56.029 info: ClientsService cid=web-02a8ccfc323c CREDENCIALES verificadas para el Auth Service: sub=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:15:56.030055295Z 17:15:56.029 info: CorrelationMiddleware cid=web-02a8ccfc323c -> 200 POST /internal/credentials/verify (250 ms)
+clients-1  | 2026-12-08T17:15:56.042729833Z 17:15:56.042 info: CorrelationMiddleware cid=web-e31b322a1e95 <- GET /clients/me
+clients-1  | 2026-12-08T17:15:56.042749117Z 17:15:56.042 info: GatewayTrustMiddleware cid=web-e31b322a1e95 SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:15:56.045032675Z 17:15:56.044 info: Oracle cid=web-e31b322a1e95 BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (2 ms)
+clients-1  | 2026-12-08T17:15:56.045459494Z 17:15:56.045 info: CorrelationMiddleware cid=web-e31b322a1e95 -> 200 GET /clients/me (2 ms)
+clients-1  | 2026-12-08T17:15:57.485153124Z 17:15:57.484 info: CorrelationMiddleware cid=pasarela-1-289196C8 <- GET /clients/1/eligibility
+clients-1  | 2026-12-08T17:15:57.485184755Z 17:15:57.484 info: GatewayTrustMiddleware cid=pasarela-1-289196C8 SECRETOS: PERMITIDO GET /clients/1/eligibility: X-Service-Key = SVC_PAYMENTS_KEY (Vault) -> llamada del servicio 'payments'
+clients-1  | 2026-12-08T17:15:57.485720949Z 17:15:57.485 info: Oracle cid=pasarela-1-289196C8 BD CLIENTS CONSULTA: SELECT c.NOMBRE,c.TELEFONO,c.DIRECCION,u.CORREO,u.ACTIVO, TRUNC(MONTHS_BETWEEN(TRUNC(SYSDATE),c.FECHA_NACIMIENTO)/12) EDAD FROM CLIENTE c JO… -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:15:57.485989873Z 17:15:57.485 info: CorrelationMiddleware cid=pasarela-1-289196C8 -> 200 GET /clients/1/eligibility (0 ms)
+clients-1  | 2026-12-08T17:15:57.655757145Z 17:15:57.655 info: CorrelationMiddleware cid=pasarela-1-289196C8 <- GET /clients/1/eligibility
+clients-1  | 2026-12-08T17:15:57.655774436Z 17:15:57.655 info: GatewayTrustMiddleware cid=pasarela-1-289196C8 SECRETOS: PERMITIDO GET /clients/1/eligibility: X-Service-Key = SVC_PAYMENTS_KEY (Vault) -> llamada del servicio 'payments'
+clients-1  | 2026-12-08T17:15:57.656458352Z 17:15:57.656 info: Oracle cid=pasarela-1-289196C8 BD CLIENTS CONSULTA: SELECT c.NOMBRE,c.TELEFONO,c.DIRECCION,u.CORREO,u.ACTIVO, TRUNC(MONTHS_BETWEEN(TRUNC(SYSDATE),c.FECHA_NACIMIENTO)/12) EDAD FROM CLIENTE c JO… -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:15:57.656661434Z 17:15:57.656 info: CorrelationMiddleware cid=pasarela-1-289196C8 -> 200 GET /clients/1/eligibility (1 ms)
+clients-1  | 2026-12-08T17:15:57.879031264Z 17:15:57.878 info: CorrelationMiddleware cid=web-8b40ba0a9a23 <- GET /clients/me
+clients-1  | 2026-12-08T17:15:57.879057269Z 17:15:57.878 info: GatewayTrustMiddleware cid=web-8b40ba0a9a23 SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:15:57.880536367Z 17:15:57.879 info: Oracle cid=web-8b40ba0a9a23 BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:15:57.880554020Z 17:15:57.880 info: CorrelationMiddleware cid=web-8b40ba0a9a23 -> 200 GET /clients/me (1 ms)
+clients-1  | 2026-12-08T17:16:04.211790476Z 17:16:04.211 info: CorrelationMiddleware cid=web-e0e4a861eeed <- POST /internal/credentials/verify
+clients-1  | 2026-12-08T17:16:04.211801483Z 17:16:04.211 info: GatewayTrustMiddleware cid=web-e0e4a861eeed SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'
+clients-1  | 2026-12-08T17:16:04.212430453Z 17:16:04.212 info: Oracle cid=web-e0e4a861eeed BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:04.464482998Z 17:16:04.464 info: Oracle cid=web-e0e4a861eeed BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (2 ms)
+clients-1  | 2026-12-08T17:16:04.465043932Z 17:16:04.464 info: Oracle cid=web-e0e4a861eeed BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:04.465054936Z 17:16:04.464 info: ClientsService cid=web-e0e4a861eeed CREDENCIALES verificadas para el Auth Service: sub=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:04.465416404Z 17:16:04.465 info: CorrelationMiddleware cid=web-e0e4a861eeed -> 200 POST /internal/credentials/verify (253 ms)
+clients-1  | 2026-12-08T17:16:04.474660854Z 17:16:04.474 info: CorrelationMiddleware cid=web-b034a524338d <- GET /clients/me
+clients-1  | 2026-12-08T17:16:04.474682771Z 17:16:04.474 info: GatewayTrustMiddleware cid=web-b034a524338d SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:04.475570648Z 17:16:04.475 info: Oracle cid=web-b034a524338d BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:04.475773885Z 17:16:04.475 info: CorrelationMiddleware cid=web-b034a524338d -> 200 GET /clients/me (1 ms)
+clients-1  | 2026-12-08T17:16:08.188446598Z 17:16:08.188 info: CorrelationMiddleware cid=web-c623ed1f4c76 <- POST /internal/credentials/verify
+clients-1  | 2026-12-08T17:16:08.188463421Z 17:16:08.188 info: GatewayTrustMiddleware cid=web-c623ed1f4c76 SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'
+clients-1  | 2026-12-08T17:16:08.189042293Z 17:16:08.188 info: Oracle cid=web-c623ed1f4c76 BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:08.498951168Z 17:16:08.498 info: Oracle cid=web-c623ed1f4c76 BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (70 ms)
+clients-1  | 2026-12-08T17:16:08.499955639Z 17:16:08.499 info: Oracle cid=web-c623ed1f4c76 BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:08.499963683Z 17:16:08.499 info: ClientsService cid=web-c623ed1f4c76 CREDENCIALES verificadas para el Auth Service: sub=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:08.499965352Z 17:16:08.499 info: CorrelationMiddleware cid=web-c623ed1f4c76 -> 200 POST /internal/credentials/verify (311 ms)
+clients-1  | 2026-12-08T17:16:08.508418712Z 17:16:08.507 info: CorrelationMiddleware cid=web-5cca91a7fcb0 <- GET /clients/me
+clients-1  | 2026-12-08T17:16:08.508436211Z 17:16:08.508 info: GatewayTrustMiddleware cid=web-5cca91a7fcb0 SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:08.508906225Z 17:16:08.508 info: Oracle cid=web-5cca91a7fcb0 BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:08.508925219Z 17:16:08.508 info: CorrelationMiddleware cid=web-5cca91a7fcb0 -> 200 GET /clients/me (0 ms)
+clients-1  | 2026-12-08T17:16:09.077458194Z 17:16:09.077 info: CorrelationMiddleware cid=web-d4632c1883db <- GET /clients/me
+clients-1  | 2026-12-08T17:16:09.077479968Z 17:16:09.077 info: GatewayTrustMiddleware cid=web-d4632c1883db SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:09.078189369Z 17:16:09.077 info: Oracle cid=web-d4632c1883db BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:09.078522089Z 17:16:09.078 info: CorrelationMiddleware cid=web-d4632c1883db -> 200 GET /clients/me (0 ms)
+clients-1  | 2026-12-08T17:16:13.233864891Z 17:16:13.233 info: CorrelationMiddleware cid=web-40295e7d9e89 <- POST /internal/credentials/verify
+clients-1  | 2026-12-08T17:16:13.234115578Z 17:16:13.233 info: GatewayTrustMiddleware cid=web-40295e7d9e89 SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'
+clients-1  | 2026-12-08T17:16:13.235278685Z 17:16:13.235 info: Oracle cid=web-40295e7d9e89 BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:13.470046168Z 17:16:13.469 info: Oracle cid=web-40295e7d9e89 BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (2 ms)
+clients-1  | 2026-12-08T17:16:13.470513573Z 17:16:13.470 info: Oracle cid=web-40295e7d9e89 BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:13.470525097Z 17:16:13.470 info: ClientsService cid=web-40295e7d9e89 CREDENCIALES verificadas para el Auth Service: sub=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:13.470626973Z 17:16:13.470 info: CorrelationMiddleware cid=web-40295e7d9e89 -> 200 POST /internal/credentials/verify (236 ms)
+clients-1  | 2026-12-08T17:16:13.480573270Z 17:16:13.480 info: CorrelationMiddleware cid=web-bf6895e855ce <- GET /clients/me
+clients-1  | 2026-12-08T17:16:13.480590705Z 17:16:13.480 info: GatewayTrustMiddleware cid=web-bf6895e855ce SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:13.481492126Z 17:16:13.481 info: Oracle cid=web-bf6895e855ce BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:13.481570693Z 17:16:13.481 info: CorrelationMiddleware cid=web-bf6895e855ce -> 200 GET /clients/me (1 ms)
+clients-1  | 2026-12-08T17:16:13.848532119Z 17:16:13.848 info: CorrelationMiddleware cid=web-08142619e08d <- GET /clients/1/eligibility
+clients-1  | 2026-12-08T17:16:13.848566869Z 17:16:13.848 info: GatewayTrustMiddleware cid=web-08142619e08d SECRETOS: PERMITIDO GET /clients/1/eligibility: X-Service-Key = SVC_ORDERS_KEY (Vault) -> llamada del servicio 'orders'
+clients-1  | 2026-12-08T17:16:13.849347560Z 17:16:13.849 info: Oracle cid=web-08142619e08d BD CLIENTS CONSULTA: SELECT c.NOMBRE,c.TELEFONO,c.DIRECCION,u.CORREO,u.ACTIVO, TRUNC(MONTHS_BETWEEN(TRUNC(SYSDATE),c.FECHA_NACIMIENTO)/12) EDAD FROM CLIENTE c JO… -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:13.849394748Z 17:16:13.849 info: CorrelationMiddleware cid=web-08142619e08d -> 200 GET /clients/1/eligibility (0 ms)
+clients-1  | 2026-12-08T17:16:18.467800960Z 17:16:18.467 info: CorrelationMiddleware cid=web-f1f365badc02 <- POST /internal/credentials/verify
+clients-1  | 2026-12-08T17:16:18.467839296Z 17:16:18.467 info: GatewayTrustMiddleware cid=web-f1f365badc02 SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'
+clients-1  | 2026-12-08T17:16:18.468614964Z 17:16:18.468 info: Oracle cid=web-f1f365badc02 BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:18.713536485Z 17:16:18.713 info: Oracle cid=web-f1f365badc02 BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (2 ms)
+clients-1  | 2026-12-08T17:16:18.713985118Z 17:16:18.713 info: Oracle cid=web-f1f365badc02 BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:18.713990204Z 17:16:18.713 info: ClientsService cid=web-f1f365badc02 CREDENCIALES verificadas para el Auth Service: sub=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:18.714063473Z 17:16:18.713 info: CorrelationMiddleware cid=web-f1f365badc02 -> 200 POST /internal/credentials/verify (246 ms)
+clients-1  | 2026-12-08T17:16:18.722647765Z 17:16:18.722 info: CorrelationMiddleware cid=web-1d5482d91269 <- GET /clients/me
+clients-1  | 2026-12-08T17:16:18.722662406Z 17:16:18.722 info: GatewayTrustMiddleware cid=web-1d5482d91269 SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:18.722759002Z 17:16:18.722 info: Oracle cid=web-1d5482d91269 BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:18.722897221Z 17:16:18.722 info: CorrelationMiddleware cid=web-1d5482d91269 -> 200 GET /clients/me (0 ms)
+clients-1  | 2026-12-08T17:16:30.684562846Z 17:16:30.684 info: CorrelationMiddleware cid=web-a7d862d52bfa <- POST /internal/credentials/verify
+clients-1  | 2026-12-08T17:16:30.684650135Z 17:16:30.684 info: GatewayTrustMiddleware cid=web-a7d862d52bfa SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'
+clients-1  | 2026-12-08T17:16:30.686210199Z 17:16:30.685 info: Oracle cid=web-a7d862d52bfa BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (1 ms)
+clients-1  | 2026-12-08T17:16:30.926151158Z 17:16:30.925 info: Oracle cid=web-a7d862d52bfa BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (2 ms)
+clients-1  | 2026-12-08T17:16:30.926596848Z 17:16:30.926 info: Oracle cid=web-a7d862d52bfa BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:30.926604269Z 17:16:30.926 info: ClientsService cid=web-a7d862d52bfa CREDENCIALES verificadas para el Auth Service: sub=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:30.926844994Z 17:16:30.926 info: CorrelationMiddleware cid=web-a7d862d52bfa -> 200 POST /internal/credentials/verify (242 ms)
+clients-1  | 2026-12-08T17:16:30.936433250Z 17:16:30.934 info: CorrelationMiddleware cid=web-74e1d15c2f1a <- GET /clients/me
+clients-1  | 2026-12-08T17:16:30.936451181Z 17:16:30.934 info: GatewayTrustMiddleware cid=web-74e1d15c2f1a SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:30.936453023Z 17:16:30.935 info: Oracle cid=web-74e1d15c2f1a BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:30.936454400Z 17:16:30.935 info: CorrelationMiddleware cid=web-74e1d15c2f1a -> 200 GET /clients/me (0 ms)
+clients-1  | 2026-12-08T17:16:35.097729088Z 17:16:35.097 info: CorrelationMiddleware cid=web-9abcf6d6f57a <- POST /clients
+clients-1  | 2026-12-08T17:16:35.097756095Z 17:16:35.097 info: GatewayTrustMiddleware cid=web-9abcf6d6f57a SECRETOS: PERMITIDO POST /clients: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+clients-1  | 2026-12-08T17:16:35.344894834Z 17:16:35.344 info: Oracle cid=web-9abcf6d6f57a BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_CLIENTE -> OK o_id_usuario=6, o_id_cliente=2 (3 ms)
+clients-1  | 2026-12-08T17:16:35.345126720Z 17:16:35.344 info: CorrelationMiddleware cid=web-9abcf6d6f57a -> 201 POST /clients (247 ms)
+clients-1  | 2026-12-08T17:16:35.353168542Z 17:16:35.352 info: CorrelationMiddleware cid=web-de8ccc707fbd <- POST /internal/credentials/verify
+clients-1  | 2026-12-08T17:16:35.353200853Z 17:16:35.352 info: GatewayTrustMiddleware cid=web-de8ccc707fbd SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'
+clients-1  | 2026-12-08T17:16:35.354332749Z 17:16:35.353 info: Oracle cid=web-de8ccc707fbd BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:35.585377881Z 17:16:35.585 info: Oracle cid=web-de8ccc707fbd BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (2 ms)
+clients-1  | 2026-12-08T17:16:35.585823989Z 17:16:35.585 info: Oracle cid=web-de8ccc707fbd BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:35.585832363Z 17:16:35.585 info: ClientsService cid=web-de8ccc707fbd CREDENCIALES verificadas para el Auth Service: sub=2 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:35.585867604Z 17:16:35.585 info: CorrelationMiddleware cid=web-de8ccc707fbd -> 200 POST /internal/credentials/verify (232 ms)
+clients-1  | 2026-12-08T17:16:35.596660744Z 17:16:35.595 info: CorrelationMiddleware cid=web-c72292282d16 <- GET /clients/me
+clients-1  | 2026-12-08T17:16:35.596680679Z 17:16:35.595 info: GatewayTrustMiddleware cid=web-c72292282d16 SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=2 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:35.596683061Z 17:16:35.596 info: Oracle cid=web-c72292282d16 BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:35.596684936Z 17:16:35.596 info: CorrelationMiddleware cid=web-c72292282d16 -> 200 GET /clients/me (0 ms)
+clients-1  | 2026-12-08T17:16:39.515492543Z 17:16:39.515 info: CorrelationMiddleware cid=web-31526626f24e <- POST /internal/credentials/verify
+clients-1  | 2026-12-08T17:16:39.515512242Z 17:16:39.515 info: GatewayTrustMiddleware cid=web-31526626f24e SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'
+clients-1  | 2026-12-08T17:16:39.516516988Z 17:16:39.516 info: Oracle cid=web-31526626f24e BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:39.756059908Z 17:16:39.755 info: Oracle cid=web-31526626f24e BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (3 ms)
+clients-1  | 2026-12-08T17:16:39.756354261Z 17:16:39.756 info: Oracle cid=web-31526626f24e BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:39.756360308Z 17:16:39.756 info: ClientsService cid=web-31526626f24e CREDENCIALES verificadas para el Auth Service: sub=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:39.756821197Z 17:16:39.756 info: CorrelationMiddleware cid=web-31526626f24e -> 200 POST /internal/credentials/verify (241 ms)
+clients-1  | 2026-12-08T17:16:39.768324729Z 17:16:39.768 info: CorrelationMiddleware cid=web-05b099e1a3ff <- GET /clients/me
+clients-1  | 2026-12-08T17:16:39.768341829Z 17:16:39.768 info: GatewayTrustMiddleware cid=web-05b099e1a3ff SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:39.769106226Z 17:16:39.768 info: Oracle cid=web-05b099e1a3ff BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:39.769130060Z 17:16:39.768 info: CorrelationMiddleware cid=web-05b099e1a3ff -> 200 GET /clients/me (0 ms)
+clients-1  | 2026-12-08T17:16:43.498280624Z 17:16:43.498 info: CorrelationMiddleware cid=web-4ec311806db0 <- POST /internal/credentials/verify
+clients-1  | 2026-12-08T17:16:43.498304131Z 17:16:43.498 info: GatewayTrustMiddleware cid=web-4ec311806db0 SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'
+clients-1  | 2026-12-08T17:16:43.498875525Z 17:16:43.498 info: Oracle cid=web-4ec311806db0 BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:43.735520950Z 17:16:43.735 info: Oracle cid=web-4ec311806db0 BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (1 ms)
+clients-1  | 2026-12-08T17:16:43.735987763Z 17:16:43.735 info: Oracle cid=web-4ec311806db0 BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:43.735999439Z 17:16:43.735 info: ClientsService cid=web-4ec311806db0 CREDENCIALES verificadas para el Auth Service: sub=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:43.736146656Z 17:16:43.736 info: CorrelationMiddleware cid=web-4ec311806db0 -> 200 POST /internal/credentials/verify (237 ms)
+clients-1  | 2026-12-08T17:16:43.744816492Z 17:16:43.744 info: CorrelationMiddleware cid=web-413a10a5d9d9 <- GET /clients/me
+clients-1  | 2026-12-08T17:16:43.744841802Z 17:16:43.744 info: GatewayTrustMiddleware cid=web-413a10a5d9d9 SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:43.745759140Z 17:16:43.744 info: Oracle cid=web-413a10a5d9d9 BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:43.745774847Z 17:16:43.744 info: CorrelationMiddleware cid=web-413a10a5d9d9 -> 200 GET /clients/me (0 ms)
+clients-1  | 2026-12-08T17:16:47.433823602Z 17:16:47.433 info: CorrelationMiddleware cid=web-0ebf3e4b51f4 <- POST /internal/credentials/verify
+clients-1  | 2026-12-08T17:16:47.433857603Z 17:16:47.433 info: GatewayTrustMiddleware cid=web-0ebf3e4b51f4 SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'
+clients-1  | 2026-12-08T17:16:47.434638101Z 17:16:47.434 info: Oracle cid=web-0ebf3e4b51f4 BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:47.678747890Z 17:16:47.678 info: Oracle cid=web-0ebf3e4b51f4 BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (1 ms)
+clients-1  | 2026-12-08T17:16:47.679143151Z 17:16:47.679 info: Oracle cid=web-0ebf3e4b51f4 BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:47.679527616Z 17:16:47.679 info: ClientsService cid=web-0ebf3e4b51f4 CREDENCIALES verificadas para el Auth Service: sub=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:47.679532880Z 17:16:47.679 info: CorrelationMiddleware cid=web-0ebf3e4b51f4 -> 200 POST /internal/credentials/verify (245 ms)
+clients-1  | 2026-12-08T17:16:47.687879384Z 17:16:47.687 info: CorrelationMiddleware cid=web-65e2ac15b6c3 <- GET /clients/me
+clients-1  | 2026-12-08T17:16:47.687920367Z 17:16:47.687 info: GatewayTrustMiddleware cid=web-65e2ac15b6c3 SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:16:47.691017079Z 17:16:47.688 info: Oracle cid=web-65e2ac15b6c3 BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:16:47.691031075Z 17:16:47.688 info: CorrelationMiddleware cid=web-65e2ac15b6c3 -> 200 GET /clients/me (1 ms)
+clients-1  | 2026-12-08T17:17:02.064927027Z 17:17:02.064 info: CorrelationMiddleware cid=web-1fc464c827ab <- POST /internal/credentials/verify
+clients-1  | 2026-12-08T17:17:02.064941059Z 17:17:02.064 info: GatewayTrustMiddleware cid=web-1fc464c827ab SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'
+clients-1  | 2026-12-08T17:17:02.065636321Z 17:17:02.065 info: Oracle cid=web-1fc464c827ab BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:17:02.299293398Z 17:17:02.298 info: Oracle cid=web-1fc464c827ab BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (1 ms)
+clients-1  | 2026-12-08T17:17:02.299700792Z 17:17:02.299 info: Oracle cid=web-1fc464c827ab BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:17:02.299706773Z 17:17:02.299 info: ClientsService cid=web-1fc464c827ab CREDENCIALES verificadas para el Auth Service: sub=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:17:02.299707675Z 17:17:02.299 info: CorrelationMiddleware cid=web-1fc464c827ab -> 200 POST /internal/credentials/verify (234 ms)
+clients-1  | 2026-12-08T17:17:02.480681107Z 17:17:02.480 info: CorrelationMiddleware cid=web-a9adf3fff4dc <- GET /clients/me
+clients-1  | 2026-12-08T17:17:02.480702754Z 17:17:02.480 info: GatewayTrustMiddleware cid=web-a9adf3fff4dc SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:17:02.482794267Z 17:17:02.482 info: Oracle cid=web-a9adf3fff4dc BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (1 ms)
+clients-1  | 2026-12-08T17:17:02.482815519Z 17:17:02.482 info: CorrelationMiddleware cid=web-a9adf3fff4dc -> 200 GET /clients/me (2 ms)
+clients-1  | 2026-12-08T17:17:17.298204790Z 17:17:17.297 info: CorrelationMiddleware cid=web-481b2c318bf2 <- GET /clients/1/eligibility
+clients-1  | 2026-12-08T17:17:17.298232484Z 17:17:17.297 info: GatewayTrustMiddleware cid=web-481b2c318bf2 SECRETOS: PERMITIDO GET /clients/1/eligibility: X-Service-Key = SVC_ORDERS_KEY (Vault) -> llamada del servicio 'orders'
+clients-1  | 2026-12-08T17:17:17.299148282Z 17:17:17.298 info: Oracle cid=web-481b2c318bf2 BD CLIENTS CONSULTA: SELECT c.NOMBRE,c.TELEFONO,c.DIRECCION,u.CORREO,u.ACTIVO, TRUNC(MONTHS_BETWEEN(TRUNC(SYSDATE),c.FECHA_NACIMIENTO)/12) EDAD FROM CLIENTE c JO… -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:17:17.299306447Z 17:17:17.299 info: CorrelationMiddleware cid=web-481b2c318bf2 -> 200 GET /clients/1/eligibility (1 ms)
+clients-1  | 2026-12-08T17:17:28.450655914Z 17:17:28.450 info: CorrelationMiddleware cid=web-eda1b4e72b76 <- POST /internal/credentials/verify
+clients-1  | 2026-12-08T17:17:28.450681756Z 17:17:28.450 info: GatewayTrustMiddleware cid=web-eda1b4e72b76 SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'
+clients-1  | 2026-12-08T17:17:28.451212627Z 17:17:28.451 info: Oracle cid=web-eda1b4e72b76 BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:17:28.684358681Z 17:17:28.684 info: Oracle cid=web-eda1b4e72b76 BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (4 ms)
+clients-1  | 2026-12-08T17:17:28.684673492Z 17:17:28.684 info: Oracle cid=web-eda1b4e72b76 BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:17:28.684682953Z 17:17:28.684 info: ClientsService cid=web-eda1b4e72b76 CREDENCIALES verificadas para el Auth Service: sub=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:17:28.684841150Z 17:17:28.684 info: CorrelationMiddleware cid=web-eda1b4e72b76 -> 200 POST /internal/credentials/verify (234 ms)
+clients-1  | 2026-12-08T17:17:28.864833370Z 17:17:28.864 info: CorrelationMiddleware cid=web-ae0418057056 <- GET /clients/me
+clients-1  | 2026-12-08T17:17:28.864853128Z 17:17:28.864 info: GatewayTrustMiddleware cid=web-ae0418057056 SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:17:28.865428997Z 17:17:28.865 info: Oracle cid=web-ae0418057056 BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:17:28.865554361Z 17:17:28.865 info: CorrelationMiddleware cid=web-ae0418057056 -> 200 GET /clients/me (0 ms)
+clients-1  | 2026-12-08T17:17:29.286072322Z 17:17:29.285 info: CorrelationMiddleware cid=web-314f06a64201 <- GET /clients/1/eligibility
+clients-1  | 2026-12-08T17:17:29.286087550Z 17:17:29.285 info: GatewayTrustMiddleware cid=web-314f06a64201 SECRETOS: PERMITIDO GET /clients/1/eligibility: X-Service-Key = SVC_ORDERS_KEY (Vault) -> llamada del servicio 'orders'
+clients-1  | 2026-12-08T17:17:29.286776772Z 17:17:29.286 info: Oracle cid=web-314f06a64201 BD CLIENTS CONSULTA: SELECT c.NOMBRE,c.TELEFONO,c.DIRECCION,u.CORREO,u.ACTIVO, TRUNC(MONTHS_BETWEEN(TRUNC(SYSDATE),c.FECHA_NACIMIENTO)/12) EDAD FROM CLIENTE c JO… -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:17:29.286787554Z 17:17:29.286 info: CorrelationMiddleware cid=web-314f06a64201 -> 200 GET /clients/1/eligibility (0 ms)
+clients-1  | 2026-12-08T17:17:29.549134497Z 17:17:29.548 info: CorrelationMiddleware cid=web-46fd8640c581 <- GET /clients/me
+clients-1  | 2026-12-08T17:17:29.549354623Z 17:17:29.548 info: GatewayTrustMiddleware cid=web-46fd8640c581 SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+clients-1  | 2026-12-08T17:17:29.549536457Z 17:17:29.549 info: Oracle cid=web-46fd8640c581 BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:17:29.549637504Z 17:17:29.549 info: CorrelationMiddleware cid=web-46fd8640c581 -> 200 GET /clients/me (0 ms)

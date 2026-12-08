@@ -1,0 +1,20 @@
+{
+  "id": "P09",
+  "flujo": "F07 Reintento del pago (webhook duplicado)",
+  "requisito": "R07",
+  "criterio": "CA09",
+  "esperado": "Un segundo webhook de la misma transacción no crea otro pago ni otra venta",
+  "critica": true,
+  "inicio": "2026-12-08T13:51:53-03:00",
+  "evidencias": [
+    "ENSAYO01_escritorio_P09_pantalla.png"
+  ],
+  "cids": [],
+  "observado": "",
+  "motivo": "no hay pedido",
+  "estado": "FALLIDA",
+  "red": [],
+  "consola": [],
+  "logs": {},
+  "fin": "2026-12-08T13:51:56-03:00"
+}

@@ -1,0 +1,13 @@
+delivery-1  | 2026-12-08T17:00:51.664194207Z 17:00:51.658 info: SecretManager[delivery] Vault OK: GET secret/data/craftbeer/DB_DELIVERY_PWD (versión 3, 24 caracteres; el valor no se registra)
+delivery-1  | 2026-12-08T17:00:51.683517264Z 17:00:51.683 info: SecretManager[delivery] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 3, 48 caracteres; el valor no se registra)
+delivery-1  | 2026-12-08T17:00:51.723154176Z 17:00:51.723 info: SecretManager[delivery] Vault OK: GET secret/data/craftbeer/SVC_DELIVERY_KEY (versión 3, 48 caracteres; el valor no se registra)
+delivery-1  | 2026-12-08T17:00:51.732563742Z 17:00:51.730 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.
+delivery-1  | 2026-12-08T17:02:02.568641895Z 17:02:02.568 info: CorrelationMiddleware cid=pasarela-1-3A80A96D <- POST /dispatch-orders
+delivery-1  | 2026-12-08T17:02:02.575045831Z 17:02:02.574 info: SecretManager[delivery] Vault OK: GET secret/data/craftbeer/GATEWAY_INTERNAL_TOKEN (versión 3, 48 caracteres; el valor no se registra)
+delivery-1  | 2026-12-08T17:02:02.575704983Z 17:02:02.575 info: GatewayTrustMiddleware cid=pasarela-1-3A80A96D SECRETOS: PERMITIDO POST /dispatch-orders: X-Service-Key = SVC_PAYMENTS_KEY (Vault) -> llamada del servicio 'payments'
+delivery-1  | 2026-12-08T17:02:02.797273809Z 17:02:02.796 info: Oracle cid=pasarela-1-3A80A96D BD DELIVERY PROCEDIMIENTO: SP_CREAR_ORDEN_DESPACHO -> OK o_id=1 (208 ms)
+delivery-1  | 2026-12-08T17:02:02.802928145Z 17:02:02.802 info: CorrelationMiddleware cid=pasarela-1-3A80A96D -> 200 POST /dispatch-orders (234 ms)
+delivery-1  | 2026-12-08T17:08:21.308696838Z 17:08:21.308 info: CorrelationMiddleware cid=pasarela-5-0309715A <- POST /dispatch-orders
+delivery-1  | 2026-12-08T17:08:21.308712293Z 17:08:21.308 info: GatewayTrustMiddleware cid=pasarela-5-0309715A SECRETOS: PERMITIDO POST /dispatch-orders: X-Service-Key = SVC_PAYMENTS_KEY (Vault) -> llamada del servicio 'payments'
+delivery-1  | 2026-12-08T17:08:21.312675149Z 17:08:21.312 info: Oracle cid=pasarela-5-0309715A BD DELIVERY PROCEDIMIENTO: SP_CREAR_ORDEN_DESPACHO -> OK o_id=2 (3 ms)
+delivery-1  | 2026-12-08T17:08:21.313215633Z 17:08:21.312 info: CorrelationMiddleware cid=pasarela-5-0309715A -> 200 POST /dispatch-orders (4 ms)

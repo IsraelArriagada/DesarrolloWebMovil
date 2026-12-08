@@ -1,0 +1,280 @@
+gateway-1  | 2026-12-08T17:07:33.113156337Z 17:07:33.108 info: SecretManager[gateway] Vault OK: GET secret/data/craftbeer/GATEWAY_INTERNAL_TOKEN (versión 6, 48 caracteres; el valor no se registra)
+gateway-1  | 2026-12-08T17:07:33.243661642Z 17:07:33.242 warn: FileSystemXmlRepository Storing keys in a directory '/root/.aspnet/DataProtection-Keys' that may not be persisted outside of the container. Protected data will be unavailable when container is destroyed. For more information go to https://aka.ms/aspnet/dataprotectionwarning
+gateway-1  | 2026-12-08T17:07:33.255067160Z 17:07:33.254 warn: XmlKeyManager No XML encryptor configured. Key {9c599ef5-1279-4111-b3d7-4d08e0fd2d46} may be persisted to storage in unencrypted form.
+gateway-1  | 2026-12-08T17:07:33.263455288Z 17:07:33.263 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.
+gateway-1  | 2026-12-08T17:07:38.008247827Z 17:07:38.008 warn: ApiGateway GW AUTH: ruta protegida GET /health sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:07:48.050816225Z 17:07:48.049 warn: ApiGateway GW AUTH: ruta protegida GET /health sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:07:53.681066122Z 17:07:53.680 warn: ApiGateway GW AUTH: ruta protegida GET /api/v1/products sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:07:53.683344400Z 17:07:53.683 info: ApiGateway cid=web-bda4908f25f1 GW <- GET /api/v1/products?size=50 desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:07:53.735045266Z 17:07:53.734 info: ApiGateway cid=web-bda4908f25f1 GW -> ENRUTADO a GET http://inventory:8080/products con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (51 ms)
+gateway-1  | 2026-12-08T17:07:58.089928498Z 17:07:58.089 warn: ApiGateway GW AUTH: ruta protegida GET /health sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:07:58.101443237Z 17:07:58.101 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/clients sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:07:58.102329814Z 17:07:58.102 info: ApiGateway cid=web-ff7feb4f6f46 GW <- POST /api/v1/clients desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:07:58.363716499Z 17:07:58.363 info: ApiGateway cid=web-ff7feb4f6f46 GW -> ENRUTADO a POST http://clients:8080/clients con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 201 (261 ms)
+gateway-1  | 2026-12-08T17:07:58.367974144Z 17:07:58.367 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/auth/login sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:07:58.368296941Z 17:07:58.367 info: ApiGateway cid=web-dcfb61f50fc8 GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:07:58.626644784Z 17:07:58.626 info: ApiGateway cid=web-dcfb61f50fc8 GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (258 ms)
+gateway-1  | 2026-12-08T17:07:58.669182712Z 17:07:58.668 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (38 ms)
+gateway-1  | 2026-12-08T17:07:58.670430177Z 17:07:58.670 info: ApiGateway cid=web-652e3612afea GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:07:58.670599384Z 17:07:58.670 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (39 ms)
+gateway-1  | 2026-12-08T17:07:58.670975211Z 17:07:58.670 info: ApiGateway cid=web-825c3288886d GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:07:58.687087322Z 17:07:58.686 info: ApiGateway cid=web-825c3288886d GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (16 ms)
+gateway-1  | 2026-12-08T17:07:58.693368511Z 17:07:58.693 info: ApiGateway cid=web-652e3612afea GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (22 ms)
+gateway-1  | 2026-12-08T17:08:02.867803556Z 17:08:02.867 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/clients sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:02.867822087Z 17:08:02.867 info: ApiGateway cid=web-3776195f39df GW <- POST /api/v1/clients desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:08:02.872096111Z 17:08:02.871 info: ApiGateway cid=web-3776195f39df GW -> ENRUTADO a POST http://clients:8080/clients con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 422 (4 ms)
+gateway-1  | 2026-12-08T17:08:06.567368820Z 17:08:06.567 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/auth/login sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:06.567393674Z 17:08:06.567 info: ApiGateway cid=web-bdfb08e54845 GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:08:06.811077369Z 17:08:06.810 info: ApiGateway cid=web-bdfb08e54845 GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 401 (243 ms)
+gateway-1  | 2026-12-08T17:08:08.123568158Z 17:08:08.122 warn: ApiGateway GW AUTH: ruta protegida GET /health sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:10.501311734Z 17:08:10.501 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/auth/login sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:10.501808800Z 17:08:10.501 info: ApiGateway cid=web-6513847ff7a9 GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:08:10.762588696Z 17:08:10.761 info: ApiGateway cid=web-6513847ff7a9 GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (260 ms)
+gateway-1  | 2026-12-08T17:08:10.768670256Z 17:08:10.768 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:10.769344672Z 17:08:10.768 info: ApiGateway cid=web-6681400db3e3 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:10.771742775Z 17:08:10.771 info: ApiGateway cid=web-6681400db3e3 GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (2 ms)
+gateway-1  | 2026-12-08T17:08:10.812104814Z 17:08:10.811 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (43 ms)
+gateway-1  | 2026-12-08T17:08:10.812123521Z 17:08:10.811 info: ApiGateway cid=web-6113aa9c3a3b GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:10.816409607Z 17:08:10.816 info: ApiGateway cid=web-6113aa9c3a3b GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (4 ms)
+gateway-1  | 2026-12-08T17:08:14.566588301Z 17:08:14.566 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/auth/login sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:14.566608525Z 17:08:14.566 info: ApiGateway cid=web-4591242c4cec GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:08:14.806919708Z 17:08:14.806 info: ApiGateway cid=web-4591242c4cec GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (240 ms)
+gateway-1  | 2026-12-08T17:08:14.845056876Z 17:08:14.844 warn: ApiGateway GW AUTH: ruta protegida GET /api/v1/products sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:14.845075892Z 17:08:14.844 info: ApiGateway cid=web-1816aeed211e GW <- GET /api/v1/products?size=50 desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:08:14.849844280Z 17:08:14.849 info: ApiGateway cid=web-1816aeed211e GW -> ENRUTADO a GET http://inventory:8080/products con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (4 ms)
+gateway-1  | 2026-12-08T17:08:14.968526209Z 17:08:14.968 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:14.968542019Z 17:08:14.968 info: ApiGateway cid=web-47cc3b11af03 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:14.971510049Z 17:08:14.971 info: ApiGateway cid=web-47cc3b11af03 GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (2 ms)
+gateway-1  | 2026-12-08T17:08:15.402516653Z 17:08:15.402 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:15.402531093Z 17:08:15.402 info: ApiGateway cid=web-7f46e4746c04 GW <- POST /api/v1/orders desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:15.419092210Z 17:08:15.418 info: ApiGateway cid=web-7f46e4746c04 GW -> ENRUTADO a POST http://orders:8080/orders con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 201 (16 ms)
+gateway-1  | 2026-12-08T17:08:18.153229405Z 17:08:18.152 warn: ApiGateway GW AUTH: ruta protegida GET /health sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:19.966028374Z 17:08:19.965 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/auth/login sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:19.966050939Z 17:08:19.965 info: ApiGateway cid=web-08907d6b0de4 GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:08:20.208474721Z 17:08:20.208 info: ApiGateway cid=web-08907d6b0de4 GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (242 ms)
+gateway-1  | 2026-12-08T17:08:20.213934686Z 17:08:20.213 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:08:20.213948212Z 17:08:20.213 info: ApiGateway cid=web-faddbe1c1810 GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:20.214292182Z 17:08:20.214 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:20.214475094Z 17:08:20.214 info: ApiGateway cid=web-fe3d63eba8b2 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:20.218139378Z 17:08:20.216 info: ApiGateway cid=web-fe3d63eba8b2 GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (2 ms)
+gateway-1  | 2026-12-08T17:08:20.219046108Z 17:08:20.218 info: ApiGateway cid=web-faddbe1c1810 GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (4 ms)
+gateway-1  | 2026-12-08T17:08:20.305251709Z 17:08:20.303 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:20.305266989Z 17:08:20.304 info: ApiGateway cid=web-5a910dabcb51 GW <- POST /api/v1/graphql desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:20.853857280Z 17:08:20.853 info: ApiGateway cid=web-5a910dabcb51 GW -> ENRUTADO a POST http://graphql:8080/graphql con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (548 ms)
+gateway-1  | 2026-12-08T17:08:21.150377513Z 17:08:21.150 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:21.150527037Z 17:08:21.150 info: ApiGateway cid=web-f6df72399a02 GW <- POST /api/v1/payments desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:21.163604572Z 17:08:21.163 info: ApiGateway cid=web-f6df72399a02 GW -> ENRUTADO a POST http://payments:8080/payments con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (13 ms)
+gateway-1  | 2026-12-08T17:08:21.270488488Z 17:08:21.270 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/payments/webhook sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:21.272297366Z 17:08:21.271 info: ApiGateway cid=pasarela-5-0309715A GW <- POST /api/v1/payments/webhook desde ::ffff:172.24.0.4 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:08:21.326055562Z 17:08:21.325 info: ApiGateway cid=pasarela-5-0309715A GW -> ENRUTADO a POST http://payments:8080/payments/webhook con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (54 ms)
+gateway-1  | 2026-12-08T17:08:21.361396098Z 17:08:21.361 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:21.361421936Z 17:08:21.361 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:21.361423017Z 17:08:21.361 info: ApiGateway cid=web-a848a4d7b85f GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:21.361424292Z 17:08:21.361 info: ApiGateway cid=web-ed4e3597100b GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:21.364870789Z 17:08:21.364 info: ApiGateway cid=web-a848a4d7b85f GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (3 ms)
+gateway-1  | 2026-12-08T17:08:21.365373056Z 17:08:21.365 info: ApiGateway cid=web-ed4e3597100b GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (3 ms)
+gateway-1  | 2026-12-08T17:08:21.407137822Z 17:08:21.406 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (46 ms)
+gateway-1  | 2026-12-08T17:08:21.407188581Z 17:08:21.407 info: ApiGateway cid=web-94ffe5fea30b GW <- POST /api/v1/graphql desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:21.418651073Z 17:08:21.418 info: ApiGateway cid=web-94ffe5fea30b GW -> ENRUTADO a POST http://graphql:8080/graphql con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (11 ms)
+gateway-1  | 2026-12-08T17:08:27.633168205Z 17:08:27.632 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/auth/login sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:27.633203578Z 17:08:27.633 info: ApiGateway cid=web-4233ae36cd1a GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:08:27.875205872Z 17:08:27.874 info: ApiGateway cid=web-4233ae36cd1a GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (241 ms)
+gateway-1  | 2026-12-08T17:08:27.880178337Z 17:08:27.880 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:27.880192431Z 17:08:27.880 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:27.880259049Z 17:08:27.880 info: ApiGateway cid=web-570b226820e2 GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:27.880264599Z 17:08:27.880 info: ApiGateway cid=web-60f42429ec2e GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:27.882990676Z 17:08:27.882 info: ApiGateway cid=web-60f42429ec2e GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (2 ms)
+gateway-1  | 2026-12-08T17:08:27.883101092Z 17:08:27.883 info: ApiGateway cid=web-570b226820e2 GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (2 ms)
+gateway-1  | 2026-12-08T17:08:27.965006652Z 17:08:27.964 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:08:27.965137743Z 17:08:27.965 info: ApiGateway cid=web-14d6c4b3a4f1 GW <- POST /api/v1/graphql desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:27.977125277Z 17:08:27.976 info: ApiGateway cid=web-14d6c4b3a4f1 GW -> ENRUTADO a POST http://graphql:8080/graphql con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (11 ms)
+gateway-1  | 2026-12-08T17:08:28.033366247Z 17:08:28.033 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:28.033495705Z 17:08:28.033 info: ApiGateway cid=web-038f608629d9 GW <- GET /api/v1/receipts/5 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:28.057715768Z 17:08:28.057 info: ApiGateway cid=web-038f608629d9 GW -> ENRUTADO a GET http://payments:8080/receipts/5 con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (24 ms)
+gateway-1  | 2026-12-08T17:08:28.188662276Z 17:08:28.187 warn: ApiGateway GW AUTH: ruta protegida GET /health sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:35.365432003Z 17:08:35.365 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/auth/login sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:35.365525926Z 17:08:35.365 info: ApiGateway cid=web-ce1304f6be59 GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:08:35.604364914Z 17:08:35.604 info: ApiGateway cid=web-ce1304f6be59 GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (238 ms)
+gateway-1  | 2026-12-08T17:08:35.609911284Z 17:08:35.609 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:08:35.609924503Z 17:08:35.609 info: ApiGateway cid=web-07ecd5f295a5 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:35.612399785Z 17:08:35.612 info: ApiGateway cid=web-07ecd5f295a5 GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (2 ms)
+gateway-1  | 2026-12-08T17:08:35.655157440Z 17:08:35.654 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (44 ms)
+gateway-1  | 2026-12-08T17:08:35.655175822Z 17:08:35.655 info: ApiGateway cid=web-0e1042f3a7f3 GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:35.658851436Z 17:08:35.658 info: ApiGateway cid=web-0e1042f3a7f3 GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (3 ms)
+gateway-1  | 2026-12-08T17:08:35.768028975Z 17:08:35.767 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/payments/webhook sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:35.768150567Z 17:08:35.767 info: ApiGateway cid=pasarela-5-0309715A GW <- POST /api/v1/payments/webhook desde ::ffff:172.24.0.4 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:08:35.773348588Z 17:08:35.773 info: ApiGateway cid=pasarela-5-0309715A GW -> ENRUTADO a POST http://payments:8080/payments/webhook con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (5 ms)
+gateway-1  | 2026-12-08T17:08:35.812039138Z 17:08:35.811 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:35.812059162Z 17:08:35.811 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:35.813146394Z 17:08:35.811 info: ApiGateway cid=web-8fdad64a4d39 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:35.813159760Z 17:08:35.812 info: ApiGateway cid=web-f2d35a267a9a GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:35.813161963Z 17:08:35.812 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:35.813163919Z 17:08:35.812 info: ApiGateway cid=web-3e2894227848 GW <- POST /api/v1/graphql desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:35.818326676Z 17:08:35.818 info: ApiGateway cid=web-8fdad64a4d39 GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (6 ms)
+gateway-1  | 2026-12-08T17:08:35.830569334Z 17:08:35.829 info: ApiGateway cid=web-f2d35a267a9a GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (17 ms)
+gateway-1  | 2026-12-08T17:08:35.853628844Z 17:08:35.847 info: ApiGateway cid=web-3e2894227848 GW -> ENRUTADO a POST http://graphql:8080/graphql con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (35 ms)
+gateway-1  | 2026-12-08T17:08:38.218486212Z 17:08:38.217 warn: ApiGateway GW AUTH: ruta protegida GET /health sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:39.765196023Z 17:08:39.764 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/auth/login sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:39.765216542Z 17:08:39.765 info: ApiGateway cid=web-d80bb5a64c5b GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:08:40.007839091Z 17:08:40.007 info: ApiGateway cid=web-d80bb5a64c5b GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (242 ms)
+gateway-1  | 2026-12-08T17:08:40.012686307Z 17:08:40.012 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:40.012697821Z 17:08:40.012 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:40.012698796Z 17:08:40.012 info: ApiGateway cid=web-4f9e616218a3 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:40.012700006Z 17:08:40.012 info: ApiGateway cid=web-6ade06ffd61d GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:40.015524259Z 17:08:40.015 info: ApiGateway cid=web-4f9e616218a3 GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (2 ms)
+gateway-1  | 2026-12-08T17:08:40.016837374Z 17:08:40.016 info: ApiGateway cid=web-6ade06ffd61d GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (3 ms)
+gateway-1  | 2026-12-08T17:08:40.311461473Z 17:08:40.311 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:40.311555957Z 17:08:40.311 info: ApiGateway cid=web-4644be7e2072 GW <- POST /api/v1/orders desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:40.328704840Z 17:08:40.328 info: ApiGateway cid=web-4644be7e2072 GW -> ENRUTADO a POST http://orders:8080/orders con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 201 (17 ms)
+gateway-1  | 2026-12-08T17:08:40.379098178Z 17:08:40.378 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (43 ms)
+gateway-1  | 2026-12-08T17:08:40.379114412Z 17:08:40.378 info: ApiGateway cid=web-f12948926af1 GW <- POST /api/v1/orders desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:40.388406084Z 17:08:40.388 info: ApiGateway cid=web-f12948926af1 GW -> ENRUTADO a POST http://orders:8080/orders con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (9 ms)
+gateway-1  | 2026-12-08T17:08:44.382426072Z 17:08:44.382 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/auth/login sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:44.382444567Z 17:08:44.382 info: ApiGateway cid=web-72e2f2e0cd9f GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:08:44.626658501Z 17:08:44.626 info: ApiGateway cid=web-72e2f2e0cd9f GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (244 ms)
+gateway-1  | 2026-12-08T17:08:44.633155391Z 17:08:44.632 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:44.633172998Z 17:08:44.632 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:44.633379335Z 17:08:44.633 info: ApiGateway cid=web-06f1834829c4 GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:44.633382545Z 17:08:44.633 info: ApiGateway cid=web-4fdb3269e135 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:44.636896272Z 17:08:44.636 info: ApiGateway cid=web-4fdb3269e135 GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (3 ms)
+gateway-1  | 2026-12-08T17:08:44.639398904Z 17:08:44.639 info: ApiGateway cid=web-06f1834829c4 GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (5 ms)
+gateway-1  | 2026-12-08T17:08:44.709839596Z 17:08:44.709 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:44.709851207Z 17:08:44.709 info: ApiGateway cid=web-d6ba831772bc GW <- POST /api/v1/orders desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:44.712884541Z 17:08:44.712 info: ApiGateway cid=web-d6ba831772bc GW -> ENRUTADO a POST http://orders:8080/orders con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 400 (3 ms)
+gateway-1  | 2026-12-08T17:08:48.156745858Z 17:08:48.156 warn: ApiGateway GW AUTH: ruta protegida GET /api/v1/orders/me sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:48.156766939Z 17:08:48.156 info: ApiGateway cid=web-1857c94391cf GW <- GET /api/v1/orders/me desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:08:48.159227470Z 17:08:48.159 warn: ApiGateway cid=web-1857c94391cf GW -> 401 NO enrutado: GET /api/v1/orders/me (2 ms) — Auth Service: no autenticado
+gateway-1  | 2026-12-08T17:08:48.253443412Z 17:08:48.252 warn: ApiGateway GW AUTH: ruta protegida GET /health sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:51.687370550Z 17:08:51.687 warn: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> NO AUTENTICADO (token expirado) (2 ms)
+gateway-1  | 2026-12-08T17:08:51.687388082Z 17:08:51.687 warn: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> NO AUTENTICADO (token expirado) (2 ms)
+gateway-1  | 2026-12-08T17:08:51.687568553Z 17:08:51.687 info: ApiGateway cid=web-db74c1335967 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:51.687577287Z 17:08:51.687 info: ApiGateway cid=web-0719457b65a5 GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:51.687900876Z 17:08:51.687 warn: ApiGateway cid=web-db74c1335967 GW -> 401 NO enrutado: GET /api/v1/clients/me (0 ms) — Auth Service: no autenticado
+gateway-1  | 2026-12-08T17:08:51.687909176Z 17:08:51.687 warn: ApiGateway cid=web-0719457b65a5 GW -> 401 NO enrutado: GET /api/v1/orders/me (0 ms) — Auth Service: no autenticado
+gateway-1  | 2026-12-08T17:08:56.798343656Z 17:08:56.798 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/auth/login sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:08:56.798387688Z 17:08:56.798 info: ApiGateway cid=web-83d1655137a7 GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:08:57.043236754Z 17:08:57.042 info: ApiGateway cid=web-83d1655137a7 GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (244 ms)
+gateway-1  | 2026-12-08T17:08:57.049109088Z 17:08:57.048 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:08:57.049123563Z 17:08:57.048 info: ApiGateway cid=web-61bba3a03c6e GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:57.049126670Z 17:08:57.048 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:08:57.049128407Z 17:08:57.048 info: ApiGateway cid=web-06477d63990c GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:57.053093429Z 17:08:57.051 info: ApiGateway cid=web-61bba3a03c6e GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (2 ms)
+gateway-1  | 2026-12-08T17:08:57.053692638Z 17:08:57.053 info: ApiGateway cid=web-06477d63990c GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (4 ms)
+gateway-1  | 2026-12-08T17:08:57.412626191Z 17:08:57.412 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización DENEGADA (0 ms)
+gateway-1  | 2026-12-08T17:08:57.412636108Z 17:08:57.412 info: ApiGateway cid=web-d8e7dabf9c0d GW <- POST /api/v1/products desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:08:57.413086934Z 17:08:57.412 warn: ApiGateway cid=web-d8e7dabf9c0d GW -> 403 NO enrutado: POST /api/v1/products (0 ms) — Auth Service: rol no autorizado
+gateway-1  | 2026-12-08T17:08:58.285520409Z 17:08:58.285 warn: ApiGateway GW AUTH: ruta protegida GET /health sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:01.216596627Z 17:09:01.214 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/clients sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:01.216614227Z 17:09:01.214 info: ApiGateway cid=web-8864b337b059 GW <- POST /api/v1/clients desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:09:01.465204637Z 17:09:01.464 info: ApiGateway cid=web-8864b337b059 GW -> ENRUTADO a POST http://clients:8080/clients con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 201 (249 ms)
+gateway-1  | 2026-12-08T17:09:01.468650388Z 17:09:01.468 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/auth/login sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:01.468863604Z 17:09:01.468 info: ApiGateway cid=web-ee98032eee1f GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:09:01.711467281Z 17:09:01.711 info: ApiGateway cid=web-ee98032eee1f GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (242 ms)
+gateway-1  | 2026-12-08T17:09:01.716569005Z 17:09:01.716 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=5 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:09:01.716587189Z 17:09:01.716 info: ApiGateway cid=web-8a6da7194a4e GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:01.719313263Z 17:09:01.719 info: ApiGateway cid=web-8a6da7194a4e GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (2 ms)
+gateway-1  | 2026-12-08T17:09:01.762984303Z 17:09:01.762 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=5 rol=CLIENTE, autorización PERMITIDA (44 ms)
+gateway-1  | 2026-12-08T17:09:01.763001157Z 17:09:01.762 info: ApiGateway cid=web-a65ea6bcb4ad GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:01.766105450Z 17:09:01.765 info: ApiGateway cid=web-a65ea6bcb4ad GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (3 ms)
+gateway-1  | 2026-12-08T17:09:02.052707434Z 17:09:02.052 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=5 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:09:02.052721913Z 17:09:02.052 info: ApiGateway cid=web-9acc0b76a747 GW <- GET /api/v1/orders/5 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:02.057149527Z 17:09:02.056 info: ApiGateway cid=web-9acc0b76a747 GW -> ENRUTADO a GET http://orders:8080/orders/5 con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 404 (4 ms)
+gateway-1  | 2026-12-08T17:09:02.108992316Z 17:09:02.106 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=5 rol=CLIENTE, autorización PERMITIDA (44 ms)
+gateway-1  | 2026-12-08T17:09:02.109007929Z 17:09:02.106 info: ApiGateway cid=web-31b6f66d0bc4 GW <- POST /api/v1/graphql desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:02.128575721Z 17:09:02.128 info: ApiGateway cid=web-31b6f66d0bc4 GW -> ENRUTADO a POST http://graphql:8080/graphql con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (21 ms)
+gateway-1  | 2026-12-08T17:09:05.530813464Z 17:09:05.530 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/auth/login sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:05.530853688Z 17:09:05.530 info: ApiGateway cid=web-176ae9bafe46 GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:09:05.770781669Z 17:09:05.770 info: ApiGateway cid=web-176ae9bafe46 GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (239 ms)
+gateway-1  | 2026-12-08T17:09:05.777207280Z 17:09:05.776 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:09:05.777217820Z 17:09:05.777 info: ApiGateway cid=web-ca8d2a12f999 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:05.783263181Z 17:09:05.783 info: ApiGateway cid=web-ca8d2a12f999 GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (5 ms)
+gateway-1  | 2026-12-08T17:09:05.819015982Z 17:09:05.818 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (41 ms)
+gateway-1  | 2026-12-08T17:09:05.819033673Z 17:09:05.818 info: ApiGateway cid=web-46b6988c5833 GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:05.821760458Z 17:09:05.821 info: ApiGateway cid=web-46b6988c5833 GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (2 ms)
+gateway-1  | 2026-12-08T17:09:05.884192884Z 17:09:05.882 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:09:05.884207097Z 17:09:05.882 info: ApiGateway cid=web-33950bd55c10 GW <- POST /api/v1/graphql desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:05.893419112Z 17:09:05.893 info: ApiGateway cid=web-33950bd55c10 GW -> ENRUTADO a POST http://graphql:8080/graphql con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (10 ms)
+gateway-1  | 2026-12-08T17:09:08.319944266Z 17:09:08.319 warn: ApiGateway GW AUTH: ruta protegida GET /health sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:09.497281973Z 17:09:09.497 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/auth/login sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:09.497299666Z 17:09:09.497 info: ApiGateway cid=web-f67b3f265c0b GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:09:09.738321553Z 17:09:09.737 info: ApiGateway cid=web-f67b3f265c0b GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (240 ms)
+gateway-1  | 2026-12-08T17:09:09.744527021Z 17:09:09.744 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:09:09.744541599Z 17:09:09.744 info: ApiGateway cid=web-d84debf870f4 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:09.744911572Z 17:09:09.744 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:09:09.744921396Z 17:09:09.744 info: ApiGateway cid=web-bd30947305ee GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:09.747796442Z 17:09:09.747 info: ApiGateway cid=web-d84debf870f4 GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (2 ms)
+gateway-1  | 2026-12-08T17:09:09.750206572Z 17:09:09.749 info: ApiGateway cid=web-bd30947305ee GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (5 ms)
+gateway-1  | 2026-12-08T17:09:09.875363278Z 17:09:09.874 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (3 ms)
+gateway-1  | 2026-12-08T17:09:09.875902217Z 17:09:09.874 info: ApiGateway cid=web-5652cb9ae355 GW <- POST /api/v1/graphql desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:09.895785183Z 17:09:09.895 info: ApiGateway cid=web-5652cb9ae355 GW -> ENRUTADO a POST http://graphql:8080/graphql con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (21 ms)
+gateway-1  | 2026-12-08T17:09:13.463807147Z 17:09:13.463 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/auth/login sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:13.463826165Z 17:09:13.463 info: ApiGateway cid=web-51f8c5175436 GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:09:13.712685645Z 17:09:13.712 info: ApiGateway cid=web-51f8c5175436 GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (248 ms)
+gateway-1  | 2026-12-08T17:09:13.718378004Z 17:09:13.717 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:09:13.718422082Z 17:09:13.718 info: ApiGateway cid=web-f2ee0264f5a5 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:13.718426420Z 17:09:13.718 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:09:13.718427996Z 17:09:13.718 info: ApiGateway cid=web-9342930d116b GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:13.721996772Z 17:09:13.721 info: ApiGateway cid=web-9342930d116b GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (3 ms)
+gateway-1  | 2026-12-08T17:09:13.722368560Z 17:09:13.722 info: ApiGateway cid=web-f2ee0264f5a5 GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (3 ms)
+gateway-1  | 2026-12-08T17:09:14.145998386Z 17:09:14.145 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:09:14.146099615Z 17:09:14.145 info: ApiGateway cid=web-32544240cea8 GW <- POST /api/v1/graphql desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:14.160380159Z 17:09:14.160 info: ApiGateway cid=web-32544240cea8 GW -> ENRUTADO a POST http://graphql:8080/graphql con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (14 ms)
+gateway-1  | 2026-12-08T17:09:18.349079221Z 17:09:18.348 warn: ApiGateway GW AUTH: ruta protegida GET /health sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:23.763434573Z 17:09:23.762 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:09:23.763451519Z 17:09:23.762 info: ApiGateway cid=web-6b1d78ca0ba7 GW <- POST /api/v1/graphql desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:23.884676255Z 17:09:23.884 info: ApiGateway cid=web-6b1d78ca0ba7 GW -> ENRUTADO a POST http://graphql:8080/graphql con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (121 ms)
+gateway-1  | 2026-12-08T17:09:27.563258009Z 17:09:27.562 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/auth/login sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:27.563281146Z 17:09:27.563 info: ApiGateway cid=web-6725e1740599 GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:09:27.803323627Z 17:09:27.803 info: ApiGateway cid=web-6725e1740599 GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (239 ms)
+gateway-1  | 2026-12-08T17:09:27.839286058Z 17:09:27.839 warn: ApiGateway GW AUTH: ruta protegida GET /api/v1/products sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:27.839308216Z 17:09:27.839 info: ApiGateway cid=web-1f7033b2f3d9 GW <- GET /api/v1/products?size=50 desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:09:27.874386135Z 17:09:27.874 info: ApiGateway cid=web-1f7033b2f3d9 GW -> ENRUTADO a GET http://inventory:8080/products con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (35 ms)
+gateway-1  | 2026-12-08T17:09:27.964504334Z 17:09:27.964 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:09:27.964523660Z 17:09:27.964 info: ApiGateway cid=web-83105f677a9e GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:27.966759177Z 17:09:27.966 info: ApiGateway cid=web-83105f677a9e GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (2 ms)
+gateway-1  | 2026-12-08T17:09:28.379576602Z 17:09:28.379 warn: ApiGateway GW AUTH: ruta protegida GET /health sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:28.695523262Z 17:09:28.695 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:09:28.695547430Z 17:09:28.695 info: ApiGateway cid=web-cfb5f74fed9d GW <- POST /api/v1/orders desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:32.707779710Z 17:09:32.707 warn: ApiGateway cid=web-cfb5f74fed9d GW -> 502 NO enrutado: POST /api/v1/orders (4011 ms)
+gateway-1  | 2026-12-08T17:09:38.406597212Z 17:09:38.406 warn: ApiGateway GW AUTH: ruta protegida GET /health sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:42.612311178Z 17:09:42.612 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:09:42.612326564Z 17:09:42.612 info: ApiGateway cid=web-909098a7ea77 GW <- POST /api/v1/orders desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:42.826818541Z 17:09:42.826 info: ApiGateway cid=web-909098a7ea77 GW -> ENRUTADO a POST http://orders:8080/orders con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 201 (214 ms)
+gateway-1  | 2026-12-08T17:09:46.365463344Z 17:09:46.365 warn: ApiGateway GW AUTH: ruta protegida GET /api/v1/products sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:46.365483472Z 17:09:46.365 info: ApiGateway cid=web-795ccdb5d7f1 GW <- GET /api/v1/products?size=3 desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:09:46.369134585Z 17:09:46.368 info: ApiGateway cid=web-795ccdb5d7f1 GW -> ENRUTADO a GET http://inventory:8080/products con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (3 ms)
+gateway-1  | 2026-12-08T17:09:46.431994638Z 17:09:46.431 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/payments/webhook sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:46.432015385Z 17:09:46.431 info: ApiGateway cid=e2e-webhook-4469cd1c GW <- POST /api/v1/payments/webhook desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:09:46.434225962Z 17:09:46.434 info: ApiGateway cid=e2e-webhook-4469cd1c GW -> ENRUTADO a POST http://payments:8080/payments/webhook con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 401 (2 ms)
+gateway-1  | 2026-12-08T17:09:48.437367086Z 17:09:48.436 warn: ApiGateway GW AUTH: ruta protegida GET /health sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:53.780832576Z 17:09:53.780 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/auth/login sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:53.780857809Z 17:09:53.780 info: ApiGateway cid=web-f3c3d4751295 GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:09:54.021985943Z 17:09:54.021 info: ApiGateway cid=web-f3c3d4751295 GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (240 ms)
+gateway-1  | 2026-12-08T17:09:54.067483037Z 17:09:54.067 warn: ApiGateway GW AUTH: ruta protegida GET /api/v1/products sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:54.067502392Z 17:09:54.067 info: ApiGateway cid=web-f215fad7f678 GW <- GET /api/v1/products?size=50 desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:09:54.072319600Z 17:09:54.071 info: ApiGateway cid=web-f215fad7f678 GW -> ENRUTADO a GET http://inventory:8080/products con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (4 ms)
+gateway-1  | 2026-12-08T17:09:54.119609092Z 17:09:54.119 warn: ApiGateway GW AUTH: ruta protegida GET /api/v1/products sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:54.119630991Z 17:09:54.119 info: ApiGateway cid=web-491b7019ec8a GW <- GET /api/v1/products?size=50 desde 172.24.0.1 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:09:54.124551025Z 17:09:54.124 info: ApiGateway cid=web-491b7019ec8a GW -> ENRUTADO a GET http://inventory:8080/products con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (4 ms)
+gateway-1  | 2026-12-08T17:09:54.212637859Z 17:09:54.212 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:09:54.212740907Z 17:09:54.212 info: ApiGateway cid=web-a20511f50f68 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:54.215216928Z 17:09:54.214 info: ApiGateway cid=web-a20511f50f68 GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (2 ms)
+gateway-1  | 2026-12-08T17:09:54.663379105Z 17:09:54.663 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:09:54.663386055Z 17:09:54.663 info: ApiGateway cid=web-29c7d969cc44 GW <- POST /api/v1/orders desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:54.686643256Z 17:09:54.686 info: ApiGateway cid=web-29c7d969cc44 GW -> ENRUTADO a POST http://orders:8080/orders con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 201 (23 ms)
+gateway-1  | 2026-12-08T17:09:54.728108687Z 17:09:54.727 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (0 ms)
+gateway-1  | 2026-12-08T17:09:54.728201754Z 17:09:54.728 info: ApiGateway cid=web-4e64f10c185d GW <- POST /api/v1/payments desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:54.764042221Z 17:09:54.763 info: ApiGateway cid=web-4e64f10c185d GW -> ENRUTADO a POST http://payments:8080/payments con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (35 ms)
+gateway-1  | 2026-12-08T17:09:54.846752175Z 17:09:54.846 warn: ApiGateway GW AUTH: ruta protegida POST /api/v1/payments/webhook sin token Bearer -> 401 sin consultar backends
+gateway-1  | 2026-12-08T17:09:54.846962363Z 17:09:54.846 info: ApiGateway cid=pasarela-8-B5A4EAEA GW <- POST /api/v1/payments/webhook desde ::ffff:172.24.0.4 (frontend vía nginx) sin JWT
+gateway-1  | 2026-12-08T17:09:54.848851970Z 17:09:54.848 info: ApiGateway cid=pasarela-8-B5A4EAEA GW -> ENRUTADO a POST http://payments:8080/payments/webhook con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (1 ms)
+gateway-1  | 2026-12-08T17:09:54.880873512Z 17:09:54.880 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (1 ms)
+gateway-1  | 2026-12-08T17:09:54.880891938Z 17:09:54.880 info: ApiGateway cid=web-4e381a82ee72 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:54.881199708Z 17:09:54.880 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (2 ms)
+gateway-1  | 2026-12-08T17:09:54.881209341Z 17:09:54.881 info: ApiGateway cid=web-0854215006a9 GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:54.884081138Z 17:09:54.883 info: ApiGateway cid=web-4e381a82ee72 GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (3 ms)
+gateway-1  | 2026-12-08T17:09:54.896985012Z 17:09:54.896 info: ApiGateway cid=web-0854215006a9 GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (15 ms)
+gateway-1  | 2026-12-08T17:09:54.923073529Z 17:09:54.922 info: ApiGateway GW AUTH: consulta a Auth Service POST /auth/authorize -> autenticado sub=4 rol=CLIENTE, autorización PERMITIDA (43 ms)
+gateway-1  | 2026-12-08T17:09:54.923096858Z 17:09:54.922 info: ApiGateway cid=web-42e2389a1679 GW <- POST /api/v1/graphql desde 172.24.0.1 (frontend vía nginx) con JWT
+gateway-1  | 2026-12-08T17:09:54.936228512Z 17:09:54.936 info: ApiGateway cid=web-42e2389a1679 GW -> ENRUTADO a POST http://graphql:8080/graphql con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (13 ms)
+gateway-1  | 2026-12-08T17:09:58.465368667Z 17:09:58.465 warn: ApiGateway GW AUTH: ruta protegida GET /health sin token Bearer -> 401 sin consultar backends

@@ -1,0 +1,298 @@
+oracle-1  | 2026-12-08T17:13:32.115164837Z CONTAINER: starting up...
+oracle-1  | 2026-12-08T17:13:32.129303743Z CONTAINER: first database startup, initializing...
+oracle-1  | 2026-12-08T17:13:32.129322544Z CONTAINER: uncompressing database data files, please wait...
+oracle-1  | 2026-12-08T17:14:18.044985970Z CONTAINER: done uncompressing database data files, duration: 46 seconds.
+oracle-1  | 2026-12-08T17:14:18.071313043Z CONTAINER: starting up Oracle Database...
+oracle-1  | 2026-12-08T17:14:18.077918908Z 
+oracle-1  | 2026-12-08T17:14:18.077934450Z LSNRCTL for Linux: Version 21.0.0.0.0 - Production on 08-DEC-2026 17:14:18
+oracle-1  | 2026-12-08T17:14:18.077936492Z 
+oracle-1  | 2026-12-08T17:14:18.077937462Z Copyright (c) 1991, 2021, Oracle.  All rights reserved.
+oracle-1  | 2026-12-08T17:14:18.077938697Z 
+oracle-1  | 2026-12-08T17:14:18.081564041Z Starting /opt/oracle/product/21c/dbhomeXE/bin/tnslsnr: please wait...
+oracle-1  | 2026-12-08T17:14:18.081578336Z 
+oracle-1  | 2026-12-08T17:14:18.286617098Z TNSLSNR for Linux: Version 21.0.0.0.0 - Production
+oracle-1  | 2026-12-08T17:14:18.286632299Z System parameter file is /opt/oracle/homes/OraDBHome21cXE/network/admin/listener.ora
+oracle-1  | 2026-12-08T17:14:18.286633933Z Log messages written to /opt/oracle/diag/tnslsnr/e04e8ce3c807/listener/alert/log.xml
+oracle-1  | 2026-12-08T17:14:18.286634793Z Listening on: (DESCRIPTION=(ADDRESS=(PROTOCOL=ipc)(KEY=EXTPROC_FOR_XE)))
+oracle-1  | 2026-12-08T17:14:18.286636698Z Listening on: (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=0.0.0.0)(PORT=1521)))
+oracle-1  | 2026-12-08T17:14:18.286637549Z 
+oracle-1  | 2026-12-08T17:14:18.286638710Z Connecting to (DESCRIPTION=(ADDRESS=(PROTOCOL=IPC)(KEY=EXTPROC_FOR_XE)))
+oracle-1  | 2026-12-08T17:14:18.287450549Z STATUS of the LISTENER
+oracle-1  | 2026-12-08T17:14:18.287466740Z ------------------------
+oracle-1  | 2026-12-08T17:14:18.287474692Z Alias                     LISTENER
+oracle-1  | 2026-12-08T17:14:18.287480885Z Version                   TNSLSNR for Linux: Version 21.0.0.0.0 - Production
+oracle-1  | 2026-12-08T17:14:18.287485958Z Start Date                08-DEC-2026 17:14:18
+oracle-1  | 2026-12-08T17:14:18.287488691Z Uptime                    0 days 0 hr. 0 min. 0 sec
+oracle-1  | 2026-12-08T17:14:18.287490530Z Trace Level               off
+oracle-1  | 2026-12-08T17:14:18.287492654Z Security                  ON: Local OS Authentication
+oracle-1  | 2026-12-08T17:14:18.287494205Z SNMP                      OFF
+oracle-1  | 2026-12-08T17:14:18.287495710Z Default Service           XE
+oracle-1  | 2026-12-08T17:14:18.287497203Z Listener Parameter File   /opt/oracle/homes/OraDBHome21cXE/network/admin/listener.ora
+oracle-1  | 2026-12-08T17:14:18.287498910Z Listener Log File         /opt/oracle/diag/tnslsnr/e04e8ce3c807/listener/alert/log.xml
+oracle-1  | 2026-12-08T17:14:18.287500404Z Listening Endpoints Summary...
+oracle-1  | 2026-12-08T17:14:18.287501874Z   (DESCRIPTION=(ADDRESS=(PROTOCOL=ipc)(KEY=EXTPROC_FOR_XE)))
+oracle-1  | 2026-12-08T17:14:18.287503351Z   (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=0.0.0.0)(PORT=1521)))
+oracle-1  | 2026-12-08T17:14:18.287504913Z The listener supports no services
+oracle-1  | 2026-12-08T17:14:18.287506432Z The command completed successfully
+oracle-1  | 2026-12-08T17:14:22.465190843Z ORACLE instance started.
+oracle-1  | 2026-12-08T17:14:22.484951060Z 
+oracle-1  | 2026-12-08T17:14:22.484988486Z Total System Global Area 1610612120 bytes
+oracle-1  | 2026-12-08T17:14:22.484990962Z Fixed Size		    9686424 bytes
+oracle-1  | 2026-12-08T17:14:22.484992497Z Variable Size		  637534208 bytes
+oracle-1  | 2026-12-08T17:14:22.484993389Z Database Buffers	  956301312 bytes
+oracle-1  | 2026-12-08T17:14:22.484994268Z Redo Buffers		    7090176 bytes
+oracle-1  | 2026-12-08T17:14:22.637454769Z Database mounted.
+oracle-1  | 2026-12-08T17:14:25.841606255Z Database opened.
+oracle-1  | 2026-12-08T17:14:25.843865300Z 
+oracle-1  | 2026-12-08T17:14:25.940888528Z CONTAINER: Resetting SYS and SYSTEM passwords.
+oracle-1  | 2026-12-08T17:14:26.114747446Z 
+oracle-1  | 2026-12-08T17:14:26.114781169Z User altered.
+oracle-1  | 2026-12-08T17:14:26.114783140Z 
+oracle-1  | 2026-12-08T17:14:26.138277700Z 
+oracle-1  | 2026-12-08T17:14:26.138296372Z User altered.
+oracle-1  | 2026-12-08T17:14:26.138298135Z 
+oracle-1  | 2026-12-08T17:14:26.147551626Z 
+oracle-1  | 2026-12-08T17:14:26.147566208Z CONTAINER: Executing user defined scripts...
+oracle-1  | 2026-12-08T17:14:26.150990827Z 
+oracle-1  | 2026-12-08T17:14:26.151037822Z CONTAINER: running /container-entrypoint-initdb.d/01_users.sh ...
+oracle-1  | 2026-12-08T17:14:26.160559704Z >> Creando esquema clients
+oracle-1  | 2026-12-08T17:14:26.185943281Z 
+oracle-1  | 2026-12-08T17:14:26.185961995Z Session altered.
+oracle-1  | 2026-12-08T17:14:26.185964219Z 
+oracle-1  | 2026-12-08T17:14:26.249972913Z 
+oracle-1  | 2026-12-08T17:14:26.250002023Z User created.
+oracle-1  | 2026-12-08T17:14:26.250004679Z 
+oracle-1  | 2026-12-08T17:14:26.256569563Z 
+oracle-1  | 2026-12-08T17:14:26.256586231Z Grant succeeded.
+oracle-1  | 2026-12-08T17:14:26.256588226Z 
+oracle-1  | 2026-12-08T17:14:26.402304331Z 
+oracle-1  | 2026-12-08T17:14:26.402320363Z Table created.
+oracle-1  | 2026-12-08T17:14:26.402322411Z 
+oracle-1  | 2026-12-08T17:14:26.420446889Z 
+oracle-1  | 2026-12-08T17:14:26.420470657Z Table created.
+oracle-1  | 2026-12-08T17:14:26.420472400Z 
+oracle-1  | 2026-12-08T17:14:26.498206666Z 
+oracle-1  | 2026-12-08T17:14:26.498224405Z Procedure created.
+oracle-1  | 2026-12-08T17:14:26.498226075Z 
+oracle-1  | 2026-12-08T17:14:26.503760704Z 
+oracle-1  | 2026-12-08T17:14:26.503783030Z Procedure created.
+oracle-1  | 2026-12-08T17:14:26.503785606Z 
+oracle-1  | 2026-12-08T17:14:26.513649898Z >> Creando esquema inventory
+oracle-1  | 2026-12-08T17:14:26.543736494Z 
+oracle-1  | 2026-12-08T17:14:26.543750047Z Session altered.
+oracle-1  | 2026-12-08T17:14:26.543751557Z 
+oracle-1  | 2026-12-08T17:14:26.563619706Z 
+oracle-1  | 2026-12-08T17:14:26.563633839Z User created.
+oracle-1  | 2026-12-08T17:14:26.563635534Z 
+oracle-1  | 2026-12-08T17:14:26.565686711Z 
+oracle-1  | 2026-12-08T17:14:26.565693476Z Grant succeeded.
+oracle-1  | 2026-12-08T17:14:26.565694808Z 
+oracle-1  | 2026-12-08T17:14:26.617886057Z 
+oracle-1  | 2026-12-08T17:14:26.617899827Z Table created.
+oracle-1  | 2026-12-08T17:14:26.617901442Z 
+oracle-1  | 2026-12-08T17:14:26.628575153Z 
+oracle-1  | 2026-12-08T17:14:26.628589337Z Table created.
+oracle-1  | 2026-12-08T17:14:26.628590889Z 
+oracle-1  | 2026-12-08T17:14:26.633521794Z 
+oracle-1  | 2026-12-08T17:14:26.633534981Z Index created.
+oracle-1  | 2026-12-08T17:14:26.633536934Z 
+oracle-1  | 2026-12-08T17:14:26.652599662Z 
+oracle-1  | 2026-12-08T17:14:26.652620706Z Procedure created.
+oracle-1  | 2026-12-08T17:14:26.652622363Z 
+oracle-1  | 2026-12-08T17:14:26.658175090Z 
+oracle-1  | 2026-12-08T17:14:26.658190941Z Procedure created.
+oracle-1  | 2026-12-08T17:14:26.658193170Z 
+oracle-1  | 2026-12-08T17:14:26.662414277Z 
+oracle-1  | 2026-12-08T17:14:26.662424640Z Procedure created.
+oracle-1  | 2026-12-08T17:14:26.662426567Z 
+oracle-1  | 2026-12-08T17:14:26.667148933Z 
+oracle-1  | 2026-12-08T17:14:26.667162320Z Procedure created.
+oracle-1  | 2026-12-08T17:14:26.667163912Z 
+oracle-1  | 2026-12-08T17:14:26.720003234Z 
+oracle-1  | 2026-12-08T17:14:26.720015682Z PL/SQL procedure successfully completed.
+oracle-1  | 2026-12-08T17:14:26.720017362Z 
+oracle-1  | 2026-12-08T17:14:27.886098858Z 
+oracle-1  | 2026-12-08T17:14:27.886115627Z 1 row created.
+oracle-1  | 2026-12-08T17:14:27.886118302Z 
+oracle-1  | 2026-12-08T17:14:27.887143402Z 
+oracle-1  | 2026-12-08T17:14:27.887154252Z 1 row created.
+oracle-1  | 2026-12-08T17:14:27.887155774Z 
+oracle-1  | 2026-12-08T17:14:27.887836984Z 
+oracle-1  | 2026-12-08T17:14:27.887843078Z 1 row created.
+oracle-1  | 2026-12-08T17:14:27.887844493Z 
+oracle-1  | 2026-12-08T17:14:27.888575445Z 
+oracle-1  | 2026-12-08T17:14:27.888581012Z 1 row created.
+oracle-1  | 2026-12-08T17:14:27.888582231Z 
+oracle-1  | 2026-12-08T17:14:27.889242640Z 
+oracle-1  | 2026-12-08T17:14:27.889245962Z 1 row created.
+oracle-1  | 2026-12-08T17:14:27.889246997Z 
+oracle-1  | 2026-12-08T17:14:27.889897918Z 
+oracle-1  | 2026-12-08T17:14:27.889902791Z 1 row created.
+oracle-1  | 2026-12-08T17:14:27.889903880Z 
+oracle-1  | 2026-12-08T17:14:27.890462057Z 
+oracle-1  | 2026-12-08T17:14:27.890470778Z 1 row created.
+oracle-1  | 2026-12-08T17:14:27.890471874Z 
+oracle-1  | 2026-12-08T17:14:27.891603957Z 
+oracle-1  | 2026-12-08T17:14:27.891608338Z Commit complete.
+oracle-1  | 2026-12-08T17:14:27.891609570Z 
+oracle-1  | 2026-12-08T17:14:27.898847747Z >> Creando esquema orders
+oracle-1  | 2026-12-08T17:14:27.923361067Z 
+oracle-1  | 2026-12-08T17:14:27.923375025Z Session altered.
+oracle-1  | 2026-12-08T17:14:27.923376684Z 
+oracle-1  | 2026-12-08T17:14:27.943639859Z 
+oracle-1  | 2026-12-08T17:14:27.943653133Z User created.
+oracle-1  | 2026-12-08T17:14:27.943654837Z 
+oracle-1  | 2026-12-08T17:14:27.946059567Z 
+oracle-1  | 2026-12-08T17:14:27.946066644Z Grant succeeded.
+oracle-1  | 2026-12-08T17:14:27.946068034Z 
+oracle-1  | 2026-12-08T17:14:28.001019423Z 
+oracle-1  | 2026-12-08T17:14:28.001033566Z Table created.
+oracle-1  | 2026-12-08T17:14:28.001035328Z 
+oracle-1  | 2026-12-08T17:14:28.011615937Z 
+oracle-1  | 2026-12-08T17:14:28.011629569Z Table created.
+oracle-1  | 2026-12-08T17:14:28.011631330Z 
+oracle-1  | 2026-12-08T17:14:28.021877232Z 
+oracle-1  | 2026-12-08T17:14:28.021890011Z Table created.
+oracle-1  | 2026-12-08T17:14:28.021891353Z 
+oracle-1  | 2026-12-08T17:14:28.025380288Z 
+oracle-1  | 2026-12-08T17:14:28.025392628Z Index created.
+oracle-1  | 2026-12-08T17:14:28.025394071Z 
+oracle-1  | 2026-12-08T17:14:28.032166420Z 
+oracle-1  | 2026-12-08T17:14:28.032177440Z Table created.
+oracle-1  | 2026-12-08T17:14:28.032179400Z 
+oracle-1  | 2026-12-08T17:14:28.062078679Z 
+oracle-1  | 2026-12-08T17:14:28.062091645Z Procedure created.
+oracle-1  | 2026-12-08T17:14:28.062093071Z 
+oracle-1  | 2026-12-08T17:14:28.066585764Z 
+oracle-1  | 2026-12-08T17:14:28.066606320Z Procedure created.
+oracle-1  | 2026-12-08T17:14:28.066607904Z 
+oracle-1  | 2026-12-08T17:14:28.070444930Z 
+oracle-1  | 2026-12-08T17:14:28.070455954Z Procedure created.
+oracle-1  | 2026-12-08T17:14:28.070457406Z 
+oracle-1  | 2026-12-08T17:14:28.077993790Z 
+oracle-1  | 2026-12-08T17:14:28.078006064Z PL/SQL procedure successfully completed.
+oracle-1  | 2026-12-08T17:14:28.078007582Z 
+oracle-1  | 2026-12-08T17:14:28.081922458Z 
+oracle-1  | 2026-12-08T17:14:28.081932751Z 1 row created.
+oracle-1  | 2026-12-08T17:14:28.081934381Z 
+oracle-1  | 2026-12-08T17:14:28.082885344Z 
+oracle-1  | 2026-12-08T17:14:28.082893008Z Commit complete.
+oracle-1  | 2026-12-08T17:14:28.082894118Z 
+oracle-1  | 2026-12-08T17:14:28.088500666Z >> Creando esquema payments
+oracle-1  | 2026-12-08T17:14:28.109607051Z 
+oracle-1  | 2026-12-08T17:14:28.109618787Z Session altered.
+oracle-1  | 2026-12-08T17:14:28.109620629Z 
+oracle-1  | 2026-12-08T17:14:28.133231256Z 
+oracle-1  | 2026-12-08T17:14:28.133245692Z User created.
+oracle-1  | 2026-12-08T17:14:28.133247005Z 
+oracle-1  | 2026-12-08T17:14:28.136243182Z 
+oracle-1  | 2026-12-08T17:14:28.136257471Z Grant succeeded.
+oracle-1  | 2026-12-08T17:14:28.136259016Z 
+oracle-1  | 2026-12-08T17:14:28.190131373Z 
+oracle-1  | 2026-12-08T17:14:28.190144160Z Table created.
+oracle-1  | 2026-12-08T17:14:28.190145731Z 
+oracle-1  | 2026-12-08T17:14:28.200457626Z 
+oracle-1  | 2026-12-08T17:14:28.200489018Z Index created.
+oracle-1  | 2026-12-08T17:14:28.200491491Z 
+oracle-1  | 2026-12-08T17:14:28.218163231Z 
+oracle-1  | 2026-12-08T17:14:28.218175504Z Table created.
+oracle-1  | 2026-12-08T17:14:28.218177083Z 
+oracle-1  | 2026-12-08T17:14:28.231112006Z 
+oracle-1  | 2026-12-08T17:14:28.231124922Z Table created.
+oracle-1  | 2026-12-08T17:14:28.231126238Z 
+oracle-1  | 2026-12-08T17:14:28.233165562Z 
+oracle-1  | 2026-12-08T17:14:28.233172829Z Sequence created.
+oracle-1  | 2026-12-08T17:14:28.233174409Z 
+oracle-1  | 2026-12-08T17:14:28.236750425Z 
+oracle-1  | 2026-12-08T17:14:28.236769523Z Index created.
+oracle-1  | 2026-12-08T17:14:28.236771236Z 
+oracle-1  | 2026-12-08T17:14:28.252319611Z 
+oracle-1  | 2026-12-08T17:14:28.252335410Z Table created.
+oracle-1  | 2026-12-08T17:14:28.252337034Z 
+oracle-1  | 2026-12-08T17:14:28.256710243Z 
+oracle-1  | 2026-12-08T17:14:28.256722311Z Index created.
+oracle-1  | 2026-12-08T17:14:28.256723959Z 
+oracle-1  | 2026-12-08T17:14:28.260221351Z 
+oracle-1  | 2026-12-08T17:14:28.260237837Z Index created.
+oracle-1  | 2026-12-08T17:14:28.260239345Z 
+oracle-1  | 2026-12-08T17:14:28.279935610Z 
+oracle-1  | 2026-12-08T17:14:28.279949494Z Procedure created.
+oracle-1  | 2026-12-08T17:14:28.279951075Z 
+oracle-1  | 2026-12-08T17:14:28.283892972Z 
+oracle-1  | 2026-12-08T17:14:28.283901999Z Procedure created.
+oracle-1  | 2026-12-08T17:14:28.283903528Z 
+oracle-1  | 2026-12-08T17:14:28.289297572Z >> Creando esquema delivery
+oracle-1  | 2026-12-08T17:14:28.310556769Z 
+oracle-1  | 2026-12-08T17:14:28.310569141Z Session altered.
+oracle-1  | 2026-12-08T17:14:28.310571036Z 
+oracle-1  | 2026-12-08T17:14:28.332219481Z 
+oracle-1  | 2026-12-08T17:14:28.332230997Z User created.
+oracle-1  | 2026-12-08T17:14:28.332232512Z 
+oracle-1  | 2026-12-08T17:14:28.334483214Z 
+oracle-1  | 2026-12-08T17:14:28.334494698Z Grant succeeded.
+oracle-1  | 2026-12-08T17:14:28.334496382Z 
+oracle-1  | 2026-12-08T17:14:28.392344132Z 
+oracle-1  | 2026-12-08T17:14:28.392390520Z Table created.
+oracle-1  | 2026-12-08T17:14:28.392392073Z 
+oracle-1  | 2026-12-08T17:14:28.401132992Z 
+oracle-1  | 2026-12-08T17:14:28.401151963Z Table created.
+oracle-1  | 2026-12-08T17:14:28.401153762Z 
+oracle-1  | 2026-12-08T17:14:28.409787217Z 
+oracle-1  | 2026-12-08T17:14:28.409807146Z Procedure created.
+oracle-1  | 2026-12-08T17:14:28.409809127Z 
+oracle-1  | 2026-12-08T17:14:28.413883129Z 
+oracle-1  | 2026-12-08T17:14:28.413902993Z 1 row created.
+oracle-1  | 2026-12-08T17:14:28.413904965Z 
+oracle-1  | 2026-12-08T17:14:28.414693739Z 
+oracle-1  | 2026-12-08T17:14:28.414699537Z Commit complete.
+oracle-1  | 2026-12-08T17:14:28.414700994Z 
+oracle-1  | 2026-12-08T17:14:28.421869730Z >> Creando esquema notifications
+oracle-1  | 2026-12-08T17:14:28.464623765Z 
+oracle-1  | 2026-12-08T17:14:28.464640153Z Session altered.
+oracle-1  | 2026-12-08T17:14:28.464642021Z 
+oracle-1  | 2026-12-08T17:14:28.483745530Z 
+oracle-1  | 2026-12-08T17:14:28.483755971Z User created.
+oracle-1  | 2026-12-08T17:14:28.483757858Z 
+oracle-1  | 2026-12-08T17:14:28.491781716Z 
+oracle-1  | 2026-12-08T17:14:28.491794053Z Grant succeeded.
+oracle-1  | 2026-12-08T17:14:28.491795501Z 
+oracle-1  | 2026-12-08T17:14:28.551353135Z 
+oracle-1  | 2026-12-08T17:14:28.551368360Z Table created.
+oracle-1  | 2026-12-08T17:14:28.551370120Z 
+oracle-1  | 2026-12-08T17:14:28.557817334Z 
+oracle-1  | 2026-12-08T17:14:28.557876349Z Procedure created.
+oracle-1  | 2026-12-08T17:14:28.557878444Z 
+oracle-1  | 2026-12-08T17:14:28.563369970Z 
+oracle-1  | 2026-12-08T17:14:28.563391176Z Procedure created.
+oracle-1  | 2026-12-08T17:14:28.563392965Z 
+oracle-1  | 2026-12-08T17:14:28.568182156Z >> Esquemas creados. Marcador: /opt/oracle/oradata/SCHEMAS_READY
+oracle-1  | 2026-12-08T17:14:28.568958240Z CONTAINER: DONE: running /container-entrypoint-initdb.d/01_users.sh
+oracle-1  | 2026-12-08T17:14:28.568964740Z 
+oracle-1  | 2026-12-08T17:14:28.569034995Z CONTAINER: DONE: Executing user defined scripts.
+oracle-1  | 2026-12-08T17:14:28.569041417Z 
+oracle-1  | 2026-12-08T17:14:28.570945368Z 
+oracle-1  | 2026-12-08T17:14:28.570954445Z #########################
+oracle-1  | 2026-12-08T17:14:28.570956008Z DATABASE IS READY TO USE!
+oracle-1  | 2026-12-08T17:14:28.570956606Z #########################
+oracle-1  | 2026-12-08T17:14:28.570957187Z 
+oracle-1  | 2026-12-08T17:14:28.570967207Z ################################################
+oracle-1  | 2026-12-08T17:14:28.570968801Z NOTICE: YOU ARE USING AN OLD IMAGE VERSION!
+oracle-1  | 2026-12-08T17:14:28.570969396Z PLEASE CONSIDER UPGRADING TO gvenzl/oracle-free!
+oracle-1  | 2026-12-08T17:14:28.570970021Z ################################################
+oracle-1  | 2026-12-08T17:14:28.570989513Z 
+oracle-1  | 2026-12-08T17:14:28.570994198Z ##################################################################
+oracle-1  | 2026-12-08T17:14:28.570995477Z CONTAINER: The following output is now from the alert_XE.log file:
+oracle-1  | 2026-12-08T17:14:28.570996089Z ##################################################################
+oracle-1  | 2026-12-08T17:14:28.573395952Z Using default pga_aggregate_limit of 2048 MB
+oracle-1  | 2026-12-08T17:14:28.573401368Z 2026-12-08T17:14:25.621875+00:00
+oracle-1  | 2026-12-08T17:14:28.573402496Z XEPDB1(3):Started service freepdb1/freepdb1/freepdb1
+oracle-1  | 2026-12-08T17:14:28.573403666Z XEPDB1(3):Opening pdb with Resource Manager plan: DEFAULT_PLAN
+oracle-1  | 2026-12-08T17:14:28.573404267Z Pluggable database XEPDB1 opened read write
+oracle-1  | 2026-12-08T17:14:28.573404838Z 2026-12-08T17:14:25.824689+00:00
+oracle-1  | 2026-12-08T17:14:28.573405406Z Starting background process CJQ0
+oracle-1  | 2026-12-08T17:14:28.573405960Z Completed: ALTER DATABASE OPEN
+oracle-1  | 2026-12-08T17:14:28.573406521Z 2026-12-08T17:14:25.840498+00:00
+oracle-1  | 2026-12-08T17:14:28.573407099Z CJQ0 started with pid=57, OS id=296 
+oracle-1  | 2026-12-08T17:14:31.573770324Z 2026-12-08T17:14:30.855702+00:00
+oracle-1  | 2026-12-08T17:14:31.573787075Z Thread 1 advanced to log sequence 20 (LGWR switch),  current SCN: 2978646
+oracle-1  | 2026-12-08T17:14:31.573788933Z   Current log# 1 seq# 20 mem# 0: /opt/oracle/oradata/XE/redo01.log

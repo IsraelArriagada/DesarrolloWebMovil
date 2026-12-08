@@ -1,0 +1,4 @@
+auth-1  | 2026-12-08T17:00:58.092772799Z 17:00:58.092 INFO: SecretManager[auth] Vault OK: GET secret/data/craftbeer/JWT_SECRET (versión 3, 64 caracteres; el valor no se registra)
+auth-1  | 2026-12-08T17:00:58.096176124Z 17:00:58.096 INFO: SecretManager[auth] Vault OK: GET secret/data/craftbeer/GATEWAY_INTERNAL_TOKEN (versión 3, 48 caracteres; el valor no se registra)
+auth-1  | 2026-12-08T17:00:58.099390006Z 17:00:58.099 INFO: SecretManager[auth] Vault OK: GET secret/data/craftbeer/SVC_AUTH_KEY (versión 3, 48 caracteres; el valor no se registra)
+auth-1  | 2026-12-08T17:00:58.099464464Z 17:00:58.099 INFO: Auth Service escuchando en :8080 (emite y valida JWT; política de 12 reglas)

@@ -1,0 +1,96 @@
+{
+  "id": "P05",
+  "flujo": "F03 Login y acceso a Mis pedidos",
+  "requisito": "R03",
+  "criterio": "CA05",
+  "esperado": "200 con JWT; la primera ruta protegida se enruta tras la validación del Auth Service",
+  "critica": true,
+  "inicio": "2026-12-08T14:08:08-03:00",
+  "evidencias": [
+    "ENSAYO03_escritorio_P05_pantalla.png"
+  ],
+  "cids": [
+    "web-6113aa9c3a3b",
+    "web-6513847ff7a9",
+    "web-6681400db3e3"
+  ],
+  "observado": "",
+  "motivo": "GET /orders/me tras login: None",
+  "estado": "FALLIDA",
+  "red": [
+    {
+      "t": "2026-12-08T14:08:10-03:00",
+      "metodo": "POST",
+      "url": "/api/v1/auth/login",
+      "status": 200,
+      "X-Correlation-Id": "web-6513847ff7a9",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": "{\"token\": \"<JWT depurado>\", \"rol\": \"CLIENTE\", \"expiraEnMin\": 30}",
+      "X-Correlation-Id(respuesta)": "web-6513847ff7a9"
+    },
+    {
+      "t": "2026-12-08T14:08:10-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/clients/me",
+      "status": 200,
+      "X-Correlation-Id": "web-6681400db3e3",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": null,
+      "respuesta": "{\"ID_CLIENTE\":4,\"NOMBRE\":\"Cliente Prueba\",\"TELEFONO\":\"+56911112222\",\"DIRECCION\":\"Av. Prueba 123, Santiago\"}",
+      "X-Correlation-Id(respuesta)": "web-6681400db3e3"
+    },
+    {
+      "t": "2026-12-08T14:08:10-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/orders/me?size=50",
+      "status": 200,
+      "X-Correlation-Id": "web-6113aa9c3a3b",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": null,
+      "respuesta": "[]",
+      "X-Correlation-Id(respuesta)": "web-6113aa9c3a3b"
+    }
+  ],
+  "consola": [
+    "[info] [api] POST /api/v1/auth/login -> 200 cid=web-6513847ff7a9",
+    "[info] [api] GET /api/v1/clients/me -> 200 cid=web-6681400db3e3",
+    "[info] [api] GET /api/v1/orders/me?size=50 -> 200 cid=web-6113aa9c3a3b"
+  ],
+  "logs": {
+    "gateway": [
+      "gateway-1  | 17:08:10.501 info: ApiGateway cid=web-6513847ff7a9 GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 17:08:10.761 info: ApiGateway cid=web-6513847ff7a9 GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (260 ms)",
+      "gateway-1  | 17:08:10.768 info: ApiGateway cid=web-6681400db3e3 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 17:08:10.771 info: ApiGateway cid=web-6681400db3e3 GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (2 ms)",
+      "gateway-1  | 17:08:10.811 info: ApiGateway cid=web-6113aa9c3a3b GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 17:08:10.816 info: ApiGateway cid=web-6113aa9c3a3b GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (4 ms)"
+    ],
+    "auth": [
+      "auth-1  | 17:08:10.503 INFO: cid=web-6513847ff7a9 AUTENTICACIÓN: login de a***@prueba.cl -> pido a clients que verifique las credenciales (BCrypt)",
+      "auth-1  | 17:08:10.760 INFO: cid=web-6513847ff7a9 AUTENTICACIÓN OK: JWT HS256 emitido sub=4 rol=CLIENTE exp=17:38:10 (firmado con JWT_SECRET)",
+      "auth-1  | 17:08:10.767 INFO: cid=web-6681400db3e3 VALIDACIÓN: token válido (firma, emisor, audiencia, expiración) sub=4 rol=CLIENTE | AUTORIZACIÓN GET /api/v1/clients/me -> PERMITIDO (GET ^/api/v1/clients/me$ requiere CLIENTE)",
+      "auth-1  | 17:08:10.769 INFO: cid=web-6113aa9c3a3b VALIDACIÓN: token válido (firma, emisor, audiencia, expiración) sub=4 rol=CLIENTE | AUTORIZACIÓN GET /api/v1/orders/me -> PERMITIDO (GET ^/api/v1/orders/me$ requiere CLIENTE)"
+    ],
+    "clients": [
+      "clients-1  | 17:08:10.504 info: CorrelationMiddleware cid=web-6513847ff7a9 <- POST /internal/credentials/verify",
+      "clients-1  | 17:08:10.504 info: GatewayTrustMiddleware cid=web-6513847ff7a9 SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'",
+      "clients-1  | 17:08:10.505 info: Oracle cid=web-6513847ff7a9 BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (1 ms)",
+      "clients-1  | 17:08:10.759 info: Oracle cid=web-6513847ff7a9 BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (4 ms)",
+      "clients-1  | 17:08:10.760 info: Oracle cid=web-6513847ff7a9 BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)",
+      "clients-1  | 17:08:10.760 info: ClientsService cid=web-6513847ff7a9 CREDENCIALES verificadas para el Auth Service: sub=4 rol=CLIENTE",
+      "clients-1  | 17:08:10.760 info: CorrelationMiddleware cid=web-6513847ff7a9 -> 200 POST /internal/credentials/verify (255 ms)",
+      "clients-1  | 17:08:10.770 info: CorrelationMiddleware cid=web-6681400db3e3 <- GET /clients/me",
+      "clients-1  | 17:08:10.770 info: GatewayTrustMiddleware cid=web-6681400db3e3 SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=4 rol=CLIENTE",
+      "clients-1  | 17:08:10.770 info: Oracle cid=web-6681400db3e3 BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)",
+      "clients-1  | 17:08:10.770 info: CorrelationMiddleware cid=web-6681400db3e3 -> 200 GET /clients/me (0 ms)"
+    ],
+    "orders": [
+      "orders-1  | 17:08:10.814 info: CorrelationMiddleware cid=web-6113aa9c3a3b <- GET /orders/me?size=50",
+      "orders-1  | 17:08:10.814 info: GatewayTrustMiddleware cid=web-6113aa9c3a3b SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=4 rol=CLIENTE",
+      "orders-1  | 17:08:10.815 info: Oracle cid=web-6113aa9c3a3b BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 0 fila(s) (0 ms)",
+      "orders-1  | 17:08:10.815 info: CorrelationMiddleware cid=web-6113aa9c3a3b -> 200 GET /orders/me (1 ms)"
+    ]
+  },
+  "fin": "2026-12-08T14:08:12-03:00"
+}

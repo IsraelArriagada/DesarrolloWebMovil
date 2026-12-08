@@ -1,0 +1,135 @@
+vault-init-1  | 2026-12-08T16:47:08.856355235Z [vault-init] esperando a Vault en http://vault:8200 ...
+vault-init-1  | 2026-12-08T16:47:09.156667031Z [vault-init] auditoría activada (dispositivo file -> stdout del contenedor vault)
+vault-init-1  | 2026-12-08T16:47:09.248435009Z [vault-init] secreto cargado: secret/craftbeer/DB_CLIENTS_PWD
+vault-init-1  | 2026-12-08T16:47:09.344657446Z [vault-init] secreto cargado: secret/craftbeer/DB_INVENTORY_PWD
+vault-init-1  | 2026-12-08T16:47:09.422809336Z [vault-init] secreto cargado: secret/craftbeer/DB_ORDERS_PWD
+vault-init-1  | 2026-12-08T16:47:09.500230007Z [vault-init] secreto cargado: secret/craftbeer/DB_PAYMENTS_PWD
+vault-init-1  | 2026-12-08T16:47:09.726685194Z [vault-init] secreto cargado: secret/craftbeer/DB_DELIVERY_PWD
+vault-init-1  | 2026-12-08T16:47:10.785195337Z [vault-init] secreto cargado: secret/craftbeer/DB_NOTIFICATIONS_PWD
+vault-init-1  | 2026-12-08T16:47:11.882054317Z [vault-init] secreto cargado: secret/craftbeer/JWT_SECRET
+vault-init-1  | 2026-12-08T16:47:13.125949332Z [vault-init] secreto cargado: secret/craftbeer/GATEWAY_INTERNAL_TOKEN
+vault-init-1  | 2026-12-08T16:47:13.400637559Z [vault-init] secreto cargado: secret/craftbeer/SVC_ORDERS_KEY
+vault-init-1  | 2026-12-08T16:47:13.720770742Z [vault-init] secreto cargado: secret/craftbeer/SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T16:47:14.317557462Z [vault-init] secreto cargado: secret/craftbeer/SVC_DELIVERY_KEY
+vault-init-1  | 2026-12-08T16:47:20.470018492Z [vault-init] secreto cargado: secret/craftbeer/SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T16:47:20.470030439Z [vault-init] secreto cargado: secret/craftbeer/SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T16:47:20.470031169Z [vault-init] secreto cargado: secret/craftbeer/WEBHOOK_SECRET
+vault-init-1  | 2026-12-08T16:47:20.470031821Z [vault-init] secreto cargado: secret/craftbeer/SEED_ADMIN_PWD
+vault-init-1  | 2026-12-08T16:47:20.470032734Z [vault-init] política 'gateway' -> GATEWAY_INTERNAL_TOKEN
+vault-init-1  | 2026-12-08T16:47:20.470033426Z [vault-init] política 'auth' -> JWT_SECRET GATEWAY_INTERNAL_TOKEN SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T16:47:20.470034947Z [vault-init] política 'clients' -> DB_CLIENTS_PWD SEED_ADMIN_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T16:47:20.470036581Z [vault-init] política 'inventory' -> DB_INVENTORY_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T16:47:20.470037906Z [vault-init] política 'orders' -> DB_ORDERS_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_DELIVERY_KEY SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T16:47:20.470038557Z [vault-init] política 'payments' -> DB_PAYMENTS_PWD GATEWAY_INTERNAL_TOKEN SVC_PAYMENTS_KEY WEBHOOK_SECRET
+vault-init-1  | 2026-12-08T16:47:20.470039863Z [vault-init] política 'delivery' -> DB_DELIVERY_PWD GATEWAY_INTERNAL_TOKEN SVC_DELIVERY_KEY SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T16:47:20.470040472Z [vault-init] política 'notifications' -> DB_NOTIFICATIONS_PWD GATEWAY_INTERNAL_TOKEN SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T16:47:20.470044972Z [vault-init] política 'graphql' -> GATEWAY_INTERNAL_TOKEN SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T16:47:20.470045652Z [vault-init] listo: 15 secretos, 9 políticas, 9 tokens de servicio
+vault-init-1  | 2026-12-08T16:47:14.971969435Z WARNING! The following warnings were returned from Vault:
+vault-init-1  | 2026-12-08T16:47:20.470052901Z 
+vault-init-1  | 2026-12-08T16:47:20.470053635Z   * Supplying a custom ID for the token uses the weaker SHA1 hashing instead
+vault-init-1  | 2026-12-08T16:47:20.470054281Z   of the more secure SHA2-256 HMAC for token obfuscation. SHA1 hashed tokens
+vault-init-1  | 2026-12-08T16:47:20.470054881Z   on the wire leads to less secure lookups.
+vault-init-1  | 2026-12-08T16:47:20.470055980Z 
+vault-init-1  | 2026-12-08T16:47:20.470060212Z WARNING! The following warnings were returned from Vault:
+vault-init-1  | 2026-12-08T16:47:20.470060860Z 
+vault-init-1  | 2026-12-08T16:47:20.470061433Z   * Supplying a custom ID for the token uses the weaker SHA1 hashing instead
+vault-init-1  | 2026-12-08T16:47:20.470062030Z   of the more secure SHA2-256 HMAC for token obfuscation. SHA1 hashed tokens
+vault-init-1  | 2026-12-08T16:47:20.470062628Z   on the wire leads to less secure lookups.
+vault-init-1  | 2026-12-08T16:47:20.470063250Z 
+vault-init-1  | 2026-12-08T16:47:20.470063783Z WARNING! The following warnings were returned from Vault:
+vault-init-1  | 2026-12-08T16:47:20.470064354Z 
+vault-init-1  | 2026-12-08T16:47:20.470064937Z   * Supplying a custom ID for the token uses the weaker SHA1 hashing instead
+vault-init-1  | 2026-12-08T16:47:20.470065552Z   of the more secure SHA2-256 HMAC for token obfuscation. SHA1 hashed tokens
+vault-init-1  | 2026-12-08T16:47:20.470066139Z   on the wire leads to less secure lookups.
+vault-init-1  | 2026-12-08T16:47:20.470066759Z 
+vault-init-1  | 2026-12-08T16:47:20.470067338Z WARNING! The following warnings were returned from Vault:
+vault-init-1  | 2026-12-08T16:47:20.470099077Z 
+vault-init-1  | 2026-12-08T16:47:20.470141532Z   * Supplying a custom ID for the token uses the weaker SHA1 hashing instead
+vault-init-1  | 2026-12-08T16:47:20.470143392Z   of the more secure SHA2-256 HMAC for token obfuscation. SHA1 hashed tokens
+vault-init-1  | 2026-12-08T16:47:20.470144103Z   on the wire leads to less secure lookups.
+vault-init-1  | 2026-12-08T16:47:20.470145426Z 
+vault-init-1  | 2026-12-08T16:47:20.470146016Z WARNING! The following warnings were returned from Vault:
+vault-init-1  | 2026-12-08T16:47:20.470147488Z 
+vault-init-1  | 2026-12-08T16:47:20.470148064Z   * Supplying a custom ID for the token uses the weaker SHA1 hashing instead
+vault-init-1  | 2026-12-08T16:47:20.470148651Z   of the more secure SHA2-256 HMAC for token obfuscation. SHA1 hashed tokens
+vault-init-1  | 2026-12-08T16:47:20.470149237Z   on the wire leads to less secure lookups.
+vault-init-1  | 2026-12-08T16:47:20.470149856Z 
+vault-init-1  | 2026-12-08T16:47:20.470150406Z WARNING! The following warnings were returned from Vault:
+vault-init-1  | 2026-12-08T16:47:20.470150993Z 
+vault-init-1  | 2026-12-08T16:47:20.470151553Z   * Supplying a custom ID for the token uses the weaker SHA1 hashing instead
+vault-init-1  | 2026-12-08T16:47:20.470152139Z   of the more secure SHA2-256 HMAC for token obfuscation. SHA1 hashed tokens
+vault-init-1  | 2026-12-08T16:47:20.470152727Z   on the wire leads to less secure lookups.
+vault-init-1  | 2026-12-08T16:47:20.470153313Z 
+vault-init-1  | 2026-12-08T16:47:20.470153865Z WARNING! The following warnings were returned from Vault:
+vault-init-1  | 2026-12-08T16:47:20.470154469Z 
+vault-init-1  | 2026-12-08T16:47:20.470155034Z   * Supplying a custom ID for the token uses the weaker SHA1 hashing instead
+vault-init-1  | 2026-12-08T16:47:20.470155620Z   of the more secure SHA2-256 HMAC for token obfuscation. SHA1 hashed tokens
+vault-init-1  | 2026-12-08T16:47:20.470156209Z   on the wire leads to less secure lookups.
+vault-init-1  | 2026-12-08T16:47:20.470156796Z 
+vault-init-1  | 2026-12-08T16:47:20.470157342Z WARNING! The following warnings were returned from Vault:
+vault-init-1  | 2026-12-08T16:47:20.470157953Z 
+vault-init-1  | 2026-12-08T16:47:20.470158522Z   * Supplying a custom ID for the token uses the weaker SHA1 hashing instead
+vault-init-1  | 2026-12-08T16:47:20.470159109Z   of the more secure SHA2-256 HMAC for token obfuscation. SHA1 hashed tokens
+vault-init-1  | 2026-12-08T16:47:20.470159691Z   on the wire leads to less secure lookups.
+vault-init-1  | 2026-12-08T16:47:20.470160274Z 
+vault-init-1  | 2026-12-08T16:47:20.470160852Z WARNING! The following warnings were returned from Vault:
+vault-init-1  | 2026-12-08T16:47:20.470161435Z 
+vault-init-1  | 2026-12-08T16:47:20.470161979Z   * Supplying a custom ID for the token uses the weaker SHA1 hashing instead
+vault-init-1  | 2026-12-08T16:47:20.470162570Z   of the more secure SHA2-256 HMAC for token obfuscation. SHA1 hashed tokens
+vault-init-1  | 2026-12-08T16:47:20.470163562Z   on the wire leads to less secure lookups.
+vault-init-1  | 2026-12-08T16:47:20.470164170Z 
+vault-init-1  | 2026-12-08T16:53:05.318343872Z [vault-init] esperando a Vault en http://vault:8200 ...
+vault-init-1  | 2026-12-08T16:53:05.915687261Z [vault-init] auditoría activada (dispositivo file -> stdout del contenedor vault)
+vault-init-1  | 2026-12-08T16:53:06.029914512Z [vault-init] secreto cargado: secret/craftbeer/DB_CLIENTS_PWD
+vault-init-1  | 2026-12-08T16:53:06.113533605Z [vault-init] secreto cargado: secret/craftbeer/DB_INVENTORY_PWD
+vault-init-1  | 2026-12-08T16:53:06.192165328Z [vault-init] secreto cargado: secret/craftbeer/DB_ORDERS_PWD
+vault-init-1  | 2026-12-08T16:53:06.254051259Z [vault-init] secreto cargado: secret/craftbeer/DB_PAYMENTS_PWD
+vault-init-1  | 2026-12-08T16:53:06.320902823Z [vault-init] secreto cargado: secret/craftbeer/DB_DELIVERY_PWD
+vault-init-1  | 2026-12-08T16:53:06.407554463Z [vault-init] secreto cargado: secret/craftbeer/DB_NOTIFICATIONS_PWD
+vault-init-1  | 2026-12-08T16:53:06.527234152Z [vault-init] secreto cargado: secret/craftbeer/JWT_SECRET
+vault-init-1  | 2026-12-08T16:53:06.584186549Z [vault-init] secreto cargado: secret/craftbeer/GATEWAY_INTERNAL_TOKEN
+vault-init-1  | 2026-12-08T16:53:06.656519863Z [vault-init] secreto cargado: secret/craftbeer/SVC_ORDERS_KEY
+vault-init-1  | 2026-12-08T16:53:06.760839437Z [vault-init] secreto cargado: secret/craftbeer/SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T16:53:06.835000276Z [vault-init] secreto cargado: secret/craftbeer/SVC_DELIVERY_KEY
+vault-init-1  | 2026-12-08T16:53:06.894222819Z [vault-init] secreto cargado: secret/craftbeer/SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T16:53:06.951089915Z [vault-init] secreto cargado: secret/craftbeer/SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T16:53:07.005091297Z [vault-init] secreto cargado: secret/craftbeer/WEBHOOK_SECRET
+vault-init-1  | 2026-12-08T16:53:07.065251237Z [vault-init] secreto cargado: secret/craftbeer/SEED_ADMIN_PWD
+vault-init-1  | 2026-12-08T16:53:07.290346599Z [vault-init] política 'gateway' -> GATEWAY_INTERNAL_TOKEN
+vault-init-1  | 2026-12-08T16:53:07.519682882Z [vault-init] política 'auth' -> JWT_SECRET GATEWAY_INTERNAL_TOKEN SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T16:53:07.695785173Z [vault-init] política 'clients' -> DB_CLIENTS_PWD SEED_ADMIN_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T16:53:07.877164628Z [vault-init] política 'inventory' -> DB_INVENTORY_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T16:53:08.068432967Z [vault-init] política 'orders' -> DB_ORDERS_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_DELIVERY_KEY SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T16:53:08.223518072Z [vault-init] política 'payments' -> DB_PAYMENTS_PWD GATEWAY_INTERNAL_TOKEN SVC_PAYMENTS_KEY WEBHOOK_SECRET
+vault-init-1  | 2026-12-08T16:53:08.402096525Z [vault-init] política 'delivery' -> DB_DELIVERY_PWD GATEWAY_INTERNAL_TOKEN SVC_DELIVERY_KEY SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T16:53:08.569259403Z [vault-init] política 'notifications' -> DB_NOTIFICATIONS_PWD GATEWAY_INTERNAL_TOKEN SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T16:53:08.759844629Z [vault-init] política 'graphql' -> GATEWAY_INTERNAL_TOKEN SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T16:53:08.759859954Z [vault-init] listo: 15 secretos, 9 políticas, 9 tokens de servicio
+vault-init-1  | 2026-12-08T17:00:48.233154647Z [vault-init] esperando a Vault en http://vault:8200 ...
+vault-init-1  | 2026-12-08T17:00:48.649009000Z [vault-init] auditoría activada (dispositivo file -> stdout del contenedor vault)
+vault-init-1  | 2026-12-08T17:00:48.714775393Z [vault-init] secreto cargado: secret/craftbeer/DB_CLIENTS_PWD
+vault-init-1  | 2026-12-08T17:00:48.775958128Z [vault-init] secreto cargado: secret/craftbeer/DB_INVENTORY_PWD
+vault-init-1  | 2026-12-08T17:00:48.838131963Z [vault-init] secreto cargado: secret/craftbeer/DB_ORDERS_PWD
+vault-init-1  | 2026-12-08T17:00:48.908234108Z [vault-init] secreto cargado: secret/craftbeer/DB_PAYMENTS_PWD
+vault-init-1  | 2026-12-08T17:00:48.985136595Z [vault-init] secreto cargado: secret/craftbeer/DB_DELIVERY_PWD
+vault-init-1  | 2026-12-08T17:00:49.061395443Z [vault-init] secreto cargado: secret/craftbeer/DB_NOTIFICATIONS_PWD
+vault-init-1  | 2026-12-08T17:00:49.120732621Z [vault-init] secreto cargado: secret/craftbeer/JWT_SECRET
+vault-init-1  | 2026-12-08T17:00:49.179555679Z [vault-init] secreto cargado: secret/craftbeer/GATEWAY_INTERNAL_TOKEN
+vault-init-1  | 2026-12-08T17:00:49.262488184Z [vault-init] secreto cargado: secret/craftbeer/SVC_ORDERS_KEY
+vault-init-1  | 2026-12-08T17:00:49.309052340Z [vault-init] secreto cargado: secret/craftbeer/SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T17:00:49.356585841Z [vault-init] secreto cargado: secret/craftbeer/SVC_DELIVERY_KEY
+vault-init-1  | 2026-12-08T17:00:49.410545526Z [vault-init] secreto cargado: secret/craftbeer/SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T17:00:49.458009138Z [vault-init] secreto cargado: secret/craftbeer/SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T17:00:49.524494251Z [vault-init] secreto cargado: secret/craftbeer/WEBHOOK_SECRET
+vault-init-1  | 2026-12-08T17:00:49.585548466Z [vault-init] secreto cargado: secret/craftbeer/SEED_ADMIN_PWD
+vault-init-1  | 2026-12-08T17:00:49.755436985Z [vault-init] política 'gateway' -> GATEWAY_INTERNAL_TOKEN
+vault-init-1  | 2026-12-08T17:00:49.922505435Z [vault-init] política 'auth' -> JWT_SECRET GATEWAY_INTERNAL_TOKEN SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T17:00:50.135560707Z [vault-init] política 'clients' -> DB_CLIENTS_PWD SEED_ADMIN_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T17:00:50.308579541Z [vault-init] política 'inventory' -> DB_INVENTORY_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T17:00:50.469187986Z [vault-init] política 'orders' -> DB_ORDERS_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_DELIVERY_KEY SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T17:00:50.617691933Z [vault-init] política 'payments' -> DB_PAYMENTS_PWD GATEWAY_INTERNAL_TOKEN SVC_PAYMENTS_KEY WEBHOOK_SECRET
+vault-init-1  | 2026-12-08T17:00:50.772269044Z [vault-init] política 'delivery' -> DB_DELIVERY_PWD GATEWAY_INTERNAL_TOKEN SVC_DELIVERY_KEY SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T17:00:50.949793428Z [vault-init] política 'notifications' -> DB_NOTIFICATIONS_PWD GATEWAY_INTERNAL_TOKEN SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T17:00:51.118526925Z [vault-init] política 'graphql' -> GATEWAY_INTERNAL_TOKEN SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T17:00:51.118550709Z [vault-init] listo: 15 secretos, 9 políticas, 9 tokens de servicio

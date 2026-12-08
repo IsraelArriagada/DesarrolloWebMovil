@@ -1,0 +1,185 @@
+{
+  "id": "P10",
+  "flujo": "F05 Reintento de compra (doble clic)",
+  "requisito": "R05",
+  "criterio": "CA10",
+  "esperado": "Dos envíos con la misma Idempotency-Key devuelven el mismo pedido y reservan stock una vez",
+  "critica": false,
+  "inicio": "2026-12-08T14:02:16-03:00",
+  "evidencias": [
+    "ENSAYO02_escritorio_P10_pantalla.png"
+  ],
+  "cids": [
+    "web-03a6e85a1a30",
+    "web-39c689271ee2",
+    "web-6ff7d21df81c",
+    "web-e0a455c599e3",
+    "web-e8786167fe6d"
+  ],
+  "observado": "Misma Idempotency-Key: 201 y luego 200 con el mismo pedido 2; stock -1 una sola vez",
+  "motivo": "",
+  "datos": {
+    "primera": {
+      "status": 201,
+      "data": {
+        "id": 2,
+        "referencia": "PED-211494F08EA6",
+        "subtotal": 3990,
+        "costoEnvio": 0,
+        "total": 3990,
+        "estado": "PENDIENTE_PAGO"
+      },
+      "cid": "web-6ff7d21df81c"
+    },
+    "segunda": {
+      "status": 200,
+      "data": {
+        "id": 2,
+        "referencia": "PED-211494F08EA6",
+        "subtotal": 3990,
+        "costoEnvio": 0,
+        "total": 3990,
+        "estado": "PENDIENTE_PAGO",
+        "reutilizado": true
+      },
+      "cid": "web-e0a455c599e3"
+    },
+    "stock": [
+      59,
+      58
+    ]
+  },
+  "estado": "APROBADA",
+  "red": [
+    {
+      "t": "2026-12-08T14:02:18-03:00",
+      "metodo": "POST",
+      "url": "/api/v1/auth/login",
+      "status": 200,
+      "X-Correlation-Id": "web-e8786167fe6d",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": "{\"token\": \"<JWT depurado>\", \"rol\": \"CLIENTE\", \"expiraEnMin\": 30}",
+      "X-Correlation-Id(respuesta)": "web-e8786167fe6d"
+    },
+    {
+      "t": "2026-12-08T14:02:18-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/clients/me",
+      "status": 200,
+      "X-Correlation-Id": "web-03a6e85a1a30",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": null,
+      "respuesta": "{\"ID_CLIENTE\":2,\"NOMBRE\":\"Cliente Prueba\",\"TELEFONO\":\"+56911112222\",\"DIRECCION\":\"Av. Prueba 123, Santiago\"}",
+      "X-Correlation-Id(respuesta)": "web-03a6e85a1a30"
+    },
+    {
+      "t": "2026-12-08T14:02:18-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/orders/me?size=50",
+      "status": 200,
+      "X-Correlation-Id": "web-39c689271ee2",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": null,
+      "respuesta": "[{\"id\":1,\"referencia\":\"PED-2D697D72F827\",\"estado\":\"PAGADO\",\"total\":3990,\"creado\":\"2026-12-08T17:01:55.542586\"}]",
+      "X-Correlation-Id(respuesta)": "web-39c689271ee2"
+    },
+    {
+      "t": "2026-12-08T14:02:18-03:00",
+      "metodo": "POST",
+      "url": "/api/v1/orders",
+      "status": 201,
+      "X-Correlation-Id": "web-6ff7d21df81c",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": "e2e-4feaa4ef60b84482",
+      "respuesta": "{\"id\":2,\"referencia\":\"PED-211494F08EA6\",\"subtotal\":3990,\"costoEnvio\":0,\"total\":3990,\"estado\":\"PENDIENTE_PAGO\"}",
+      "X-Correlation-Id(respuesta)": "web-6ff7d21df81c"
+    },
+    {
+      "t": "2026-12-08T14:02:19-03:00",
+      "metodo": "POST",
+      "url": "/api/v1/orders",
+      "status": 200,
+      "X-Correlation-Id": "web-e0a455c599e3",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": "e2e-4feaa4ef60b84482",
+      "respuesta": "{\"id\":2,\"referencia\":\"PED-211494F08EA6\",\"subtotal\":3990,\"costoEnvio\":0,\"total\":3990,\"estado\":\"PENDIENTE_PAGO\",\"reutilizado\":true}",
+      "X-Correlation-Id(respuesta)": "web-e0a455c599e3"
+    }
+  ],
+  "consola": [
+    "[info] [api] POST /api/v1/auth/login -> 200 cid=web-e8786167fe6d",
+    "[info] [api] GET /api/v1/clients/me -> 200 cid=web-03a6e85a1a30",
+    "[info] [api] GET /api/v1/orders/me?size=50 -> 200 cid=web-39c689271ee2",
+    "[info] [api] POST /api/v1/orders -> 201 cid=web-6ff7d21df81c",
+    "[info] [api] POST /api/v1/orders -> 200 cid=web-e0a455c599e3"
+  ],
+  "logs": {
+    "gateway": [
+      "gateway-1  | 17:02:18.063 info: ApiGateway cid=web-e8786167fe6d GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 17:02:18.308 info: ApiGateway cid=web-e8786167fe6d GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (244 ms)",
+      "gateway-1  | 17:02:18.314 info: ApiGateway cid=web-03a6e85a1a30 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 17:02:18.314 info: ApiGateway cid=web-39c689271ee2 GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 17:02:18.318 info: ApiGateway cid=web-03a6e85a1a30 GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (3 ms)",
+      "gateway-1  | 17:02:18.318 info: ApiGateway cid=web-39c689271ee2 GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (4 ms)",
+      "gateway-1  | 17:02:18.629 info: ApiGateway cid=web-6ff7d21df81c GW <- POST /api/v1/orders desde 172.24.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 17:02:18.655 info: ApiGateway cid=web-6ff7d21df81c GW -> ENRUTADO a POST http://orders:8080/orders con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 201 (25 ms)",
+      "gateway-1  | 17:02:18.664 info: ApiGateway cid=web-e0a455c599e3 GW <- POST /api/v1/orders desde 172.24.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 17:02:18.671 info: ApiGateway cid=web-e0a455c599e3 GW -> ENRUTADO a POST http://orders:8080/orders con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (7 ms)"
+    ],
+    "auth": [
+      "auth-1  | 17:02:18.065 INFO: cid=web-e8786167fe6d AUTENTICACIÓN: login de a***@prueba.cl -> pido a clients que verifique las credenciales (BCrypt)",
+      "auth-1  | 17:02:18.307 INFO: cid=web-e8786167fe6d AUTENTICACIÓN OK: JWT HS256 emitido sub=2 rol=CLIENTE exp=17:32:18 (firmado con JWT_SECRET)",
+      "auth-1  | 17:02:18.313 INFO: cid=web-39c689271ee2 VALIDACIÓN: token válido (firma, emisor, audiencia, expiración) sub=2 rol=CLIENTE | AUTORIZACIÓN GET /api/v1/orders/me -> PERMITIDO (GET ^/api/v1/orders/me$ requiere CLIENTE)",
+      "auth-1  | 17:02:18.314 INFO: cid=web-03a6e85a1a30 VALIDACIÓN: token válido (firma, emisor, audiencia, expiración) sub=2 rol=CLIENTE | AUTORIZACIÓN GET /api/v1/clients/me -> PERMITIDO (GET ^/api/v1/clients/me$ requiere CLIENTE)",
+      "auth-1  | 17:02:18.629 INFO: cid=web-6ff7d21df81c VALIDACIÓN: token válido (firma, emisor, audiencia, expiración) sub=2 rol=CLIENTE | AUTORIZACIÓN POST /api/v1/orders -> PERMITIDO (POST ^/api/v1/orders$ requiere CLIENTE)",
+      "auth-1  | 17:02:18.663 INFO: cid=web-e0a455c599e3 VALIDACIÓN: token válido (firma, emisor, audiencia, expiración) sub=2 rol=CLIENTE | AUTORIZACIÓN POST /api/v1/orders -> PERMITIDO (POST ^/api/v1/orders$ requiere CLIENTE)"
+    ],
+    "clients": [
+      "clients-1  | 17:02:18.066 info: CorrelationMiddleware cid=web-e8786167fe6d <- POST /internal/credentials/verify",
+      "clients-1  | 17:02:18.066 info: GatewayTrustMiddleware cid=web-e8786167fe6d SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'",
+      "clients-1  | 17:02:18.067 info: Oracle cid=web-e8786167fe6d BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)",
+      "clients-1  | 17:02:18.306 info: Oracle cid=web-e8786167fe6d BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (5 ms)",
+      "clients-1  | 17:02:18.307 info: Oracle cid=web-e8786167fe6d BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)",
+      "clients-1  | 17:02:18.307 info: ClientsService cid=web-e8786167fe6d CREDENCIALES verificadas para el Auth Service: sub=2 rol=CLIENTE",
+      "clients-1  | 17:02:18.307 info: CorrelationMiddleware cid=web-e8786167fe6d -> 200 POST /internal/credentials/verify (240 ms)",
+      "clients-1  | 17:02:18.316 info: CorrelationMiddleware cid=web-03a6e85a1a30 <- GET /clients/me",
+      "clients-1  | 17:02:18.316 info: GatewayTrustMiddleware cid=web-03a6e85a1a30 SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=2 rol=CLIENTE",
+      "clients-1  | 17:02:18.317 info: Oracle cid=web-03a6e85a1a30 BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (1 ms)",
+      "clients-1  | 17:02:18.317 info: CorrelationMiddleware cid=web-03a6e85a1a30 -> 200 GET /clients/me (1 ms)",
+      "clients-1  | 17:02:18.638 info: CorrelationMiddleware cid=web-6ff7d21df81c <- GET /clients/2/eligibility",
+      "clients-1  | 17:02:18.638 info: GatewayTrustMiddleware cid=web-6ff7d21df81c SECRETOS: PERMITIDO GET /clients/2/eligibility: X-Service-Key = SVC_ORDERS_KEY (Vault) -> llamada del servicio 'orders'",
+      "clients-1  | 17:02:18.639 info: Oracle cid=web-6ff7d21df81c BD CLIENTS CONSULTA: SELECT c.NOMBRE,c.TELEFONO,c.DIRECCION,u.CORREO,u.ACTIVO, TRUNC(MONTHS_BETWEEN(TRUNC(SYSDATE),c.FECHA_NACIMIENTO)/12) EDAD FROM CLIENTE c JO… -> 1 fila(s) (0 ms)",
+      "clients-1  | 17:02:18.639 info: CorrelationMiddleware cid=web-6ff7d21df81c -> 200 GET /clients/2/eligibility (1 ms)"
+    ],
+    "inventory": [
+      "inventory-1  | 17:02:18.640 info: CorrelationMiddleware cid=web-6ff7d21df81c <- POST /stock/reservations",
+      "inventory-1  | 17:02:18.640 info: GatewayTrustMiddleware cid=web-6ff7d21df81c SECRETOS: PERMITIDO POST /stock/reservations: X-Service-Key = SVC_ORDERS_KEY (Vault) -> llamada del servicio 'orders'",
+      "inventory-1  | 17:02:18.647 info: Oracle cid=web-6ff7d21df81c BD INVENTORY PROCEDIMIENTO: SP_RESERVAR_STOCK -> OK o_error= (6 ms)",
+      "inventory-1  | 17:02:18.648 info: Oracle cid=web-6ff7d21df81c BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (0 ms)",
+      "inventory-1  | 17:02:18.648 info: CorrelationMiddleware cid=web-6ff7d21df81c -> 200 POST /stock/reservations (7 ms)"
+    ],
+    "orders": [
+      "orders-1  | 17:02:18.315 info: CorrelationMiddleware cid=web-39c689271ee2 <- GET /orders/me?size=50",
+      "orders-1  | 17:02:18.315 info: GatewayTrustMiddleware cid=web-39c689271ee2 SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=2 rol=CLIENTE",
+      "orders-1  | 17:02:18.316 info: Oracle cid=web-39c689271ee2 BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 1 fila(s) (1 ms)",
+      "orders-1  | 17:02:18.318 info: CorrelationMiddleware cid=web-39c689271ee2 -> 200 GET /orders/me (2 ms)",
+      "orders-1  | 17:02:18.631 info: CorrelationMiddleware cid=web-6ff7d21df81c <- POST /orders",
+      "orders-1  | 17:02:18.631 info: GatewayTrustMiddleware cid=web-6ff7d21df81c SECRETOS: PERMITIDO POST /orders: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=2 rol=CLIENTE",
+      "orders-1  | 17:02:18.637 info: Oracle cid=web-6ff7d21df81c BD ORDERS CONSULTA: SELECT ID_PEDIDO FROM PEDIDO_IDEMPOTENCIA WHERE ID_CLIENTE=:c AND CLAVE=:k -> 0 fila(s) (5 ms)",
+      "orders-1  | 17:02:18.649 info: Oracle cid=web-6ff7d21df81c BD ORDERS [tx] BEGIN TRANSACTION",
+      "orders-1  | 17:02:18.651 info: Oracle cid=web-6ff7d21df81c BD ORDERS [tx] PROCEDIMIENTO: SP_CREAR_PEDIDO -> OK o_id=2, o_envio=0, o_total=3990 (2 ms)",
+      "orders-1  | 17:02:18.651 info: Oracle cid=web-6ff7d21df81c BD ORDERS [tx] MODIFICACIÓN: INSERT INTO DETALLE_PEDIDO(ID_PEDIDO,ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD) VALUES(:p,:i,:n,:pr,:c) -> 1 fila(s) afectada(s) (0 ms)",
+      "orders-1  | 17:02:18.652 info: Oracle cid=web-6ff7d21df81c BD ORDERS [tx] MODIFICACIÓN: INSERT INTO PEDIDO_IDEMPOTENCIA(ID_CLIENTE,CLAVE,ID_PEDIDO) VALUES(:c,:k,:p) -> 1 fila(s) afectada(s) (0 ms)",
+      "orders-1  | 17:02:18.654 info: Oracle cid=web-6ff7d21df81c BD ORDERS [tx] COMMIT (5 ms)",
+      "orders-1  | 17:02:18.654 info: OrdersService cid=web-6ff7d21df81c PEDIDO creado: PED-211494F08EA6 cliente 2 subtotal 3990 envío 0 total 3990 -> PENDIENTE_PAGO",
+      "orders-1  | 17:02:18.654 info: CorrelationMiddleware cid=web-6ff7d21df81c -> 201 POST /orders (23 ms)",
+      "orders-1  | 17:02:18.665 info: CorrelationMiddleware cid=web-e0a455c599e3 <- POST /orders",
+      "orders-1  | 17:02:18.665 info: GatewayTrustMiddleware cid=web-e0a455c599e3 SECRETOS: PERMITIDO POST /orders: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=2 rol=CLIENTE",
+      "orders-1  | 17:02:18.666 info: Oracle cid=web-e0a455c599e3 BD ORDERS CONSULTA: SELECT ID_PEDIDO FROM PEDIDO_IDEMPOTENCIA WHERE ID_CLIENTE=:c AND CLAVE=:k -> 1 fila(s) (0 ms)",
+      "orders-1  | 17:02:18.668 info: Oracle cid=web-e0a455c599e3 BD ORDERS CONSULTA: SELECT REF,ESTADO,SUBTOTAL,COSTO_ENVIO,TOTAL FROM PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (2 ms)",
+      "orders-1  | 17:02:18.670 info: CorrelationMiddleware cid=web-e0a455c599e3 -> 200 POST /orders (5 ms)"
+    ]
+  },
+  "fin": "2026-12-08T14:02:21-03:00"
+}

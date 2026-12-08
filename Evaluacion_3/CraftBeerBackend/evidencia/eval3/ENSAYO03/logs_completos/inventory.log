@@ -1,0 +1,166 @@
+inventory-1  | 2026-12-08T17:00:52.059773413Z 17:00:52.052 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/DB_INVENTORY_PWD (versión 3, 24 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T17:00:52.083846038Z 17:00:52.083 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/SVC_ORDERS_KEY (versión 3, 48 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T17:00:52.089206898Z 17:00:52.088 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 3, 48 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T17:00:52.095670779Z 17:00:52.093 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/SVC_GRAPHQL_KEY (versión 3, 48 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T17:00:52.135084619Z 17:00:52.134 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.
+inventory-1  | 2026-12-08T17:01:32.610666479Z 17:01:32.610 info: CorrelationMiddleware cid=web-18cea3275ff8 <- GET /products?size=50
+inventory-1  | 2026-12-08T17:01:32.618720304Z 17:01:32.618 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/GATEWAY_INTERNAL_TOKEN (versión 3, 48 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T17:01:32.620196575Z 17:01:32.619 info: GatewayTrustMiddleware cid=web-18cea3275ff8 SECRETOS: PERMITIDO GET /products: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+inventory-1  | 2026-12-08T17:01:32.724859999Z 17:01:32.724 info: Oracle cid=web-18cea3275ff8 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE (:c IS NULL OR CATEGORIA=:c) ORDER BY ID_PRODUCTO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 7 fila(s) (99 ms)
+inventory-1  | 2026-12-08T17:01:32.735740856Z 17:01:32.735 info: CorrelationMiddleware cid=web-18cea3275ff8 -> 200 GET /products (125 ms)
+inventory-1  | 2026-12-08T17:01:54.117224472Z 17:01:54.116 info: CorrelationMiddleware cid=web-19b317921ca8 <- GET /products?size=50
+inventory-1  | 2026-12-08T17:01:54.117247579Z 17:01:54.117 info: GatewayTrustMiddleware cid=web-19b317921ca8 SECRETOS: PERMITIDO GET /products: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+inventory-1  | 2026-12-08T17:01:54.119820883Z 17:01:54.119 info: Oracle cid=web-19b317921ca8 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE (:c IS NULL OR CATEGORIA=:c) ORDER BY ID_PRODUCTO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 7 fila(s) (2 ms)
+inventory-1  | 2026-12-08T17:01:54.120121680Z 17:01:54.119 info: CorrelationMiddleware cid=web-19b317921ca8 -> 200 GET /products (3 ms)
+inventory-1  | 2026-12-08T17:01:54.768006483Z 17:01:54.767 info: CorrelationMiddleware cid=web-c9e1884b44c3 <- POST /stock/reservations
+inventory-1  | 2026-12-08T17:01:54.768025196Z 17:01:54.767 info: GatewayTrustMiddleware cid=web-c9e1884b44c3 SECRETOS: PERMITIDO POST /stock/reservations: X-Service-Key = SVC_ORDERS_KEY (Vault) -> llamada del servicio 'orders'
+inventory-1  | 2026-12-08T17:01:54.828832749Z 17:01:54.828 info: Oracle cid=web-c9e1884b44c3 BD INVENTORY PROCEDIMIENTO: SP_RESERVAR_STOCK -> OK o_error= (48 ms)
+inventory-1  | 2026-12-08T17:01:54.831848358Z 17:01:54.831 info: Oracle cid=web-c9e1884b44c3 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (2 ms)
+inventory-1  | 2026-12-08T17:01:54.836824747Z 17:01:54.836 info: CorrelationMiddleware cid=web-c9e1884b44c3 -> 200 POST /stock/reservations (68 ms)
+inventory-1  | 2026-12-08T17:02:01.708050559Z 17:02:01.707 info: CorrelationMiddleware cid=web-09983e4f4070 <- POST /products/batch
+inventory-1  | 2026-12-08T17:02:01.708071402Z 17:02:01.707 info: GatewayTrustMiddleware cid=web-09983e4f4070 SECRETOS: PERMITIDO POST /products/batch: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+inventory-1  | 2026-12-08T17:02:01.712101740Z 17:02:01.711 info: Oracle cid=web-09983e4f4070 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (0 ms)
+inventory-1  | 2026-12-08T17:02:01.712935758Z 17:02:01.712 info: CorrelationMiddleware cid=web-09983e4f4070 -> 200 POST /products/batch (4 ms)
+inventory-1  | 2026-12-08T17:02:02.546535076Z 17:02:02.546 info: CorrelationMiddleware cid=pasarela-1-3A80A96D <- POST /stock/reservations/PED-2D697D72F827/confirm
+inventory-1  | 2026-12-08T17:02:02.546549533Z 17:02:02.546 info: GatewayTrustMiddleware cid=pasarela-1-3A80A96D SECRETOS: PERMITIDO POST /stock/reservations/PED-2D697D72F827/confirm: X-Service-Key = SVC_PAYMENTS_KEY (Vault) -> llamada del servicio 'payments'
+inventory-1  | 2026-12-08T17:02:02.553962801Z 17:02:02.553 info: Oracle cid=pasarela-1-3A80A96D BD INVENTORY PROCEDIMIENTO: SP_CONFIRMAR_RESERVA -> OK (6 ms)
+inventory-1  | 2026-12-08T17:02:02.554841015Z 17:02:02.554 info: CorrelationMiddleware cid=pasarela-1-3A80A96D -> 204 POST /stock/reservations/PED-2D697D72F827/confirm (8 ms)
+inventory-1  | 2026-12-08T17:02:02.995549605Z 17:02:02.995 info: CorrelationMiddleware cid=web-9af74f0f0bc7 <- POST /products/batch
+inventory-1  | 2026-12-08T17:02:02.995573378Z 17:02:02.995 info: GatewayTrustMiddleware cid=web-9af74f0f0bc7 SECRETOS: PERMITIDO POST /products/batch: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+inventory-1  | 2026-12-08T17:02:02.996903342Z 17:02:02.996 info: Oracle cid=web-9af74f0f0bc7 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (0 ms)
+inventory-1  | 2026-12-08T17:02:02.996941087Z 17:02:02.996 info: CorrelationMiddleware cid=web-9af74f0f0bc7 -> 200 POST /products/batch (1 ms)
+inventory-1  | 2026-12-08T17:02:09.892153396Z 17:02:09.891 info: CorrelationMiddleware cid=web-84ac3e1d7319 <- POST /products/batch
+inventory-1  | 2026-12-08T17:02:09.892178350Z 17:02:09.892 info: GatewayTrustMiddleware cid=web-84ac3e1d7319 SECRETOS: PERMITIDO POST /products/batch: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+inventory-1  | 2026-12-08T17:02:09.893030247Z 17:02:09.892 info: Oracle cid=web-84ac3e1d7319 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (0 ms)
+inventory-1  | 2026-12-08T17:02:09.893759218Z 17:02:09.893 info: CorrelationMiddleware cid=web-84ac3e1d7319 -> 200 POST /products/batch (1 ms)
+inventory-1  | 2026-12-08T17:02:14.033328798Z 17:02:14.032 info: CorrelationMiddleware cid=web-b41eb2f13628 <- POST /products/batch
+inventory-1  | 2026-12-08T17:02:14.033358011Z 17:02:14.033 info: GatewayTrustMiddleware cid=web-b41eb2f13628 SECRETOS: PERMITIDO POST /products/batch: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+inventory-1  | 2026-12-08T17:02:14.034653925Z 17:02:14.034 info: Oracle cid=web-b41eb2f13628 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (0 ms)
+inventory-1  | 2026-12-08T17:02:14.034945608Z 17:02:14.034 info: CorrelationMiddleware cid=web-b41eb2f13628 -> 200 POST /products/batch (1 ms)
+inventory-1  | 2026-12-08T17:02:18.641023251Z 17:02:18.640 info: CorrelationMiddleware cid=web-6ff7d21df81c <- POST /stock/reservations
+inventory-1  | 2026-12-08T17:02:18.641044852Z 17:02:18.640 info: GatewayTrustMiddleware cid=web-6ff7d21df81c SECRETOS: PERMITIDO POST /stock/reservations: X-Service-Key = SVC_ORDERS_KEY (Vault) -> llamada del servicio 'orders'
+inventory-1  | 2026-12-08T17:02:18.647780333Z 17:02:18.647 info: Oracle cid=web-6ff7d21df81c BD INVENTORY PROCEDIMIENTO: SP_RESERVAR_STOCK -> OK o_error= (6 ms)
+inventory-1  | 2026-12-08T17:02:18.648330405Z 17:02:18.648 info: Oracle cid=web-6ff7d21df81c BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (0 ms)
+inventory-1  | 2026-12-08T17:02:18.648683681Z 17:02:18.648 info: CorrelationMiddleware cid=web-6ff7d21df81c -> 200 POST /stock/reservations (7 ms)
+inventory-1  | 2026-12-08T17:02:44.073163715Z 17:02:44.072 info: CorrelationMiddleware cid=web-407ce6989b3a <- POST /products/batch
+inventory-1  | 2026-12-08T17:02:44.073184279Z 17:02:44.072 info: GatewayTrustMiddleware cid=web-407ce6989b3a SECRETOS: PERMITIDO POST /products/batch: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+inventory-1  | 2026-12-08T17:02:44.073905152Z 17:02:44.073 info: Oracle cid=web-407ce6989b3a BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (0 ms)
+inventory-1  | 2026-12-08T17:02:44.074172467Z 17:02:44.073 info: CorrelationMiddleware cid=web-407ce6989b3a -> 200 POST /products/batch (1 ms)
+inventory-1  | 2026-12-08T17:03:25.585376570Z 17:03:25.579 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/DB_INVENTORY_PWD (versión 4, 24 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T17:03:25.603582657Z 17:03:25.603 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/SVC_ORDERS_KEY (versión 4, 48 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T17:03:25.608301684Z 17:03:25.608 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 4, 48 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T17:03:25.612559031Z 17:03:25.612 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/SVC_GRAPHQL_KEY (versión 4, 48 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T17:03:25.647541975Z 17:03:25.646 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.
+inventory-1  | 2026-12-08T17:03:35.736378958Z 17:03:35.735 info: CorrelationMiddleware cid=web-ecfec0c277ad <- GET /products?size=50
+inventory-1  | 2026-12-08T17:03:35.742563932Z 17:03:35.742 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/GATEWAY_INTERNAL_TOKEN (versión 4, 48 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T17:03:35.743280703Z 17:03:35.742 info: GatewayTrustMiddleware cid=web-ecfec0c277ad SECRETOS: PERMITIDO GET /products: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+inventory-1  | 2026-12-08T17:03:35.842963895Z 17:03:35.842 info: Oracle cid=web-ecfec0c277ad BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE (:c IS NULL OR CATEGORIA=:c) ORDER BY ID_PRODUCTO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 7 fila(s) (93 ms)
+inventory-1  | 2026-12-08T17:03:35.853539999Z 17:03:35.853 info: CorrelationMiddleware cid=web-ecfec0c277ad -> 200 GET /products (117 ms)
+inventory-1  | 2026-12-08T17:03:50.881013449Z 17:03:50.880 info: CorrelationMiddleware cid=web-8419ee08a25c <- POST /stock/reservations
+inventory-1  | 2026-12-08T17:03:50.881032853Z 17:03:50.880 info: GatewayTrustMiddleware cid=web-8419ee08a25c SECRETOS: PERMITIDO POST /stock/reservations: X-Service-Key = SVC_ORDERS_KEY (Vault) -> llamada del servicio 'orders'
+inventory-1  | 2026-12-08T17:03:50.929595281Z 17:03:50.929 info: Oracle cid=web-8419ee08a25c BD INVENTORY PROCEDIMIENTO: SP_RESERVAR_STOCK -> OK o_error= (37 ms)
+inventory-1  | 2026-12-08T17:03:50.933307233Z 17:03:50.933 info: Oracle cid=web-8419ee08a25c BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (3 ms)
+inventory-1  | 2026-12-08T17:03:50.937504780Z 17:03:50.937 info: CorrelationMiddleware cid=web-8419ee08a25c -> 200 POST /stock/reservations (56 ms)
+inventory-1  | 2026-12-08T17:03:54.436061262Z 17:03:54.435 info: CorrelationMiddleware cid=web-bc25be98494c <- GET /products?size=3
+inventory-1  | 2026-12-08T17:03:54.436082430Z 17:03:54.435 info: GatewayTrustMiddleware cid=web-bc25be98494c SECRETOS: PERMITIDO GET /products: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+inventory-1  | 2026-12-08T17:03:54.438408487Z 17:03:54.438 info: Oracle cid=web-bc25be98494c BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE (:c IS NULL OR CATEGORIA=:c) ORDER BY ID_PRODUCTO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 3 fila(s) (2 ms)
+inventory-1  | 2026-12-08T17:03:54.439279993Z 17:03:54.438 info: CorrelationMiddleware cid=web-bc25be98494c -> 200 GET /products (3 ms)
+inventory-1  | 2026-12-08T17:04:02.152654951Z 17:04:02.152 info: CorrelationMiddleware cid=web-823099287d50 <- GET /products?size=50
+inventory-1  | 2026-12-08T17:04:02.152680778Z 17:04:02.152 info: GatewayTrustMiddleware cid=web-823099287d50 SECRETOS: PERMITIDO GET /products: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+inventory-1  | 2026-12-08T17:04:02.154066173Z 17:04:02.153 info: Oracle cid=web-823099287d50 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE (:c IS NULL OR CATEGORIA=:c) ORDER BY ID_PRODUCTO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 7 fila(s) (1 ms)
+inventory-1  | 2026-12-08T17:04:02.154237920Z 17:04:02.154 info: CorrelationMiddleware cid=web-823099287d50 -> 200 GET /products (1 ms)
+inventory-1  | 2026-12-08T17:04:02.202388105Z 17:04:02.202 info: CorrelationMiddleware cid=web-b147bf995981 <- GET /products?size=50
+inventory-1  | 2026-12-08T17:04:02.202414316Z 17:04:02.202 info: GatewayTrustMiddleware cid=web-b147bf995981 SECRETOS: PERMITIDO GET /products: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+inventory-1  | 2026-12-08T17:04:02.204062394Z 17:04:02.203 info: Oracle cid=web-b147bf995981 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE (:c IS NULL OR CATEGORIA=:c) ORDER BY ID_PRODUCTO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 7 fila(s) (1 ms)
+inventory-1  | 2026-12-08T17:04:02.204910833Z 17:04:02.204 info: CorrelationMiddleware cid=web-b147bf995981 -> 200 GET /products (2 ms)
+inventory-1  | 2026-12-08T17:04:02.736228696Z 17:04:02.736 info: CorrelationMiddleware cid=web-aee213ca2931 <- POST /stock/reservations
+inventory-1  | 2026-12-08T17:04:02.736250111Z 17:04:02.736 info: GatewayTrustMiddleware cid=web-aee213ca2931 SECRETOS: PERMITIDO POST /stock/reservations: X-Service-Key = SVC_ORDERS_KEY (Vault) -> llamada del servicio 'orders'
+inventory-1  | 2026-12-08T17:04:02.740817831Z 17:04:02.740 info: Oracle cid=web-aee213ca2931 BD INVENTORY PROCEDIMIENTO: SP_RESERVAR_STOCK -> OK o_error= (4 ms)
+inventory-1  | 2026-12-08T17:04:02.741511995Z 17:04:02.741 info: Oracle cid=web-aee213ca2931 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (0 ms)
+inventory-1  | 2026-12-08T17:04:02.742021686Z 17:04:02.741 info: CorrelationMiddleware cid=web-aee213ca2931 -> 200 POST /stock/reservations (5 ms)
+inventory-1  | 2026-12-08T17:04:02.966711064Z 17:04:02.966 info: CorrelationMiddleware cid=web-6bd8cbcc624f <- POST /products/batch
+inventory-1  | 2026-12-08T17:04:02.966734615Z 17:04:02.966 info: GatewayTrustMiddleware cid=web-6bd8cbcc624f SECRETOS: PERMITIDO POST /products/batch: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+inventory-1  | 2026-12-08T17:04:02.970913879Z 17:04:02.970 info: Oracle cid=web-6bd8cbcc624f BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (1 ms)
+inventory-1  | 2026-12-08T17:04:02.971803185Z 17:04:02.971 info: CorrelationMiddleware cid=web-6bd8cbcc624f -> 200 POST /products/batch (5 ms)
+inventory-1  | 2026-12-08T17:07:53.720111961Z 17:07:53.719 info: CorrelationMiddleware cid=web-bda4908f25f1 <- GET /products?size=50
+inventory-1  | 2026-12-08T17:07:53.720145489Z 17:07:53.719 info: GatewayTrustMiddleware cid=web-bda4908f25f1 SECRETOS: PERMITIDO GET /products: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+inventory-1  | 2026-12-08T17:07:53.722501720Z 17:07:53.722 info: Oracle cid=web-bda4908f25f1 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE (:c IS NULL OR CATEGORIA=:c) ORDER BY ID_PRODUCTO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 7 fila(s) (1 ms)
+inventory-1  | 2026-12-08T17:07:53.722681379Z 17:07:53.722 info: CorrelationMiddleware cid=web-bda4908f25f1 -> 200 GET /products (2 ms)
+inventory-1  | 2026-12-08T17:08:14.846852518Z 17:08:14.846 info: CorrelationMiddleware cid=web-1816aeed211e <- GET /products?size=50
+inventory-1  | 2026-12-08T17:08:14.846880121Z 17:08:14.846 info: GatewayTrustMiddleware cid=web-1816aeed211e SECRETOS: PERMITIDO GET /products: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+inventory-1  | 2026-12-08T17:08:14.848517838Z 17:08:14.848 info: Oracle cid=web-1816aeed211e BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE (:c IS NULL OR CATEGORIA=:c) ORDER BY ID_PRODUCTO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 7 fila(s) (1 ms)
+inventory-1  | 2026-12-08T17:08:14.848872325Z 17:08:14.848 info: CorrelationMiddleware cid=web-1816aeed211e -> 200 GET /products (2 ms)
+inventory-1  | 2026-12-08T17:08:15.410078973Z 17:08:15.409 info: CorrelationMiddleware cid=web-7f46e4746c04 <- POST /stock/reservations
+inventory-1  | 2026-12-08T17:08:15.410098998Z 17:08:15.409 info: GatewayTrustMiddleware cid=web-7f46e4746c04 SECRETOS: PERMITIDO POST /stock/reservations: X-Service-Key = SVC_ORDERS_KEY (Vault) -> llamada del servicio 'orders'
+inventory-1  | 2026-12-08T17:08:15.413247800Z 17:08:15.412 info: Oracle cid=web-7f46e4746c04 BD INVENTORY PROCEDIMIENTO: SP_RESERVAR_STOCK -> OK o_error= (2 ms)
+inventory-1  | 2026-12-08T17:08:15.413827814Z 17:08:15.413 info: Oracle cid=web-7f46e4746c04 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (0 ms)
+inventory-1  | 2026-12-08T17:08:15.414011835Z 17:08:15.413 info: CorrelationMiddleware cid=web-7f46e4746c04 -> 200 POST /stock/reservations (4 ms)
+inventory-1  | 2026-12-08T17:08:20.833063018Z 17:08:20.832 info: CorrelationMiddleware cid=web-5a910dabcb51 <- POST /products/batch
+inventory-1  | 2026-12-08T17:08:20.833079980Z 17:08:20.832 info: GatewayTrustMiddleware cid=web-5a910dabcb51 SECRETOS: PERMITIDO POST /products/batch: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+inventory-1  | 2026-12-08T17:08:20.833950073Z 17:08:20.833 info: Oracle cid=web-5a910dabcb51 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (0 ms)
+inventory-1  | 2026-12-08T17:08:20.834085793Z 17:08:20.833 info: CorrelationMiddleware cid=web-5a910dabcb51 -> 200 POST /products/batch (1 ms)
+inventory-1  | 2026-12-08T17:08:21.300372818Z 17:08:21.300 info: CorrelationMiddleware cid=pasarela-5-0309715A <- POST /stock/reservations/PED-5B8817068FEE/confirm
+inventory-1  | 2026-12-08T17:08:21.300392552Z 17:08:21.300 info: GatewayTrustMiddleware cid=pasarela-5-0309715A SECRETOS: PERMITIDO POST /stock/reservations/PED-5B8817068FEE/confirm: X-Service-Key = SVC_PAYMENTS_KEY (Vault) -> llamada del servicio 'payments'
+inventory-1  | 2026-12-08T17:08:21.302852866Z 17:08:21.302 info: Oracle cid=pasarela-5-0309715A BD INVENTORY PROCEDIMIENTO: SP_CONFIRMAR_RESERVA -> OK (1 ms)
+inventory-1  | 2026-12-08T17:08:21.303481529Z 17:08:21.303 info: CorrelationMiddleware cid=pasarela-5-0309715A -> 204 POST /stock/reservations/PED-5B8817068FEE/confirm (3 ms)
+inventory-1  | 2026-12-08T17:08:21.416029592Z 17:08:21.415 info: CorrelationMiddleware cid=web-94ffe5fea30b <- POST /products/batch
+inventory-1  | 2026-12-08T17:08:21.416044188Z 17:08:21.415 info: GatewayTrustMiddleware cid=web-94ffe5fea30b SECRETOS: PERMITIDO POST /products/batch: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+inventory-1  | 2026-12-08T17:08:21.416746859Z 17:08:21.416 info: Oracle cid=web-94ffe5fea30b BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (0 ms)
+inventory-1  | 2026-12-08T17:08:21.416902850Z 17:08:21.416 info: CorrelationMiddleware cid=web-94ffe5fea30b -> 200 POST /products/batch (0 ms)
+inventory-1  | 2026-12-08T17:08:27.974776435Z 17:08:27.974 info: CorrelationMiddleware cid=web-14d6c4b3a4f1 <- POST /products/batch
+inventory-1  | 2026-12-08T17:08:27.974802845Z 17:08:27.974 info: GatewayTrustMiddleware cid=web-14d6c4b3a4f1 SECRETOS: PERMITIDO POST /products/batch: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+inventory-1  | 2026-12-08T17:08:27.975656454Z 17:08:27.975 info: Oracle cid=web-14d6c4b3a4f1 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (0 ms)
+inventory-1  | 2026-12-08T17:08:27.975665917Z 17:08:27.975 info: CorrelationMiddleware cid=web-14d6c4b3a4f1 -> 200 POST /products/batch (1 ms)
+inventory-1  | 2026-12-08T17:08:35.839078344Z 17:08:35.838 info: CorrelationMiddleware cid=web-3e2894227848 <- POST /products/batch
+inventory-1  | 2026-12-08T17:08:35.839105218Z 17:08:35.838 info: GatewayTrustMiddleware cid=web-3e2894227848 SECRETOS: PERMITIDO POST /products/batch: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+inventory-1  | 2026-12-08T17:08:35.843680829Z 17:08:35.843 info: Oracle cid=web-3e2894227848 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (4 ms)
+inventory-1  | 2026-12-08T17:08:35.843974157Z 17:08:35.843 info: CorrelationMiddleware cid=web-3e2894227848 -> 200 POST /products/batch (5 ms)
+inventory-1  | 2026-12-08T17:08:40.317851355Z 17:08:40.317 info: CorrelationMiddleware cid=web-4644be7e2072 <- POST /stock/reservations
+inventory-1  | 2026-12-08T17:08:40.317871696Z 17:08:40.317 info: GatewayTrustMiddleware cid=web-4644be7e2072 SECRETOS: PERMITIDO POST /stock/reservations: X-Service-Key = SVC_ORDERS_KEY (Vault) -> llamada del servicio 'orders'
+inventory-1  | 2026-12-08T17:08:40.321264722Z 17:08:40.320 info: Oracle cid=web-4644be7e2072 BD INVENTORY PROCEDIMIENTO: SP_RESERVAR_STOCK -> OK o_error= (3 ms)
+inventory-1  | 2026-12-08T17:08:40.321699526Z 17:08:40.321 info: Oracle cid=web-4644be7e2072 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (0 ms)
+inventory-1  | 2026-12-08T17:08:40.321980951Z 17:08:40.321 info: CorrelationMiddleware cid=web-4644be7e2072 -> 200 POST /stock/reservations (4 ms)
+inventory-1  | 2026-12-08T17:09:05.890473074Z 17:09:05.890 info: CorrelationMiddleware cid=web-33950bd55c10 <- POST /products/batch
+inventory-1  | 2026-12-08T17:09:05.890492505Z 17:09:05.890 info: GatewayTrustMiddleware cid=web-33950bd55c10 SECRETOS: PERMITIDO POST /products/batch: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+inventory-1  | 2026-12-08T17:09:05.891752101Z 17:09:05.891 info: Oracle cid=web-33950bd55c10 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (0 ms)
+inventory-1  | 2026-12-08T17:09:05.892109637Z 17:09:05.891 info: CorrelationMiddleware cid=web-33950bd55c10 -> 200 POST /products/batch (1 ms)
+inventory-1  | 2026-12-08T17:09:17.307249274Z 17:09:17.300 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/DB_INVENTORY_PWD (versión 7, 24 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T17:09:17.325395061Z 17:09:17.325 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/SVC_ORDERS_KEY (versión 7, 48 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T17:09:17.331381524Z 17:09:17.331 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 7, 48 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T17:09:17.337638339Z 17:09:17.337 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/SVC_GRAPHQL_KEY (versión 7, 48 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T17:09:17.377461844Z 17:09:17.376 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.
+inventory-1  | 2026-12-08T17:09:23.776266618Z 17:09:23.775 info: CorrelationMiddleware cid=web-6b1d78ca0ba7 <- POST /products/batch
+inventory-1  | 2026-12-08T17:09:23.784916926Z 17:09:23.784 info: SecretManager[inventory] Vault OK: GET secret/data/craftbeer/GATEWAY_INTERNAL_TOKEN (versión 7, 48 caracteres; el valor no se registra)
+inventory-1  | 2026-12-08T17:09:23.785689184Z 17:09:23.785 info: GatewayTrustMiddleware cid=web-6b1d78ca0ba7 SECRETOS: PERMITIDO POST /products/batch: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+inventory-1  | 2026-12-08T17:09:23.871799253Z 17:09:23.871 info: Oracle cid=web-6b1d78ca0ba7 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (74 ms)
+inventory-1  | 2026-12-08T17:09:23.882928445Z 17:09:23.882 info: CorrelationMiddleware cid=web-6b1d78ca0ba7 -> 200 POST /products/batch (107 ms)
+inventory-1  | 2026-12-08T17:09:27.841630636Z 17:09:27.841 info: CorrelationMiddleware cid=web-1f7033b2f3d9 <- GET /products?size=50
+inventory-1  | 2026-12-08T17:09:27.841674772Z 17:09:27.841 info: GatewayTrustMiddleware cid=web-1f7033b2f3d9 SECRETOS: PERMITIDO GET /products: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+inventory-1  | 2026-12-08T17:09:27.873062620Z 17:09:27.872 info: Oracle cid=web-1f7033b2f3d9 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE (:c IS NULL OR CATEGORIA=:c) ORDER BY ID_PRODUCTO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 7 fila(s) (27 ms)
+inventory-1  | 2026-12-08T17:09:27.873892920Z 17:09:27.873 info: CorrelationMiddleware cid=web-1f7033b2f3d9 -> 200 GET /products (32 ms)
+inventory-1  | 2026-12-08T17:09:42.740537916Z 17:09:42.740 info: CorrelationMiddleware cid=web-909098a7ea77 <- POST /stock/reservations
+inventory-1  | 2026-12-08T17:09:42.740560275Z 17:09:42.740 info: GatewayTrustMiddleware cid=web-909098a7ea77 SECRETOS: PERMITIDO POST /stock/reservations: X-Service-Key = SVC_ORDERS_KEY (Vault) -> llamada del servicio 'orders'
+inventory-1  | 2026-12-08T17:09:42.772255529Z 17:09:42.771 info: Oracle cid=web-909098a7ea77 BD INVENTORY PROCEDIMIENTO: SP_RESERVAR_STOCK -> OK o_error= (26 ms)
+inventory-1  | 2026-12-08T17:09:42.774267464Z 17:09:42.773 info: Oracle cid=web-909098a7ea77 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (1 ms)
+inventory-1  | 2026-12-08T17:09:42.777865375Z 17:09:42.777 info: CorrelationMiddleware cid=web-909098a7ea77 -> 200 POST /stock/reservations (37 ms)
+inventory-1  | 2026-12-08T17:09:46.367134801Z 17:09:46.366 info: CorrelationMiddleware cid=web-795ccdb5d7f1 <- GET /products?size=3
+inventory-1  | 2026-12-08T17:09:46.367158931Z 17:09:46.366 info: GatewayTrustMiddleware cid=web-795ccdb5d7f1 SECRETOS: PERMITIDO GET /products: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+inventory-1  | 2026-12-08T17:09:46.368538926Z 17:09:46.368 info: Oracle cid=web-795ccdb5d7f1 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE (:c IS NULL OR CATEGORIA=:c) ORDER BY ID_PRODUCTO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 3 fila(s) (1 ms)
+inventory-1  | 2026-12-08T17:09:46.368733722Z 17:09:46.368 info: CorrelationMiddleware cid=web-795ccdb5d7f1 -> 200 GET /products (1 ms)
+inventory-1  | 2026-12-08T17:09:54.069785170Z 17:09:54.069 info: CorrelationMiddleware cid=web-f215fad7f678 <- GET /products?size=50
+inventory-1  | 2026-12-08T17:09:54.069814443Z 17:09:54.069 info: GatewayTrustMiddleware cid=web-f215fad7f678 SECRETOS: PERMITIDO GET /products: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+inventory-1  | 2026-12-08T17:09:54.071238497Z 17:09:54.070 info: Oracle cid=web-f215fad7f678 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE (:c IS NULL OR CATEGORIA=:c) ORDER BY ID_PRODUCTO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 7 fila(s) (1 ms)
+inventory-1  | 2026-12-08T17:09:54.071536902Z 17:09:54.071 info: CorrelationMiddleware cid=web-f215fad7f678 -> 200 GET /products (1 ms)
+inventory-1  | 2026-12-08T17:09:54.121204824Z 17:09:54.120 info: CorrelationMiddleware cid=web-491b7019ec8a <- GET /products?size=50
+inventory-1  | 2026-12-08T17:09:54.121226667Z 17:09:54.120 info: GatewayTrustMiddleware cid=web-491b7019ec8a SECRETOS: PERMITIDO GET /products: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-
+inventory-1  | 2026-12-08T17:09:54.122737359Z 17:09:54.122 info: Oracle cid=web-491b7019ec8a BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE (:c IS NULL OR CATEGORIA=:c) ORDER BY ID_PRODUCTO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 7 fila(s) (1 ms)
+inventory-1  | 2026-12-08T17:09:54.123146593Z 17:09:54.122 info: CorrelationMiddleware cid=web-491b7019ec8a -> 200 GET /products (1 ms)
+inventory-1  | 2026-12-08T17:09:54.674692252Z 17:09:54.674 info: CorrelationMiddleware cid=web-29c7d969cc44 <- POST /stock/reservations
+inventory-1  | 2026-12-08T17:09:54.674715989Z 17:09:54.674 info: GatewayTrustMiddleware cid=web-29c7d969cc44 SECRETOS: PERMITIDO POST /stock/reservations: X-Service-Key = SVC_ORDERS_KEY (Vault) -> llamada del servicio 'orders'
+inventory-1  | 2026-12-08T17:09:54.679783566Z 17:09:54.679 info: Oracle cid=web-29c7d969cc44 BD INVENTORY PROCEDIMIENTO: SP_RESERVAR_STOCK -> OK o_error= (4 ms)
+inventory-1  | 2026-12-08T17:09:54.680322462Z 17:09:54.680 info: Oracle cid=web-29c7d969cc44 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (0 ms)
+inventory-1  | 2026-12-08T17:09:54.680504973Z 17:09:54.680 info: CorrelationMiddleware cid=web-29c7d969cc44 -> 200 POST /stock/reservations (5 ms)
+inventory-1  | 2026-12-08T17:09:54.933112357Z 17:09:54.932 info: CorrelationMiddleware cid=web-42e2389a1679 <- POST /products/batch
+inventory-1  | 2026-12-08T17:09:54.933134607Z 17:09:54.932 info: GatewayTrustMiddleware cid=web-42e2389a1679 SECRETOS: PERMITIDO POST /products/batch: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+inventory-1  | 2026-12-08T17:09:54.934254946Z 17:09:54.933 info: Oracle cid=web-42e2389a1679 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (0 ms)
+inventory-1  | 2026-12-08T17:09:54.934733823Z 17:09:54.934 info: CorrelationMiddleware cid=web-42e2389a1679 -> 200 POST /products/batch (1 ms)

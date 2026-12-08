@@ -1,0 +1,10 @@
+notifications-1  | 2026-12-08T17:00:52.407925320Z 17:00:52.400 info: SecretManager[notifications] Vault OK: GET secret/data/craftbeer/DB_NOTIFICATIONS_PWD (versión 3, 24 caracteres; el valor no se registra)
+notifications-1  | 2026-12-08T17:00:52.427765626Z 17:00:52.427 info: SecretManager[notifications] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 3, 48 caracteres; el valor no se registra)
+notifications-1  | 2026-12-08T17:00:52.752791980Z 17:00:52.752 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.
+notifications-1  | 2026-12-08T17:02:02.811096792Z 17:02:02.810 info: CorrelationMiddleware cid=pasarela-1-3A80A96D <- POST /notifications
+notifications-1  | 2026-12-08T17:02:02.815783945Z 17:02:02.815 info: SecretManager[notifications] Vault OK: GET secret/data/craftbeer/GATEWAY_INTERNAL_TOKEN (versión 3, 48 caracteres; el valor no se registra)
+notifications-1  | 2026-12-08T17:02:02.816287001Z 17:02:02.816 info: GatewayTrustMiddleware cid=pasarela-1-3A80A96D SECRETOS: PERMITIDO POST /notifications: X-Service-Key = SVC_PAYMENTS_KEY (Vault) -> llamada del servicio 'payments'
+notifications-1  | 2026-12-08T17:02:02.918128478Z 17:02:02.917 info: Oracle cid=pasarela-1-3A80A96D BD NOTIFICATIONS PROCEDIMIENTO: SP_ENCOLAR_NOTIFICACION -> OK o_id=1 (89 ms)
+notifications-1  | 2026-12-08T17:02:02.927446152Z 17:02:02.927 info: CorrelationMiddleware cid=pasarela-1-3A80A96D -> 202 POST /notifications (116 ms)
+notifications-1  | 2026-12-08T17:02:07.794714830Z 17:02:07.794 info: MailWorker [MAIL-FAKE] to=a***@prueba.cl subject=Boleta B-00001000
+notifications-1  | 2026-12-08T17:02:07.815280518Z 17:02:07.814 info: Oracle BD NOTIFICATIONS PROCEDIMIENTO: SP_MARCAR_ENVIADA -> OK (20 ms)

@@ -1,0 +1,496 @@
+{
+  "run": "ENSAYO01",
+  "vista": "escritorio",
+  "version": "rama evaluacion-3, commit fa87230a4dd54224d8bfa4037de7eb4339b8e248",
+  "inicio": "2026-12-08T13:50:55-03:00",
+  "ejecutor": "israe (suite automatizada Playwright)",
+  "entorno": "local Docker Compose en Windows 11",
+  "docker": "29.9.3",
+  "navegador": "Chromium 159.0.8154.6 (Playwright)",
+  "viewport": "1366x768",
+  "emulacion": "No",
+  "estado_inicial": "Sin reinicio (continúa sobre los datos existentes)",
+  "pruebas": [
+    {
+      "id": "P01",
+      "flujo": "F01 Consultar catálogo",
+      "requisito": "R01",
+      "criterio": "CA01",
+      "esperado": "La pantalla muestra los productos que devuelve inventory vía Gateway (200) y su número coincide con la tabla PRODUCTO",
+      "critica": true,
+      "inicio": "2026-12-08T13:50:55-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P01_pantalla.png",
+        "ENSAYO01_escritorio_P01.json"
+      ],
+      "cids": [
+        "web-8d7faa982200"
+      ],
+      "observado": "",
+      "motivo": "Error de la prueba: JSONDecodeError: Unterminated string starting at: line 1 column 599 (char 598)",
+      "estado": "FALLIDA",
+      "fin": "2026-12-08T13:51:05-03:00"
+    },
+    {
+      "id": "P02",
+      "flujo": "F02 Registro de cliente +18",
+      "requisito": "R02",
+      "criterio": "CA02",
+      "esperado": "Registro 201, sesión iniciada por el Auth Service y una fila USUARIO/CLIENTE con rol CLIENTE",
+      "critica": true,
+      "inicio": "2026-12-08T13:51:05-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P02_pantalla.png",
+        "ENSAYO01_escritorio_P02.json"
+      ],
+      "cids": [
+        "web-1d317dbf8dc5",
+        "web-5ad686e19619",
+        "web-677180aae62c",
+        "web-874d34065d29"
+      ],
+      "observado": "201 en POST /clients, login 200 y fila CLIENTE id=1 en CLIENTS",
+      "motivo": "",
+      "datos": {
+        "bd": [
+          {
+            "ROL": "CLIENTE",
+            "ID_CLIENTE": "1"
+          }
+        ]
+      },
+      "estado": "APROBADA",
+      "fin": "2026-12-08T13:51:10-03:00"
+    },
+    {
+      "id": "P03",
+      "flujo": "F02 Registro de menor de edad",
+      "requisito": "R02",
+      "criterio": "CA03",
+      "esperado": "Rechazo 422 con mensaje comprensible y sin filas creadas",
+      "critica": false,
+      "inicio": "2026-12-08T13:51:10-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P03_pantalla.png",
+        "ENSAYO01_escritorio_P03.json"
+      ],
+      "cids": [
+        "web-a574450eb782"
+      ],
+      "observado": "422 y mensaje 'Debes ser mayor de 18 años (Ley 19.925)'; 0 filas en USUARIO",
+      "motivo": "",
+      "estado": "APROBADA",
+      "fin": "2026-12-08T13:51:14-03:00"
+    },
+    {
+      "id": "P04",
+      "flujo": "F03 Login con clave incorrecta",
+      "requisito": "R03",
+      "criterio": "CA04",
+      "esperado": "401 sin token; el Auth Service registra autenticación fallida",
+      "critica": false,
+      "inicio": "2026-12-08T13:51:14-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P04_pantalla.png",
+        "ENSAYO01_escritorio_P04.json"
+      ],
+      "cids": [],
+      "observado": "",
+      "motivo": "Error de la prueba: Error: Page.wait_for_function: EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self' https://unpkg.com\".\n\n    at eval (<anonymous>)\n    at predicate (eval at evaluate (:370:30), <anonymous>:4:60)\n    at next (eval at evaluate (:370:30), <anonymous>:29:33)",
+      "estado": "FALLIDA",
+      "fin": "2026-12-08T13:51:17-03:00"
+    },
+    {
+      "id": "P05",
+      "flujo": "F03 Login y acceso a Mis pedidos",
+      "requisito": "R03",
+      "criterio": "CA05",
+      "esperado": "200 con JWT; la primera ruta protegida se enruta tras la validación del Auth Service",
+      "critica": true,
+      "inicio": "2026-12-08T13:51:17-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P05_pantalla.png",
+        "ENSAYO01_escritorio_P05.json"
+      ],
+      "cids": [
+        "web-1394067c1023",
+        "web-713001a88108",
+        "web-fa7dc17ca9ba"
+      ],
+      "observado": "",
+      "motivo": "GET /orders/me tras login: 401",
+      "estado": "FALLIDA",
+      "fin": "2026-12-08T13:51:21-03:00"
+    },
+    {
+      "id": "P06",
+      "flujo": "F05 Crear pedido desde el carrito",
+      "requisito": "R05",
+      "criterio": "CA06",
+      "esperado": "201; la pantalla muestra la referencia y el total del servidor; PEDIDO+DETALLE en ORDERS y stock reservado (-1)",
+      "critica": true,
+      "inicio": "2026-12-08T13:51:21-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P06_pantalla.png",
+        "ENSAYO01_escritorio_P06.json"
+      ],
+      "cids": [
+        "web-0a04c37017fd",
+        "web-531c71d8d791",
+        "web-7debc7f27fac"
+      ],
+      "observado": "",
+      "motivo": "Error de la prueba: TimeoutError: Page.wait_for_selector: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator(\"#btnPagar\") to be visible\n",
+      "estado": "FALLIDA",
+      "fin": "2026-12-08T13:51:46-03:00"
+    },
+    {
+      "id": "P07",
+      "flujo": "F07 Pagar pedido (pasarela de prueba + webhook HMAC)",
+      "requisito": "R07",
+      "criterio": "CA07",
+      "esperado": "Tras aprobar en la pasarela la pantalla muestra PAGADO; PEDIDO=PAGADO, PAGO APROBADO por el monto del servidor, 1 VENTA, 1 BOLETA y 4 efectos del outbox ENVIADO",
+      "critica": true,
+      "inicio": "2026-12-08T13:51:46-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P07_pantalla.png",
+        "ENSAYO01_escritorio_P07.json"
+      ],
+      "cids": [],
+      "observado": "",
+      "motivo": "no hay pedido de P06",
+      "estado": "FALLIDA",
+      "fin": "2026-12-08T13:51:49-03:00"
+    },
+    {
+      "id": "P08",
+      "flujo": "F07 Persistencia tras nueva sesión",
+      "requisito": "R07/R09",
+      "criterio": "CA08",
+      "esperado": "En un navegador nuevo, tras login, el pedido sigue PAGADO y la boleta es visible",
+      "critica": true,
+      "inicio": "2026-12-08T13:51:49-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P08_pantalla.png",
+        "ENSAYO01_escritorio_P08.json"
+      ],
+      "cids": [],
+      "observado": "",
+      "motivo": "no hay pedido pagado",
+      "estado": "FALLIDA",
+      "fin": "2026-12-08T13:51:53-03:00"
+    },
+    {
+      "id": "P09",
+      "flujo": "F07 Reintento del pago (webhook duplicado)",
+      "requisito": "R07",
+      "criterio": "CA09",
+      "esperado": "Un segundo webhook de la misma transacción no crea otro pago ni otra venta",
+      "critica": true,
+      "inicio": "2026-12-08T13:51:53-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P09_pantalla.png",
+        "ENSAYO01_escritorio_P09.json"
+      ],
+      "cids": [],
+      "observado": "",
+      "motivo": "no hay pedido",
+      "estado": "FALLIDA",
+      "fin": "2026-12-08T13:51:56-03:00"
+    },
+    {
+      "id": "P10",
+      "flujo": "F05 Reintento de compra (doble clic)",
+      "requisito": "R05",
+      "criterio": "CA10",
+      "esperado": "Dos envíos con la misma Idempotency-Key devuelven el mismo pedido y reservan stock una vez",
+      "critica": false,
+      "inicio": "2026-12-08T13:51:56-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P10_pantalla.png",
+        "ENSAYO01_escritorio_P10.json"
+      ],
+      "cids": [
+        "web-2c10dc39f8f3",
+        "web-936acb4a75c4",
+        "web-b441ba51c78c",
+        "web-ce13391fbd51",
+        "web-d1efc1e23489"
+      ],
+      "observado": "",
+      "motivo": "respuestas 401 / 401",
+      "datos": {
+        "primera": {
+          "status": 401,
+          "data": null,
+          "cid": "web-ce13391fbd51"
+        },
+        "segunda": {
+          "status": 401,
+          "data": null,
+          "cid": "web-2c10dc39f8f3"
+        },
+        "stock": [
+          60,
+          60
+        ]
+      },
+      "estado": "FALLIDA",
+      "fin": "2026-12-08T13:52:01-03:00"
+    },
+    {
+      "id": "P11",
+      "flujo": "F05 Cantidad fuera de límite",
+      "requisito": "R05",
+      "criterio": "CA11",
+      "esperado": "400 con mensaje; ningún pedido creado",
+      "critica": false,
+      "inicio": "2026-12-08T13:52:01-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P11_pantalla.png",
+        "ENSAYO01_escritorio_P11.json"
+      ],
+      "cids": [
+        "web-2c377b1cd877",
+        "web-5c1920d742b0",
+        "web-7c6066951ecd",
+        "web-ced213c6258c"
+      ],
+      "observado": "",
+      "motivo": "esperado 400, obtenido 401",
+      "estado": "FALLIDA",
+      "fin": "2026-12-08T13:52:05-03:00"
+    },
+    {
+      "id": "P12",
+      "flujo": "Acceso sin sesión",
+      "requisito": "RS1",
+      "criterio": "CA12",
+      "esperado": "401 y la petición no llega a orders",
+      "critica": true,
+      "inicio": "2026-12-08T13:52:05-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P12_pantalla.png",
+        "ENSAYO01_escritorio_P12.json"
+      ],
+      "cids": [
+        "web-36c03defcd50"
+      ],
+      "observado": "GET /orders/me sin token -> 401; el Gateway no enruta (sin líneas en orders)",
+      "motivo": "",
+      "estado": "APROBADA",
+      "fin": "2026-12-08T13:52:08-03:00"
+    },
+    {
+      "id": "P13",
+      "flujo": "Sesión expirada",
+      "requisito": "RS1",
+      "criterio": "CA13",
+      "esperado": "401 por expiración y el frontend cierra la sesión",
+      "critica": true,
+      "inicio": "2026-12-08T13:52:08-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P13_pantalla.png",
+        "ENSAYO01_escritorio_P13.json"
+      ],
+      "cids": [
+        "web-7efbdcb26b8c",
+        "web-f9ff4e684bd5"
+      ],
+      "observado": "JWT con firma válida pero vencido -> Auth Service 'token expirado' -> 401; el frontend borra la sesión",
+      "motivo": "",
+      "estado": "APROBADA",
+      "fin": "2026-12-08T13:52:13-03:00"
+    },
+    {
+      "id": "P14",
+      "flujo": "Rol sin permiso",
+      "requisito": "RS2",
+      "criterio": "CA14",
+      "esperado": "403 decidido por el Auth Service; ninguna fila nueva",
+      "critica": true,
+      "inicio": "2026-12-08T13:52:13-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P14_pantalla.png",
+        "ENSAYO01_escritorio_P14.json"
+      ],
+      "cids": [
+        "web-610a2ce61677",
+        "web-6ea7886b4814",
+        "web-70b58c52cd4c",
+        "web-89e2489428c1"
+      ],
+      "observado": "",
+      "motivo": "401, productos 7->7",
+      "estado": "FALLIDA",
+      "fin": "2026-12-08T13:52:18-03:00"
+    },
+    {
+      "id": "P15",
+      "flujo": "Recurso ajeno (REST y GraphQL)",
+      "requisito": "RS3",
+      "criterio": "CA15",
+      "esperado": "404/null sin revelar datos del pedido de otro cliente",
+      "critica": true,
+      "inicio": "2026-12-08T13:52:18-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P15_pantalla.png",
+        "ENSAYO01_escritorio_P15.json"
+      ],
+      "cids": [],
+      "observado": "",
+      "motivo": "no hay pedido de A",
+      "estado": "FALLIDA",
+      "fin": "2026-12-08T13:52:21-03:00"
+    },
+    {
+      "id": "P16",
+      "flujo": "G01 Agregación GraphQL en pantalla",
+      "requisito": "R09",
+      "criterio": "CA16",
+      "esperado": "200 sin errors; la pantalla combina datos de orders e inventory; ambos servicios registran el mismo cid",
+      "critica": true,
+      "inicio": "2026-12-08T13:52:21-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P16_pantalla.png",
+        "ENSAYO01_escritorio_P16.json"
+      ],
+      "cids": [],
+      "observado": "",
+      "motivo": "no hay pedido",
+      "estado": "FALLIDA",
+      "fin": "2026-12-08T13:52:24-03:00"
+    },
+    {
+      "id": "P17",
+      "flujo": "GraphQL: consulta sobre el límite",
+      "requisito": "R09",
+      "criterio": "CA17",
+      "esperado": "La consulta que excede el costo configurado (150) es rechazada",
+      "critica": false,
+      "inicio": "2026-12-08T13:52:24-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P17_pantalla.png",
+        "ENSAYO01_escritorio_P17.json"
+      ],
+      "cids": [
+        "web-0f49bbc00f8e",
+        "web-1526ac35c98f",
+        "web-26837633bc4a",
+        "web-4f6e656d0caf"
+      ],
+      "observado": "Consulta de 31 catálogos rechazada: Error 401",
+      "motivo": "",
+      "estado": "APROBADA",
+      "fin": "2026-12-08T13:52:28-03:00"
+    },
+    {
+      "id": "P18",
+      "flujo": "GraphQL con dependencia caída",
+      "requisito": "R09",
+      "criterio": "CA18",
+      "esperado": "Error parcial visible (aviso), nunca presentado como información completa; recuperación al volver inventory",
+      "critica": false,
+      "inicio": "2026-12-08T13:52:28-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P18_pantalla.png",
+        "ENSAYO01_escritorio_P18.json"
+      ],
+      "cids": [],
+      "observado": "",
+      "motivo": "no hay pedido",
+      "estado": "FALLIDA",
+      "fin": "2026-12-08T13:52:32-03:00"
+    },
+    {
+      "id": "P19",
+      "flujo": "Compra con orders caído y recuperación",
+      "requisito": "R05",
+      "criterio": "CA19",
+      "esperado": "Mensaje comprensible sin pedido creado; al volver orders el reintento funciona",
+      "critica": false,
+      "inicio": "2026-12-08T13:52:32-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P19_pantalla.png",
+        "ENSAYO01_escritorio_P19.json"
+      ],
+      "cids": [
+        "web-8bf1045efc3f",
+        "web-e1ee3233552b",
+        "web-e3816cbb7d20"
+      ],
+      "observado": "",
+      "motivo": "Error de la prueba: TimeoutError: Page.wait_for_selector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".toast.error\") to be visible\n",
+      "estado": "FALLIDA",
+      "fin": "2026-12-08T13:53:17-03:00"
+    },
+    {
+      "id": "P20",
+      "flujo": "Webhook con firma inválida",
+      "requisito": "R07",
+      "criterio": "CA20",
+      "esperado": "401; ningún pago registrado",
+      "critica": true,
+      "inicio": "2026-12-08T13:53:17-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P20_pantalla.png",
+        "ENSAYO01_escritorio_P20.json"
+      ],
+      "cids": [
+        "e2e-webhook-387d70fd",
+        "web-e4727b48f47d"
+      ],
+      "observado": "Webhook con firma falsa -> payments verifica HMAC con WEBHOOK_SECRET (Vault) -> 401; nada se registra",
+      "motivo": "",
+      "estado": "APROBADA",
+      "fin": "2026-12-08T13:53:21-03:00"
+    },
+    {
+      "id": "P21",
+      "flujo": "Vault: mínimo privilegio por servicio",
+      "requisito": "RS4",
+      "criterio": "CA21",
+      "esperado": "Cada token de servicio solo lee sus secretos; uno ajeno es denegado por Vault",
+      "critica": false,
+      "inicio": "2026-12-08T13:53:21-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P21_pantalla.png",
+        "ENSAYO01_escritorio_P21.json"
+      ],
+      "cids": [],
+      "observado": "Token de orders: DB_ORDERS_PWD permitido; WEBHOOK_SECRET -> Vault 403 permission denied",
+      "motivo": "",
+      "datos": {
+        "orders->DB_ORDERS_PWD": "OK: Vault entregó el secreto (24 caracteres; valor no registrado)",
+        "orders->WEBHOOK_SECRET": "Error reading secret/data/craftbeer/WEBHOOK_SECRET: Error making API request. URL: GET http://127.0.0.1:8200/v1/secret/data/craftbeer/WEBHOOK_SECRET Code: 403. Errors: * 1 error occurred: * permission denied"
+      },
+      "estado": "APROBADA",
+      "fin": "2026-12-08T13:53:26-03:00"
+    },
+    {
+      "id": "P22",
+      "flujo": "F07 Pago rechazado por el proveedor",
+      "requisito": "R07",
+      "criterio": "CA22",
+      "esperado": "Mensaje de rechazo; el pedido queda PENDIENTE_PAGO y no hay pago aprobado",
+      "critica": false,
+      "inicio": "2026-12-08T13:53:26-03:00",
+      "evidencias": [
+        "ENSAYO01_escritorio_P22_pantalla.png",
+        "ENSAYO01_escritorio_P22.json"
+      ],
+      "cids": [
+        "web-359cca144d76",
+        "web-7b0533893599",
+        "web-b16102f2172c",
+        "web-c79dd9c79f6d",
+        "web-dbd165643389"
+      ],
+      "observado": "",
+      "motivo": "Error de la prueba: TimeoutError: Page.wait_for_selector: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator(\"#btnPagar\") to be visible\n",
+      "estado": "FALLIDA",
+      "fin": "2026-12-08T13:53:50-03:00"
+    }
+  ],
+  "fin": "2026-12-08T13:53:50-03:00"
+}

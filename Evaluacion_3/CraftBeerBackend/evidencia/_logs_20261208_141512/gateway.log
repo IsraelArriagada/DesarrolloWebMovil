@@ -1,0 +1,4 @@
+gateway-1  | 2026-12-08T17:14:50.718126907Z 17:14:50.711 info: SecretManager[gateway] Vault OK: GET secret/data/craftbeer/GATEWAY_INTERNAL_TOKEN (versión 1, 48 caracteres; el valor no se registra)
+gateway-1  | 2026-12-08T17:14:50.872990180Z 17:14:50.872 warn: FileSystemXmlRepository Storing keys in a directory '/root/.aspnet/DataProtection-Keys' that may not be persisted outside of the container. Protected data will be unavailable when container is destroyed. For more information go to https://aka.ms/aspnet/dataprotectionwarning
+gateway-1  | 2026-12-08T17:14:50.894145905Z 17:14:50.893 warn: XmlKeyManager No XML encryptor configured. Key {f4633331-f274-4d0d-9e38-733e7173d87c} may be persisted to storage in unencrypted form.
+gateway-1  | 2026-12-08T17:14:50.913336052Z 17:14:50.913 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.

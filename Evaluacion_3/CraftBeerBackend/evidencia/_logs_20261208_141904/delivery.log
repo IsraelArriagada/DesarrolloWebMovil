@@ -1,0 +1,4 @@
+delivery-1  | 2026-12-08T17:18:24.928683280Z 17:18:24.922 info: SecretManager[delivery] Vault OK: GET secret/data/craftbeer/DB_DELIVERY_PWD (versión 1, 24 caracteres; el valor no se registra)
+delivery-1  | 2026-12-08T17:18:24.952564715Z 17:18:24.952 info: SecretManager[delivery] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 1, 48 caracteres; el valor no se registra)
+delivery-1  | 2026-12-08T17:18:25.027083331Z 17:18:25.026 info: SecretManager[delivery] Vault OK: GET secret/data/craftbeer/SVC_DELIVERY_KEY (versión 1, 48 caracteres; el valor no se registra)
+delivery-1  | 2026-12-08T17:18:25.060509748Z 17:18:25.058 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.

@@ -1,0 +1,9 @@
+delivery-1  | 2026-12-08T17:22:04.345361054Z 17:22:04.338 info: SecretManager[delivery] Vault OK: GET secret/data/craftbeer/DB_DELIVERY_PWD (versión 1, 24 caracteres; el valor no se registra)
+delivery-1  | 2026-12-08T17:22:04.378847252Z 17:22:04.378 info: SecretManager[delivery] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 1, 48 caracteres; el valor no se registra)
+delivery-1  | 2026-12-08T17:22:04.434186239Z 17:22:04.434 info: SecretManager[delivery] Vault OK: GET secret/data/craftbeer/SVC_DELIVERY_KEY (versión 1, 48 caracteres; el valor no se registra)
+delivery-1  | 2026-12-08T17:22:04.454776628Z 17:22:04.453 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.
+delivery-1  | 2026-12-08T17:23:22.327262618Z 17:23:22.326 info: CorrelationMiddleware cid=pasarela-1-A9DA1C08 <- POST /dispatch-orders
+delivery-1  | 2026-12-08T17:23:22.334464030Z 17:23:22.334 info: SecretManager[delivery] Vault OK: GET secret/data/craftbeer/GATEWAY_INTERNAL_TOKEN (versión 1, 48 caracteres; el valor no se registra)
+delivery-1  | 2026-12-08T17:23:22.335170988Z 17:23:22.334 info: GatewayTrustMiddleware cid=pasarela-1-A9DA1C08 SECRETOS: PERMITIDO POST /dispatch-orders: X-Service-Key = SVC_PAYMENTS_KEY (Vault) -> llamada del servicio 'payments'
+delivery-1  | 2026-12-08T17:23:22.439777777Z 17:23:22.439 info: Oracle cid=pasarela-1-A9DA1C08 BD DELIVERY PROCEDIMIENTO: SP_CREAR_ORDEN_DESPACHO -> OK o_id=1 (93 ms)
+delivery-1  | 2026-12-08T17:23:22.445360797Z 17:23:22.445 info: CorrelationMiddleware cid=pasarela-1-A9DA1C08 -> 200 POST /dispatch-orders (118 ms)

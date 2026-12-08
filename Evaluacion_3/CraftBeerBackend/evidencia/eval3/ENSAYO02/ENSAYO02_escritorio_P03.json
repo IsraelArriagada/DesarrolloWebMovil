@@ -1,0 +1,47 @@
+{
+  "id": "P03",
+  "flujo": "F02 Registro de menor de edad",
+  "requisito": "R02",
+  "criterio": "CA03",
+  "esperado": "Rechazo 422 con mensaje comprensible y sin filas creadas",
+  "critica": false,
+  "inicio": "2026-12-08T14:01:40-03:00",
+  "evidencias": [
+    "ENSAYO02_escritorio_P03_pantalla.png"
+  ],
+  "cids": [
+    "web-ffac4651cb35"
+  ],
+  "observado": "422 y mensaje 'Debes ser mayor de 18 años (Ley 19.925)'; 0 filas en USUARIO",
+  "motivo": "",
+  "estado": "APROBADA",
+  "red": [
+    {
+      "t": "2026-12-08T14:01:41-03:00",
+      "metodo": "POST",
+      "url": "/api/v1/clients",
+      "status": 422,
+      "X-Correlation-Id": "web-ffac4651cb35",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": "{\"error\":\"Debes ser mayor de 18 años (Ley 19.925)\"}",
+      "X-Correlation-Id(respuesta)": "web-ffac4651cb35"
+    }
+  ],
+  "consola": [
+    "[error] Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "[info] [api] POST /api/v1/clients -> 422 cid=web-ffac4651cb35"
+  ],
+  "logs": {
+    "gateway": [
+      "gateway-1  | 17:01:41.933 info: ApiGateway cid=web-ffac4651cb35 GW <- POST /api/v1/clients desde 172.24.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 17:01:41.939 info: ApiGateway cid=web-ffac4651cb35 GW -> ENRUTADO a POST http://clients:8080/clients con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 422 (6 ms)"
+    ],
+    "clients": [
+      "clients-1  | 17:01:41.937 info: CorrelationMiddleware cid=web-ffac4651cb35 <- POST /clients",
+      "clients-1  | 17:01:41.937 info: GatewayTrustMiddleware cid=web-ffac4651cb35 SECRETOS: PERMITIDO POST /clients: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-",
+      "clients-1  | 17:01:41.938 info: CorrelationMiddleware cid=web-ffac4651cb35 -> 422 POST /clients (1 ms)"
+    ]
+  },
+  "fin": "2026-12-08T14:01:44-03:00"
+}

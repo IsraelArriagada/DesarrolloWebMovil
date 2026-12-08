@@ -1,3 +1,34 @@
+# Craft & Beer (Caso 10) — Evaluación 3: integración frontend–backend validada con evidencias
+
+> **Entrega de la Unidad 3.** Informe: [`docs/eval3/INFORME_EVALUACION_3.md`](docs/eval3/INFORME_EVALUACION_3.md) ·
+> Matriz de trazabilidad: [`docs/eval3/matriz_trazabilidad.csv`](docs/eval3/matriz_trazabilidad.csv) ·
+> Evidencias: [`evidencia/INDICE.md`](evidencia/INDICE.md) · Guion del video: [`docs/eval3/GUION_VIDEO_EVAL3.md`](docs/eval3/GUION_VIDEO_EVAL3.md)
+
+| Documento | Etapa |
+|---|---|
+| [`docs/eval3/01_linea_base_y_alcance.md`](docs/eval3/01_linea_base_y_alcance.md) | 1 · Línea base, inventario de flujos y riesgo, componentes reales/dobles, ficha del entorno |
+| [`docs/eval3/02_criterios_y_protocolo.md`](docs/eval3/02_criterios_y_protocolo.md) | 2 · Criterios CA01–CA23 y fichas P01–P23 |
+| [`docs/eval3/03_recorrido_solicitudes.md`](docs/eval3/03_recorrido_solicitudes.md) | Diagrama actualizado del recorrido de las solicitudes |
+| [`docs/eval3/04_bitacora_e_incidencias.md`](docs/eval3/04_bitacora_e_incidencias.md) | 3 y 5 · Bitácora de integración, incidencias INC-01…05 y revalidación |
+| [`docs/eval3/05_resultados_generados.md`](docs/eval3/05_resultados_generados.md) | 4 y 6 · Resultados por corrida y por prueba, indicadores |
+| [`docs/adr/ADR-004-auth-service-y-vault.md`](docs/adr/ADR-004-auth-service-y-vault.md) | Decisión: Auth Service separado y HashiCorp Vault |
+
+**Resultado (versión `0da91aa`):** 22 pruebas E2E desde el navegador × (2 corridas de escritorio + 1 móvil emulada) = 63/63 ejecuciones aprobadas (3 no ejecutadas por diseño en móvil); regresión por API 85/85; identidades 22/22; secretos en Vault 67/67; outbox 10/10. Logro demostrado: 10/18 requisitos (7 parciales, 1 no demostrado). Ver límites en el informe.
+
+## Arranque rápido (Windows)
+`LEVANTAR_SISTEMA.cmd` → `EJECUTAR_PRUEBAS.cmd` → `REGRESION.cmd` (Docker Desktop abierto). Equivalentes multiplataforma: `python scripts/eval3.py up`, `python scripts/e2e/run_all.py`.
+Para la demostración: `python scripts/ver_cadena.py <cid>` (logs de una acción en todos los contenedores) y `python scripts/ver_bd.py <PED-…>` (estado en Oracle).
+
+## Cambios de la Unidad 3 respecto de la Unidad 2
+- **Auth Service** (`AuthService/`): emite el JWT y valida/autoriza cada ruta protegida **antes** de que el Gateway enrute.
+- **HashiCorp Vault** (`vault/`): administrador de secretos con una política y un token por servicio, y auditoría.
+- **Correlación de extremo a extremo** (`X-Correlation-Id` desde el navegador) y logs de verificación de secretos y de persistencia en cada servicio.
+- Suite E2E con Playwright (`scripts/e2e/`) y verificación SQL independiente.
+
+---
+
+*Lo que sigue es el README heredado de la Unidad 2 (sigue vigente salvo lo indicado arriba: secretos vía Vault y login vía Auth Service).*
+
 # Craft & Beer (Caso 10) — Backend seguro completo + frontend integrado
 
 Microservicios .NET 8 con Oracle 21c XE, API Gateway (Ocelot), GraphQL Gateway privado (HotChocolate), frontend responsivo del caso 10 conectado a las APIs reales y una pasarela de pago de prueba.

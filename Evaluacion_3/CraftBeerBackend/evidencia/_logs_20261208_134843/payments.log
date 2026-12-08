@@ -1,0 +1,4 @@
+payments-1  | 2026-12-08T16:48:05.497634401Z 16:48:05.490 info: SecretManager[payments] Vault OK: GET secret/data/craftbeer/DB_PAYMENTS_PWD (versión 1, 24 caracteres; el valor no se registra)
+payments-1  | 2026-12-08T16:48:05.549127568Z 16:48:05.548 info: SecretManager[payments] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 1, 48 caracteres; el valor no se registra)
+payments-1  | 2026-12-08T16:48:05.575173314Z 16:48:05.575 info: SecretManager[payments] Vault OK: GET secret/data/craftbeer/WEBHOOK_SECRET (versión 1, 48 caracteres; el valor no se registra)
+payments-1  | 2026-12-08T16:48:05.938707047Z 16:48:05.937 warn: Microsoft.AspNetCore.Hosting.Diagnostics[15] Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.

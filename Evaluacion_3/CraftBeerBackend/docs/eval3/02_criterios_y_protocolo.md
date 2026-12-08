@@ -43,6 +43,7 @@
 | CA20 | F07 / R07 | — | webhook con firma falsa → 401 | Ningún pago |
 | CA21 | RS4 | — | Token de Vault de orders: `DB_ORDERS_PWD` permitido; `WEBHOOK_SECRET` → 403 *permission denied* | Ninguno |
 | CA22 | F07 | Aviso "El pago fue rechazado" | webhook `REJECTED` → ignorado | Pedido sigue PENDIENTE_PAGO; 0 pagos aprobados |
+| CA23 | F14 / R14 | Tras 16 min el pedido impago aparece ANULADO | — (job de Oracle) | `PEDIDO`=ANULADO y `STOCK` restituido |
 
 ## 3. Escenarios de los recorridos críticos (éxito / rechazo / límite o recuperación)
 
@@ -80,6 +81,7 @@ Formato: **Precondiciones · Procedimiento (entradas) · Resultado esperado · V
 | P20 | F07 · CA20 | — | POST /api/v1/payments/webhook con `X-Signature` = 64 ceros | CA20 | red 401 · log payments "webhook RECHAZADO" | — |
 | P21 | RS4 · CA21 (solo escritorio) | Vault cargado | `vault kv get` con el token de orders: DB_ORDERS_PWD y WEBHOOK_SECRET | CA21 | salida de Vault (sin valores) · auditoría de Vault | — |
 | P22 | F07 · CA22 | Sesión A | Comprar 1 producto → Pagar → "Rechazar" | CA22 | UI banner · SQL PEDIDO y PAGO | Reset |
+| P23 | F14 · R14 · CA23 (**manual**) | Cliente con pedido PENDIENTE_PAGO | Crear un pedido, no pagarlo, esperar 16 min (jobs `JOB_EXPIRAR_PEDIDOS` y `JOB_LIBERAR_RESERVAS`) y recargar Mis pedidos | CA23: el pedido aparece ANULADO y el stock vuelve a su valor | UI · SQL PEDIDO.ESTADO y PRODUCTO.STOCK antes/después | Reset |
 
 Las pruebas solo de escritorio (P18, P19, P21) manipulan contenedores o Vault, no la interfaz responsiva: en la vista móvil quedan NO_EJECUTADA con ese motivo.
 

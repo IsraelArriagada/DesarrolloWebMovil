@@ -1,0 +1,687 @@
+{
+  "run": "ENSAYO03",
+  "vista": "escritorio",
+  "version": "rama evaluacion-3, commit 499f956bd1d15776e2e5dfe8319c970c1180034e",
+  "inicio": "2026-12-08T14:07:48-03:00",
+  "ejecutor": "israe (suite automatizada Playwright)",
+  "entorno": "local Docker Compose en Windows 11",
+  "docker": "29.9.3",
+  "navegador": "Chromium 159.0.8154.6 (Playwright)",
+  "viewport": "1366x768",
+  "emulacion": "No",
+  "estado_inicial": "Sin reinicio (continúa sobre los datos existentes)",
+  "pruebas": [
+    {
+      "id": "P01",
+      "flujo": "F01 Consultar catálogo",
+      "requisito": "R01",
+      "criterio": "CA01",
+      "esperado": "La pantalla muestra los productos que devuelve inventory vía Gateway (200) y su número coincide con la tabla PRODUCTO",
+      "critica": true,
+      "inicio": "2026-12-08T14:07:49-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P01_pantalla.png",
+        "ENSAYO03_escritorio_P01.json"
+      ],
+      "cids": [
+        "web-bda4908f25f1"
+      ],
+      "observado": "7 tarjetas = 7 filas en INVENTORY.PRODUCTO; GET /api/v1/products -> 200 (cid web-bda4908f25f1)",
+      "motivo": "",
+      "datos": {
+        "tarjetas": 7,
+        "productos_respuesta": 7,
+        "productos_bd": 7,
+        "primer_producto_pantalla": "IPA Tropical 355ml",
+        "bd": [
+          {
+            "NOMBRE": "IPA Tropical 355ml",
+            "PRECIO": "3990"
+          }
+        ]
+      },
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:07:56-03:00"
+    },
+    {
+      "id": "P02",
+      "flujo": "F02 Registro de cliente +18",
+      "requisito": "R02",
+      "criterio": "CA02",
+      "esperado": "Registro 201, sesión iniciada por el Auth Service y una fila USUARIO/CLIENTE con rol CLIENTE",
+      "critica": true,
+      "inicio": "2026-12-08T14:07:56-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P02_pantalla.png",
+        "ENSAYO03_escritorio_P02.json"
+      ],
+      "cids": [
+        "web-652e3612afea",
+        "web-825c3288886d",
+        "web-dcfb61f50fc8",
+        "web-ff7feb4f6f46"
+      ],
+      "observado": "201 en POST /clients, login 200 y fila CLIENTE id=4 en CLIENTS",
+      "motivo": "",
+      "datos": {
+        "bd": [
+          {
+            "ROL": "CLIENTE",
+            "ID_CLIENTE": "4"
+          }
+        ]
+      },
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:08:01-03:00"
+    },
+    {
+      "id": "P03",
+      "flujo": "F02 Registro de menor de edad",
+      "requisito": "R02",
+      "criterio": "CA03",
+      "esperado": "Rechazo 422 con mensaje comprensible y sin filas creadas",
+      "critica": false,
+      "inicio": "2026-12-08T14:08:01-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P03_pantalla.png",
+        "ENSAYO03_escritorio_P03.json"
+      ],
+      "cids": [
+        "web-3776195f39df"
+      ],
+      "observado": "422 y mensaje 'Debes ser mayor de 18 años (Ley 19.925)'; 0 filas en USUARIO",
+      "motivo": "",
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:08:05-03:00"
+    },
+    {
+      "id": "P04",
+      "flujo": "F03 Login con clave incorrecta",
+      "requisito": "R03",
+      "criterio": "CA04",
+      "esperado": "401 sin token; el Auth Service registra autenticación fallida",
+      "critica": false,
+      "inicio": "2026-12-08T14:08:05-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P04_pantalla.png",
+        "ENSAYO03_escritorio_P04.json"
+      ],
+      "cids": [
+        "web-bdfb08e54845"
+      ],
+      "observado": "401 y mensaje 'Credenciales inválidas'; sin token",
+      "motivo": "",
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:08:08-03:00"
+    },
+    {
+      "id": "P05",
+      "flujo": "F03 Login y acceso a Mis pedidos",
+      "requisito": "R03",
+      "criterio": "CA05",
+      "esperado": "200 con JWT; la primera ruta protegida se enruta tras la validación del Auth Service",
+      "critica": true,
+      "inicio": "2026-12-08T14:08:08-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P05_pantalla.png",
+        "ENSAYO03_escritorio_P05.json"
+      ],
+      "cids": [
+        "web-6113aa9c3a3b",
+        "web-6513847ff7a9",
+        "web-6681400db3e3"
+      ],
+      "observado": "",
+      "motivo": "GET /orders/me tras login: None",
+      "estado": "FALLIDA",
+      "fin": "2026-12-08T14:08:12-03:00"
+    },
+    {
+      "id": "P06",
+      "flujo": "F05 Crear pedido desde el carrito",
+      "requisito": "R05",
+      "criterio": "CA06",
+      "esperado": "201; la pantalla muestra la referencia y el total del servidor; PEDIDO+DETALLE en ORDERS y stock reservado (-1)",
+      "critica": true,
+      "inicio": "2026-12-08T14:08:12-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P06_pantalla.png",
+        "ENSAYO03_escritorio_P06.json"
+      ],
+      "cids": [
+        "web-1816aeed211e",
+        "web-4591242c4cec",
+        "web-47cc3b11af03",
+        "web-7f46e4746c04"
+      ],
+      "observado": "Pedido PED-5B8817068FEE total 3990 PENDIENTE_PAGO en pantalla y en ORDERS.PEDIDO; stock 56->55",
+      "motivo": "",
+      "datos": {
+        "respuesta": {
+          "id": 5,
+          "referencia": "PED-5B8817068FEE",
+          "subtotal": 3990,
+          "costoEnvio": 0,
+          "total": 3990,
+          "estado": "PENDIENTE_PAGO"
+        },
+        "PEDIDO": [
+          {
+            "ID_PEDIDO": "5",
+            "ESTADO": "PENDIENTE_PAGO",
+            "TOTAL": "3990",
+            "ID_CLIENTE": "4"
+          }
+        ],
+        "DETALLE_PEDIDO": [
+          {
+            "ID_PRODUCTO": "1",
+            "CANTIDAD": "1",
+            "PRECIO_UNITARIO": "3990"
+          }
+        ],
+        "stock_antes": 56,
+        "stock_despues": 55,
+        "reserva": [
+          {
+            "N": "1"
+          }
+        ]
+      },
+      "buscar_en_logs": [
+        "PED-5B8817068FEE"
+      ],
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:08:18-03:00"
+    },
+    {
+      "id": "P07",
+      "flujo": "F07 Pagar pedido (pasarela de prueba + webhook HMAC)",
+      "requisito": "R07",
+      "criterio": "CA07",
+      "esperado": "Tras aprobar en la pasarela la pantalla muestra PAGADO; PEDIDO=PAGADO, PAGO APROBADO por el monto del servidor, 1 VENTA, 1 BOLETA y 4 efectos del outbox ENVIADO",
+      "critica": true,
+      "inicio": "2026-12-08T14:08:18-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P07_pasarela.png",
+        "ENSAYO03_escritorio_P07_pantalla.png",
+        "ENSAYO03_escritorio_P07.json"
+      ],
+      "cids": [
+        "web-08907d6b0de4",
+        "web-5a910dabcb51",
+        "web-94ffe5fea30b",
+        "web-a848a4d7b85f",
+        "web-ed4e3597100b",
+        "web-f6df72399a02",
+        "web-faddbe1c1810",
+        "web-fe3d63eba8b2"
+      ],
+      "observado": "Pantalla PAGADO; PAGO APROBADO monto 3990; 1 VENTA; boleta B-00001001; outbox 4 ENVIADO",
+      "motivo": "",
+      "datos": {
+        "PEDIDO": [
+          {
+            "ESTADO": "PAGADO"
+          }
+        ],
+        "PAGO": [
+          {
+            "ESTADO": "APROBADO",
+            "MONTO": "3990",
+            "ID_TRANSACCION_EXT": "TX-BB66B2D10309715A"
+          }
+        ],
+        "VENTA": [
+          {
+            "N": "1"
+          }
+        ],
+        "BOLETA": [
+          {
+            "NUMERO": "B-00001001"
+          }
+        ],
+        "OUTBOX": [
+          {
+            "TIPO": "PEDIDO_PAGADO",
+            "ESTADO": "ENVIADO"
+          },
+          {
+            "TIPO": "RESERVA_CONFIRMAR",
+            "ESTADO": "ENVIADO"
+          },
+          {
+            "TIPO": "DESPACHO_CREAR",
+            "ESTADO": "ENVIADO"
+          },
+          {
+            "TIPO": "BOLETA_NOTIFICAR",
+            "ESTADO": "ENVIADO"
+          }
+        ],
+        "ui": "PAGADO",
+        "banner": "Pago confirmado por la pasarela. ¡Gracias!"
+      },
+      "buscar_en_logs": [
+        "pasarela-5-",
+        "PED-5B8817068FEE"
+      ],
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:08:26-03:00"
+    },
+    {
+      "id": "P08",
+      "flujo": "F07 Persistencia tras nueva sesión",
+      "requisito": "R07/R09",
+      "criterio": "CA08",
+      "esperado": "En un navegador nuevo, tras login, el pedido sigue PAGADO y la boleta es visible",
+      "critica": true,
+      "inicio": "2026-12-08T14:08:26-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P08_pantalla.png",
+        "ENSAYO03_escritorio_P08.json"
+      ],
+      "cids": [
+        "web-038f608629d9",
+        "web-14d6c4b3a4f1",
+        "web-4233ae36cd1a",
+        "web-570b226820e2",
+        "web-60f42429ec2e"
+      ],
+      "observado": "Nueva sesión: Mis pedidos muestra PAGADO; detalle por GraphQL y boleta visibles",
+      "motivo": "",
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:08:30-03:00"
+    },
+    {
+      "id": "P09",
+      "flujo": "F07 Reintento del pago (webhook duplicado)",
+      "requisito": "R07",
+      "criterio": "CA09",
+      "esperado": "Un segundo webhook de la misma transacción no crea otro pago ni otra venta",
+      "critica": true,
+      "inicio": "2026-12-08T14:08:30-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P09_pantalla.png",
+        "ENSAYO03_escritorio_P09.json"
+      ],
+      "cids": [
+        "web-07ecd5f295a5",
+        "web-0e1042f3a7f3",
+        "web-3e2894227848",
+        "web-8fdad64a4d39",
+        "web-ce1304f6be59",
+        "web-f2d35a267a9a"
+      ],
+      "observado": "Segunda aprobación del mismo checkout: 1 PAGO aprobado y 1 VENTA (sin doble cobro)",
+      "motivo": "",
+      "buscar_en_logs": [
+        "pasarela-5-"
+      ],
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:08:38-03:00"
+    },
+    {
+      "id": "P10",
+      "flujo": "F05 Reintento de compra (doble clic)",
+      "requisito": "R05",
+      "criterio": "CA10",
+      "esperado": "Dos envíos con la misma Idempotency-Key devuelven el mismo pedido y reservan stock una vez",
+      "critica": false,
+      "inicio": "2026-12-08T14:08:38-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P10_pantalla.png",
+        "ENSAYO03_escritorio_P10.json"
+      ],
+      "cids": [
+        "web-4644be7e2072",
+        "web-4f9e616218a3",
+        "web-6ade06ffd61d",
+        "web-d80bb5a64c5b",
+        "web-f12948926af1"
+      ],
+      "observado": "Misma Idempotency-Key: 201 y luego 200 con el mismo pedido 6; stock -1 una sola vez",
+      "motivo": "",
+      "datos": {
+        "primera": {
+          "status": 201,
+          "data": {
+            "id": 6,
+            "referencia": "PED-4A903928BDED",
+            "subtotal": 3990,
+            "costoEnvio": 0,
+            "total": 3990,
+            "estado": "PENDIENTE_PAGO"
+          },
+          "cid": "web-4644be7e2072"
+        },
+        "segunda": {
+          "status": 200,
+          "data": {
+            "id": 6,
+            "referencia": "PED-4A903928BDED",
+            "subtotal": 3990,
+            "costoEnvio": 0,
+            "total": 3990,
+            "estado": "PENDIENTE_PAGO",
+            "reutilizado": true
+          },
+          "cid": "web-f12948926af1"
+        },
+        "stock": [
+          55,
+          54
+        ]
+      },
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:08:42-03:00"
+    },
+    {
+      "id": "P11",
+      "flujo": "F05 Cantidad fuera de límite",
+      "requisito": "R05",
+      "criterio": "CA11",
+      "esperado": "400 con mensaje; ningún pedido creado",
+      "critica": false,
+      "inicio": "2026-12-08T14:08:42-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P11_pantalla.png",
+        "ENSAYO03_escritorio_P11.json"
+      ],
+      "cids": [
+        "web-06f1834829c4",
+        "web-4fdb3269e135",
+        "web-72e2f2e0cd9f",
+        "web-d6ba831772bc"
+      ],
+      "observado": "Cantidad 51 (> límite 50): 400 'Items inválidos'",
+      "motivo": "",
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:08:46-03:00"
+    },
+    {
+      "id": "P12",
+      "flujo": "Acceso sin sesión",
+      "requisito": "RS1",
+      "criterio": "CA12",
+      "esperado": "401 y la petición no llega a orders",
+      "critica": true,
+      "inicio": "2026-12-08T14:08:46-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P12_pantalla.png",
+        "ENSAYO03_escritorio_P12.json"
+      ],
+      "cids": [
+        "web-1857c94391cf"
+      ],
+      "observado": "GET /orders/me sin token -> 401; el Gateway no enruta (sin líneas en orders)",
+      "motivo": "",
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:08:50-03:00"
+    },
+    {
+      "id": "P13",
+      "flujo": "Sesión expirada",
+      "requisito": "RS1",
+      "criterio": "CA13",
+      "esperado": "401 por expiración y el frontend cierra la sesión",
+      "critica": true,
+      "inicio": "2026-12-08T14:08:50-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P13_pantalla.png",
+        "ENSAYO03_escritorio_P13.json"
+      ],
+      "cids": [
+        "web-0719457b65a5",
+        "web-db74c1335967"
+      ],
+      "observado": "JWT con firma válida pero vencido -> Auth Service 'token expirado' -> 401; el frontend borra la sesión",
+      "motivo": "",
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:08:55-03:00"
+    },
+    {
+      "id": "P14",
+      "flujo": "Rol sin permiso",
+      "requisito": "RS2",
+      "criterio": "CA14",
+      "esperado": "403 decidido por el Auth Service; ninguna fila nueva",
+      "critica": true,
+      "inicio": "2026-12-08T14:08:55-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P14_pantalla.png",
+        "ENSAYO03_escritorio_P14.json"
+      ],
+      "cids": [
+        "web-06477d63990c",
+        "web-61bba3a03c6e",
+        "web-83d1655137a7",
+        "web-d8e7dabf9c0d"
+      ],
+      "observado": "CLIENTE intenta crear producto -> Auth Service DENEGADO -> 403 sin enrutar; PRODUCTO sin cambios",
+      "motivo": "",
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:08:59-03:00"
+    },
+    {
+      "id": "P15",
+      "flujo": "Recurso ajeno (REST y GraphQL)",
+      "requisito": "RS3",
+      "criterio": "CA15",
+      "esperado": "404/null sin revelar datos del pedido de otro cliente",
+      "critica": true,
+      "inicio": "2026-12-08T14:08:59-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P15_pantalla.png",
+        "ENSAYO03_escritorio_P15.json"
+      ],
+      "cids": [
+        "web-31b6f66d0bc4",
+        "web-8864b337b059",
+        "web-8a6da7194a4e",
+        "web-9acc0b76a747",
+        "web-a65ea6bcb4ad",
+        "web-ee98032eee1f"
+      ],
+      "observado": "Cliente B pide el pedido de A: REST 404 y GraphQL resumenPedido=null; no se revela la referencia",
+      "motivo": "",
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:09:04-03:00"
+    },
+    {
+      "id": "P16",
+      "flujo": "G01 Agregación GraphQL en pantalla",
+      "requisito": "R09",
+      "criterio": "CA16",
+      "esperado": "200 sin errors; la pantalla combina datos de orders e inventory; ambos servicios registran el mismo cid",
+      "critica": true,
+      "inicio": "2026-12-08T14:09:04-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P16_pantalla.png",
+        "ENSAYO03_escritorio_P16.json"
+      ],
+      "cids": [
+        "web-176ae9bafe46",
+        "web-33950bd55c10",
+        "web-46b6988c5833",
+        "web-ca8d2a12f999"
+      ],
+      "observado": "Detalle del pedido: GraphQL agrega orders (estado/montos) + inventory (precio y categoría de hoy) con el mismo cid",
+      "motivo": "",
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:09:07-03:00"
+    },
+    {
+      "id": "P17",
+      "flujo": "GraphQL: consulta sobre el límite",
+      "requisito": "R09",
+      "criterio": "CA17",
+      "esperado": "La consulta que excede el costo configurado (150) es rechazada",
+      "critica": false,
+      "inicio": "2026-12-08T14:09:07-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P17_pantalla.png",
+        "ENSAYO03_escritorio_P17.json"
+      ],
+      "cids": [
+        "web-5652cb9ae355",
+        "web-bd30947305ee",
+        "web-d84debf870f4",
+        "web-f67b3f265c0b"
+      ],
+      "observado": "Consulta de 31 catálogos rechazada: The maximum allowed operation complexity was exceeded.",
+      "motivo": "",
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:09:11-03:00"
+    },
+    {
+      "id": "P18",
+      "flujo": "GraphQL con dependencia caída",
+      "requisito": "R09",
+      "criterio": "CA18",
+      "esperado": "Error parcial visible (aviso), nunca presentado como información completa; recuperación al volver inventory",
+      "critica": false,
+      "inicio": "2026-12-08T14:09:11-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P18_pantalla.png",
+        "ENSAYO03_escritorio_P18.json"
+      ],
+      "cids": [
+        "web-32544240cea8",
+        "web-51f8c5175436",
+        "web-6b1d78ca0ba7",
+        "web-9342930d116b",
+        "web-f2ee0264f5a5"
+      ],
+      "observado": "Con inventory detenido el detalle muestra el pedido con aviso de datos de catálogo no disponibles (no como completo); al reiniciar se recupera",
+      "motivo": "",
+      "datos": {
+        "pantalla": "Pedido PED-5B8817068FEE\nPAGADO\n\nAlgunos datos del catálogo no están disponibles en este momento.\n\nPRODUCTO\tCANT.\tPRECIO PAGADO\tHOY\nIPA Tropical 355ml\n\t1\t$3.990\t—\n\nEntrega: Av. Prueba 123, Santiago\n\nSubtotal $3.990 · Despacho gratis · Total $3.990\n\nVer boleta",
+        "graphql": {
+          "t": "2026-12-08T14:09:14-03:00",
+          "metodo": "POST",
+          "url": "/api/v1/graphql",
+          "status": 200,
+          "X-Correlation-Id": "web-32544240cea8",
+          "Authorization": "Bearer <depurado>",
+          "Idempotency-Key": null,
+          "respuesta": "{\"errors\":[{\"message\":\"Unexpected Execution Error\",\"locations\":[{\"line\":4,\"column\":46}],\"path\":[\"resumenPedido\",\"items\",0,\"producto\"]}],\"data\":{\"resumenPedido\":{\"id\":5,\"referencia\":\"PED-5B8817068FEE\",\"estado\":\"PAGADO\",\"subtotal\":3990,\"costoEnvio\":0,\"total\":3990,\"direccion\":\"Av. Prueba 123, Santiago\",\"items\":[{\"nombre\":\"IPA Tropical 355ml\",\"cantidad\":1,\"precioUnitario\":3990,\"producto\":null}]}}}",
+          "X-Correlation-Id(respuesta)": "web-32544240cea8"
+        }
+      },
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:09:26-03:00"
+    },
+    {
+      "id": "P19",
+      "flujo": "Compra con orders caído y recuperación",
+      "requisito": "R05",
+      "criterio": "CA19",
+      "esperado": "Mensaje comprensible sin pedido creado; al volver orders el reintento funciona",
+      "critica": false,
+      "inicio": "2026-12-08T14:09:26-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P19_pantalla.png",
+        "ENSAYO03_escritorio_P19.json"
+      ],
+      "cids": [
+        "web-1f7033b2f3d9",
+        "web-6725e1740599",
+        "web-83105f677a9e",
+        "web-909098a7ea77",
+        "web-cfb5f74fed9d"
+      ],
+      "observado": "orders detenido: 502 y mensaje 'No se pudo crear el pedido'; tras reiniciarlo el mismo botón crea el pedido (201)",
+      "motivo": "",
+      "datos": {
+        "mensaje": "No se pudo crear el pedido",
+        "respuesta": {
+          "t": "2026-12-08T14:09:32-03:00",
+          "metodo": "POST",
+          "url": "/api/v1/orders",
+          "status": 502,
+          "X-Correlation-Id": "web-cfb5f74fed9d",
+          "Authorization": "Bearer <depurado>",
+          "Idempotency-Key": "e8bfb99f-72b4-4b1c-bd12-813b42d10592",
+          "respuesta": "",
+          "X-Correlation-Id(respuesta)": "web-cfb5f74fed9d"
+        }
+      },
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:09:44-03:00"
+    },
+    {
+      "id": "P20",
+      "flujo": "Webhook con firma inválida",
+      "requisito": "R07",
+      "criterio": "CA20",
+      "esperado": "401; ningún pago registrado",
+      "critica": true,
+      "inicio": "2026-12-08T14:09:44-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P20_pantalla.png",
+        "ENSAYO03_escritorio_P20.json"
+      ],
+      "cids": [
+        "e2e-webhook-4469cd1c",
+        "web-795ccdb5d7f1"
+      ],
+      "observado": "Webhook con firma falsa -> payments verifica HMAC con WEBHOOK_SECRET (Vault) -> 401; nada se registra",
+      "motivo": "",
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:09:48-03:00"
+    },
+    {
+      "id": "P21",
+      "flujo": "Vault: mínimo privilegio por servicio",
+      "requisito": "RS4",
+      "criterio": "CA21",
+      "esperado": "Cada token de servicio solo lee sus secretos; uno ajeno es denegado por Vault",
+      "critica": false,
+      "inicio": "2026-12-08T14:09:48-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P21_pantalla.png",
+        "ENSAYO03_escritorio_P21.json"
+      ],
+      "cids": [],
+      "observado": "Token de orders: DB_ORDERS_PWD permitido; WEBHOOK_SECRET -> Vault 403 permission denied",
+      "motivo": "",
+      "datos": {
+        "orders->DB_ORDERS_PWD": "OK: Vault entregó el secreto (24 caracteres; valor no registrado)",
+        "orders->WEBHOOK_SECRET": "Error reading secret/data/craftbeer/WEBHOOK_SECRET: Error making API request. URL: GET http://127.0.0.1:8200/v1/secret/data/craftbeer/WEBHOOK_SECRET Code: 403. Errors: * 1 error occurred: * permission denied"
+      },
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:09:52-03:00"
+    },
+    {
+      "id": "P22",
+      "flujo": "F07 Pago rechazado por el proveedor",
+      "requisito": "R07",
+      "criterio": "CA22",
+      "esperado": "Mensaje de rechazo; el pedido queda PENDIENTE_PAGO y no hay pago aprobado",
+      "critica": false,
+      "inicio": "2026-12-08T14:09:52-03:00",
+      "evidencias": [
+        "ENSAYO03_escritorio_P22_pantalla.png",
+        "ENSAYO03_escritorio_P22.json"
+      ],
+      "cids": [
+        "web-0854215006a9",
+        "web-29c7d969cc44",
+        "web-42e2389a1679",
+        "web-491b7019ec8a",
+        "web-4e381a82ee72",
+        "web-4e64f10c185d",
+        "web-a20511f50f68",
+        "web-f215fad7f678",
+        "web-f3c3d4751295"
+      ],
+      "observado": "Pago rechazado en la pasarela: aviso en pantalla, pedido PED-26E9C47C5C38 sigue PENDIENTE_PAGO y sin pago aprobado",
+      "motivo": "",
+      "estado": "APROBADA",
+      "fin": "2026-12-08T14:09:57-03:00"
+    }
+  ],
+  "fin": "2026-12-08T14:09:57-03:00"
+}

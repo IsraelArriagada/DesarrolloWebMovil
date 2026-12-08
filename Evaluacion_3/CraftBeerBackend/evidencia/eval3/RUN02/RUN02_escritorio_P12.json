@@ -1,0 +1,42 @@
+{
+  "id": "P12",
+  "flujo": "Acceso sin sesión",
+  "requisito": "RS1",
+  "criterio": "CA12",
+  "esperado": "401 y la petición no llega a orders",
+  "critica": true,
+  "inicio": "2026-12-08T14:20:08-03:00",
+  "evidencias": [
+    "RUN02_escritorio_P12_pantalla.png"
+  ],
+  "cids": [
+    "web-b03d6f0c6f1f"
+  ],
+  "observado": "GET /orders/me sin token -> 401; el Gateway no enruta (sin líneas en orders)",
+  "motivo": "",
+  "estado": "APROBADA",
+  "red": [
+    {
+      "t": "2026-12-08T14:20:09-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/orders/me",
+      "status": 401,
+      "X-Correlation-Id": "web-b03d6f0c6f1f",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": "",
+      "X-Correlation-Id(respuesta)": "web-b03d6f0c6f1f"
+    }
+  ],
+  "consola": [
+    "[error] Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "[info] [api] GET /api/v1/orders/me -> 401 cid=web-b03d6f0c6f1f"
+  ],
+  "logs": {
+    "gateway": [
+      "gateway-1  | 17:20:09.677 info: ApiGateway cid=web-b03d6f0c6f1f GW <- GET /api/v1/orders/me desde 172.23.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 17:20:09.679 warn: ApiGateway cid=web-b03d6f0c6f1f GW -> 401 NO enrutado: GET /api/v1/orders/me (1 ms) — ruta protegida y la petición no trae JWT"
+    ]
+  },
+  "fin": "2026-12-08T14:20:11-03:00"
+}

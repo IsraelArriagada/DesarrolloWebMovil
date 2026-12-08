@@ -1,0 +1,20 @@
+{
+  "id": "P07",
+  "flujo": "F07 Pagar pedido (pasarela de prueba + webhook HMAC)",
+  "requisito": "R07",
+  "criterio": "CA07",
+  "esperado": "Tras aprobar en la pasarela la pantalla muestra PAGADO; PEDIDO=PAGADO, PAGO APROBADO por el monto del servidor, 1 VENTA, 1 BOLETA y 4 efectos del outbox ENVIADO",
+  "critica": true,
+  "inicio": "2026-12-08T13:51:46-03:00",
+  "evidencias": [
+    "ENSAYO01_escritorio_P07_pantalla.png"
+  ],
+  "cids": [],
+  "observado": "",
+  "motivo": "no hay pedido de P06",
+  "estado": "FALLIDA",
+  "red": [],
+  "consola": [],
+  "logs": {},
+  "fin": "2026-12-08T13:51:49-03:00"
+}

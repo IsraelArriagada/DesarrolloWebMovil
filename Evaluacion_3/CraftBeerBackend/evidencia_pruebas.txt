@@ -1,34 +1,112 @@
-[PASS] Registro mayor de edad -> 201
-[PASS] Registro menor de edad -> 422
-[PASS] Correo duplicado -> 409
-[PASS] Login OK -> 200
-[PASS] Sin token -> 401
-[PASS] Spoof X-User-Role no eleva privilegios -> 403
-[PASS] Acceso directo a servicio rechazado (403 o inalcanzable) (resp=0)
-[PASS] Catálogo público -> 200
-[PASS] Crear pedido -> 201 y total = 2*3990 ({'id': 5, 'referencia': 'PED-36C919715502', 'subtotal': 7980, 'costoEnvio': 0, 'total': 7980, 'estado': 'PENDIENTE_PAGO'})
-[PASS] Ownership: otro cliente -> 404
-[PASS] Dueño ve su pedido -> 200
-[PASS] Cantidad excesiva -> 400
-[PASS] Sin stock -> 409
-[PASS] Webhook monto distinto -> 422
-[PASS] Webhook firma inválida -> 401
-[PASS] Webhook válido -> confirmado
-[PASS] Pago duplicado idempotente (no doble cobro)
-[PASS] Boleta emitida
-[PASS] Boleta ajena -> 404
-[PASS] Reserva descuenta stock
-[PASS] Anular pedido -> 200
-[PASS] Anulación recupera stock
-[PASS] GraphQL resumenPedido agrega Orders+Inventory ({'data': {'resumenPedido': {'referencia': 'PED-36C919715502', 'total': 7980, 'items': [{'cantidad': 2, 'producto': {'nombre': 'IPA Tropical 355ml'}}]}}})
-[PASS] GraphQL: campo idCliente denegado a CLIENTE
-[PASS] GraphQL: pedido ajeno -> null
-[PASS] GraphQL sin token -> 401
-[PASS] GraphQL rechaza consulta de costo excesivo
-[PASS] GraphQL limita tamaño de página
-[PASS] CLIENTE no accede a despacho -> 403
-[PASS] CLIENTE no crea productos -> 403
-[PASS] DESPACHO ve cola
-[PASS] Entrega sin verificar edad -> 422
-[PASS] Entrega con edad verificada -> 200
-RESULTADO: 33/33 pruebas OK  (2026-11-09T23:37:57)
+Craft & Beer — smoke test  fecha=2026-12-08T14:32:42  commit=sin-git  web=http://localhost:8080
+
+== Frontera de red y despliegue
+[PASS] T01 Frontend servido por web:8080
+[PASS] T02 API Gateway NO publicado en el host (5000)
+[PASS] T03 Oracle NO publicado en el host (1521)
+[PASS] T04 Pasarela de prueba disponible
+[PASS] T05 Ruta interna /stock/reservations no existe en el Gateway -> 404 (resp=404)
+
+== Registro, autenticación y edad
+[PASS] T07 Registro mayor de edad -> 201
+[PASS] T08 Registro menor de edad -> 422 (Ley 19.925)
+[PASS] T09 Correo duplicado -> 409
+[PASS] T10 Login OK -> 200 con JWT
+[PASS] T11 Login con clave incorrecta -> 401
+[PASS] T70 Perfil propio -> 200 sin datos sensibles
+[PASS] T71 Editar perfil ajeno -> 403
+[PASS] T06 Endpoint interno /clients/{id}/eligibility rechaza tráfico del Gateway (403/404) (resp=403)
+
+== Autorización y suplantación de identidad
+[PASS] T12 Sin token -> 401
+[PASS] T13 Spoof X-User-Role no eleva privilegios -> 403
+[PASS] T14 JWT con firma falsa -> 401
+
+== Catálogo, pedidos y cálculo en servidor
+[PASS] T15 Catálogo público -> 200
+[PASS] T16 Crear pedido -> 201 y total = 2*3990 ({'id': 4, 'referencia': 'PED-90773EBF32B1', 'subtotal': 7980, 'costoEnvio': 0, 'total': 7980, 'estado': 'PENDIENTE_PAGO'})
+[PASS] T17 Precio/total enviados por el navegador se ignoran (total=3990) ({'id': 5, 'referencia': 'PED-01D48F5C89D3', 'subtotal': 3990, 'costoEnvio': 0, 'total': 3990, 'estado': 'PENDIENTE_PAGO'})
+[PASS] T18 Despacho fuera de radio y < $25.000 cobra tarifa (3790+2990) ({'id': 6, 'referencia': 'PED-652DDDF6D2E6', 'subtotal': 3790, 'costoEnvio': 2990, 'total': 6780, 'estado': 'PENDIENTE_PAGO'})
+[PASS] T19 Propiedad: otro cliente -> 404 sin datos
+[PASS] T20 Cabeceras internas enviadas por el cliente se descartan -> 404
+[PASS] T21 Dueño ve su pedido -> 200
+[PASS] T22 Cantidad excesiva -> 400
+[PASS] T23 Sin stock -> 409
+[PASS] T24 Sin confirmar mayoría de edad -> 422
+
+== Pagos: inicio, webhook firmado e idempotencia
+[PASS] T25 Iniciar pago: monto = total del pedido y checkoutUrl ({'idPedido': 4, 'monto': 7980, 'checkoutId': 'fake-checkout-4-7980', 'reutilizado': False, 'checkoutUrl': 'http://localhost:5100/checkout?id=fake-checkout-4-7980'})
+[PASS] T26 Iniciar pago de pedido ajeno -> 404
+[PASS] T27 Pasarela muestra checkout válido
+[PASS] T28 Pasarela rechaza checkout malformado -> 400
+[PASS] T29 Webhook con monto alterado -> 422
+[PASS] T30 Webhook firma inválida -> 401
+[PASS] T31 Navegador sin firma no puede marcar pagado -> 401
+[PASS] T32 Webhook válido -> confirmado
+[PASS] T33 Webhook duplicado idempotente (sin doble cobro)
+[PASS] T34 Segunda transacción para pedido ya pagado -> duplicado
+[PASS] T35 Pedido queda PAGADO (PAGADO)
+[PASS] T36 Boleta emitida
+[PASS] T37 Boleta ajena -> 404
+
+== Anulación y recuperación de stock
+[PASS] T38 Reserva descuenta stock
+[PASS] T39 Anular pedido ajeno -> 404
+[PASS] T40 Anular pedido -> 200
+[PASS] T41 Anulación recupera stock
+[PASS] T42 Anular dos veces -> 409
+
+== GraphQL Gateway privado
+[PASS] T43 resumenPedido agrega Orders+Inventory ({'data': {'resumenPedido': {'referencia': 'PED-90773EBF32B1', 'total': 7980, 'items': [{'cantidad': 2, 'producto': {'nombre': 'IPA Tropical 355ml'}}]}}})
+[PASS] T44 Campo idCliente denegado a CLIENTE
+[PASS] T45 Pedido ajeno -> null
+[PASS] T46 GraphQL sin token -> 401
+[PASS] T47 stockInterno denegado a CLIENTE
+[PASS] T48 Rechaza consulta de costo excesivo
+[PASS] T49 Limita tamaño de página
+[PASS] T50 Introspección deshabilitada fuera de Development
+
+== Roles de personal
+[PASS] T51 CLIENTE no accede a despacho -> 403
+[PASS] T52 CLIENTE no crea productos -> 403
+[PASS] T53 Login staff (admin, cajero, despacho)
+[PASS] T54 CAJERO no ve reporte de ventas -> 403
+[PASS] T55 ADMIN ve reporte de ventas
+[PASS] T56 ADMIN obtiene stockInterno
+[PASS] T57 DESPACHO ve cola
+[PASS] T58 Entrega sin verificar edad -> 422
+[PASS] T59 Entrega con edad verificada -> 200
+[PASS] T60 Estado de despacho se refleja en el pedido (ENTREGADO) (ENTREGADO)
+
+== Concurrencia: sin sobreventa
+[PASS] T61 8 compras simultáneas de 2u con stock 15: 7 OK y 1 rechazada (códigos=[201, 201, 201, 201, 201, 201, 201, 409] stock_final=1)
+
+== Límite de solicitudes por cliente
+[PASS] T62 Más de 10 req/s a una ruta -> 429 (429=15 de 25)
+
+== Integridad: idempotencia, outbox de pagos y reglas de anulación
+[PASS] T72 Login con correo inexistente -> 401 con el mismo mensaje (sin enumeración)
+[PASS] T73 Misma Idempotency-Key -> mismo pedido (201 y luego 200, reutilizado) (201/200)
+[PASS] T74 El reintento NO reservó stock dos veces (stock 49 -> 48)
+[PASS] T75 La clave es por cliente: otro cliente con la misma clave crea su pedido
+[PASS] T76 Idempotency-Key mal formada -> 400
+[PASS] T77 Producto repetido en el pedido -> 400
+[PASS] T78 Reintentar el inicio de pago reutiliza el PAGO pendiente (no duplica filas)
+[PASS] T79 Método de pago no soportado -> 400 (antes 500)
+[PASS] T80 Webhook: los 4 efectos del pago (outbox) se entregan al instante ({'confirmado': True, 'boleta': 'B-00001002', 'efectosPendientes': 0})
+[PASS] T81 Cliente NO puede anular un pedido PAGADO -> 409 (antes quedaba cobrado y anulado)
+[PASS] T82 /admin/outbox: PEDIDO_PAGADO, RESERVA_CONFIRMAR, DESPACHO_CREAR y BOLETA_NOTIFICAR ENVIADOS (['BOLETA_NOTIFICAR', 'DESPACHO_CREAR', 'RESERVA_CONFIRMAR', 'PEDIDO_PAGADO'])
+[PASS] T83 CLIENTE no ve el outbox -> 403
+[PASS] T84 Editar cliente inexistente -> 404 (antes 204)
+[PASS] T85 Crear producto con id existente -> 409 (antes 500)
+
+== Resiliencia: caída de dependencias y persistencia
+[PASS] T63 Inventory caído: crear pedido -> 503 controlado (sin pedido huérfano) (resp=503)
+[PASS] T64 Inventory caído: GraphQL responde con errors y sin stack trace
+[PASS] T65 Inventory caído: consulta de pedidos sigue operando
+[PASS] T66 Inventory se recupera (healthy)
+[PASS] T67 Catálogo disponible tras recuperación
+[PASS] T68 Pedido persiste tras reiniciar orders
+[PASS] T69 Boleta persiste tras reiniciar payments
+
+RESULTADO: 85/85 pruebas OK  (2026-12-08T14:33:29)

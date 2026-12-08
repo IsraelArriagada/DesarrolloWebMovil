@@ -1,0 +1,20 @@
+{
+  "id": "P18",
+  "flujo": "GraphQL con dependencia caída",
+  "requisito": "R09",
+  "criterio": "CA18",
+  "esperado": "Error parcial visible (aviso), nunca presentado como información completa; recuperación al volver inventory",
+  "critica": false,
+  "inicio": "2026-12-08T13:52:28-03:00",
+  "evidencias": [
+    "ENSAYO01_escritorio_P18_pantalla.png"
+  ],
+  "cids": [],
+  "observado": "",
+  "motivo": "no hay pedido",
+  "estado": "FALLIDA",
+  "red": [],
+  "consola": [],
+  "logs": {},
+  "fin": "2026-12-08T13:52:32-03:00"
+}

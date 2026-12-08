@@ -1,0 +1,191 @@
+{
+  "id": "P09",
+  "flujo": "F07 Reintento del pago (webhook duplicado)",
+  "requisito": "R07",
+  "criterio": "CA09",
+  "esperado": "Un segundo webhook de la misma transacción no crea otro pago ni otra venta",
+  "critica": true,
+  "inicio": "2026-12-08T14:02:12-03:00",
+  "evidencias": [
+    "ENSAYO02_escritorio_P09_pantalla.png"
+  ],
+  "cids": [
+    "web-0f7a9be3a830",
+    "web-42bc312936d2",
+    "web-b41eb2f13628",
+    "web-b500014b8b04",
+    "web-b530d23c759b",
+    "web-be246d0c6743"
+  ],
+  "observado": "Segunda aprobación del mismo checkout: 1 PAGO aprobado y 1 VENTA (sin doble cobro)",
+  "motivo": "",
+  "buscar_en_logs": [
+    "pasarela-1-"
+  ],
+  "estado": "APROBADA",
+  "red": [
+    {
+      "t": "2026-12-08T14:02:13-03:00",
+      "metodo": "POST",
+      "url": "/api/v1/auth/login",
+      "status": 200,
+      "X-Correlation-Id": "web-b530d23c759b",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": "{\"token\": \"<JWT depurado>\", \"rol\": \"CLIENTE\", \"expiraEnMin\": 30}",
+      "X-Correlation-Id(respuesta)": "web-b530d23c759b"
+    },
+    {
+      "t": "2026-12-08T14:02:13-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/orders/me?size=50",
+      "status": 200,
+      "X-Correlation-Id": "web-42bc312936d2",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": null,
+      "respuesta": "[{\"id\":1,\"referencia\":\"PED-2D697D72F827\",\"estado\":\"PAGADO\",\"total\":3990,\"creado\":\"2026-12-08T17:01:55.542586\"}]",
+      "X-Correlation-Id(respuesta)": "web-42bc312936d2"
+    },
+    {
+      "t": "2026-12-08T14:02:13-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/clients/me",
+      "status": 200,
+      "X-Correlation-Id": "web-b500014b8b04",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": null,
+      "respuesta": "{\"ID_CLIENTE\":2,\"NOMBRE\":\"Cliente Prueba\",\"TELEFONO\":\"+56911112222\",\"DIRECCION\":\"Av. Prueba 123, Santiago\"}",
+      "X-Correlation-Id(respuesta)": "web-b500014b8b04"
+    },
+    {
+      "t": "2026-12-08T14:02:14-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/orders/me?size=50",
+      "status": 200,
+      "X-Correlation-Id": "web-be246d0c6743",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": null,
+      "respuesta": "[{\"id\":1,\"referencia\":\"PED-2D697D72F827\",\"estado\":\"PAGADO\",\"total\":3990,\"creado\":\"2026-12-08T17:01:55.542586\"}]",
+      "X-Correlation-Id(respuesta)": "web-be246d0c6743"
+    },
+    {
+      "t": "2026-12-08T14:02:14-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/clients/me",
+      "status": 200,
+      "X-Correlation-Id": "web-0f7a9be3a830",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": null,
+      "respuesta": "{\"ID_CLIENTE\":2,\"NOMBRE\":\"Cliente Prueba\",\"TELEFONO\":\"+56911112222\",\"DIRECCION\":\"Av. Prueba 123, Santiago\"}",
+      "X-Correlation-Id(respuesta)": "web-0f7a9be3a830"
+    },
+    {
+      "t": "2026-12-08T14:02:14-03:00",
+      "metodo": "POST",
+      "url": "/api/v1/graphql",
+      "status": 200,
+      "X-Correlation-Id": "web-b41eb2f13628",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": null,
+      "respuesta": "{\"data\":{\"resumenPedido\":{\"id\":1,\"referencia\":\"PED-2D697D72F827\",\"estado\":\"PAGADO\",\"subtotal\":3990,\"costoEnvio\":0,\"total\":3990,\"direccion\":\"Av. Prueba 123, Santiago\",\"items\":[{\"nombre\":\"IPA Tropical 355ml\",\"cantidad\":1,\"precioUnitario\":3990,\"producto\":{\"categoria\":\"Botellas\",\"disponible\":true,\"precio\":3990}}]}}}",
+      "X-Correlation-Id(respuesta)": "web-b41eb2f13628"
+    }
+  ],
+  "consola": [
+    "[info] [api] POST /api/v1/auth/login -> 200 cid=web-b530d23c759b",
+    "[info] [api] GET /api/v1/orders/me?size=50 -> 200 cid=web-42bc312936d2",
+    "[info] [api] GET /api/v1/clients/me -> 200 cid=web-b500014b8b04",
+    "[info] [api] GET /api/v1/orders/me?size=50 -> 200 cid=web-be246d0c6743",
+    "[info] [api] GET /api/v1/clients/me -> 200 cid=web-0f7a9be3a830",
+    "[info] [api] POST /api/v1/graphql -> 200 cid=web-b41eb2f13628"
+  ],
+  "logs": {
+    "gateway": [
+      "gateway-1  | 17:02:13.564 info: ApiGateway cid=web-b530d23c759b GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 17:02:13.814 info: ApiGateway cid=web-b530d23c759b GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (249 ms)",
+      "gateway-1  | 17:02:13.819 info: ApiGateway cid=web-b500014b8b04 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 17:02:13.820 info: ApiGateway cid=web-42bc312936d2 GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 17:02:13.822 info: ApiGateway cid=web-b500014b8b04 GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (3 ms)",
+      "gateway-1  | 17:02:13.823 info: ApiGateway cid=web-42bc312936d2 GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (3 ms)",
+      "gateway-1  | 17:02:13.970 info: ApiGateway cid=pasarela-1-3A80A96D GW <- POST /api/v1/payments/webhook desde ::ffff:172.24.0.4 (frontend vía nginx) sin JWT",
+      "gateway-1  | 17:02:13.980 info: ApiGateway cid=pasarela-1-3A80A96D GW -> ENRUTADO a POST http://payments:8080/payments/webhook con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (10 ms)",
+      "gateway-1  | 17:02:14.023 info: ApiGateway cid=web-be246d0c6743 GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 17:02:14.024 info: ApiGateway cid=web-b41eb2f13628 GW <- POST /api/v1/graphql desde 172.24.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 17:02:14.024 info: ApiGateway cid=web-0f7a9be3a830 GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 17:02:14.028 info: ApiGateway cid=web-be246d0c6743 GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (4 ms)",
+      "gateway-1  | 17:02:14.029 info: ApiGateway cid=web-0f7a9be3a830 GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (5 ms)",
+      "gateway-1  | 17:02:14.036 info: ApiGateway cid=web-b41eb2f13628 GW -> ENRUTADO a POST http://graphql:8080/graphql con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (12 ms)"
+    ],
+    "auth": [
+      "auth-1  | 17:02:13.565 INFO: cid=web-b530d23c759b AUTENTICACIÓN: login de a***@prueba.cl -> pido a clients que verifique las credenciales (BCrypt)",
+      "auth-1  | 17:02:13.813 INFO: cid=web-b530d23c759b AUTENTICACIÓN OK: JWT HS256 emitido sub=2 rol=CLIENTE exp=17:32:13 (firmado con JWT_SECRET)",
+      "auth-1  | 17:02:13.819 INFO: cid=web-b500014b8b04 VALIDACIÓN: token válido (firma, emisor, audiencia, expiración) sub=2 rol=CLIENTE | AUTORIZACIÓN GET /api/v1/clients/me -> PERMITIDO (GET ^/api/v1/clients/me$ requiere CLIENTE)",
+      "auth-1  | 17:02:13.819 INFO: cid=web-42bc312936d2 VALIDACIÓN: token válido (firma, emisor, audiencia, expiración) sub=2 rol=CLIENTE | AUTORIZACIÓN GET /api/v1/orders/me -> PERMITIDO (GET ^/api/v1/orders/me$ requiere CLIENTE)",
+      "auth-1  | 17:02:14.021 INFO: cid=web-0f7a9be3a830 VALIDACIÓN: token válido (firma, emisor, audiencia, expiración) sub=2 rol=CLIENTE | AUTORIZACIÓN GET /api/v1/clients/me -> PERMITIDO (GET ^/api/v1/clients/me$ requiere CLIENTE)",
+      "auth-1  | 17:02:14.022 INFO: cid=web-be246d0c6743 VALIDACIÓN: token válido (firma, emisor, audiencia, expiración) sub=2 rol=CLIENTE | AUTORIZACIÓN GET /api/v1/orders/me -> PERMITIDO (GET ^/api/v1/orders/me$ requiere CLIENTE)",
+      "auth-1  | 17:02:14.023 INFO: cid=web-b41eb2f13628 VALIDACIÓN: token válido (firma, emisor, audiencia, expiración) sub=2 rol=CLIENTE | AUTORIZACIÓN POST /api/v1/graphql -> PERMITIDO (ruta protegida: cualquier usuario autenticado (el servicio valida propiedad))"
+    ],
+    "clients": [
+      "clients-1  | 17:02:13.566 info: CorrelationMiddleware cid=web-b530d23c759b <- POST /internal/credentials/verify",
+      "clients-1  | 17:02:13.566 info: GatewayTrustMiddleware cid=web-b530d23c759b SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'",
+      "clients-1  | 17:02:13.567 info: Oracle cid=web-b530d23c759b BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)",
+      "clients-1  | 17:02:13.812 info: Oracle cid=web-b530d23c759b BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (5 ms)",
+      "clients-1  | 17:02:13.812 info: Oracle cid=web-b530d23c759b BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)",
+      "clients-1  | 17:02:13.812 info: ClientsService cid=web-b530d23c759b CREDENCIALES verificadas para el Auth Service: sub=2 rol=CLIENTE",
+      "clients-1  | 17:02:13.813 info: CorrelationMiddleware cid=web-b530d23c759b -> 200 POST /internal/credentials/verify (246 ms)",
+      "clients-1  | 17:02:13.820 info: CorrelationMiddleware cid=web-b500014b8b04 <- GET /clients/me",
+      "clients-1  | 17:02:13.821 info: GatewayTrustMiddleware cid=web-b500014b8b04 SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=2 rol=CLIENTE",
+      "clients-1  | 17:02:13.821 info: Oracle cid=web-b500014b8b04 BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)",
+      "clients-1  | 17:02:13.821 info: CorrelationMiddleware cid=web-b500014b8b04 -> 200 GET /clients/me (0 ms)",
+      "clients-1  | 17:02:14.027 info: CorrelationMiddleware cid=web-0f7a9be3a830 <- GET /clients/me",
+      "clients-1  | 17:02:14.027 info: GatewayTrustMiddleware cid=web-0f7a9be3a830 SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=2 rol=CLIENTE",
+      "clients-1  | 17:02:14.028 info: Oracle cid=web-0f7a9be3a830 BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)",
+      "clients-1  | 17:02:14.029 info: CorrelationMiddleware cid=web-0f7a9be3a830 -> 200 GET /clients/me (1 ms)"
+    ],
+    "inventory": [
+      "inventory-1  | 17:02:14.032 info: CorrelationMiddleware cid=web-b41eb2f13628 <- POST /products/batch",
+      "inventory-1  | 17:02:14.033 info: GatewayTrustMiddleware cid=web-b41eb2f13628 SECRETOS: PERMITIDO POST /products/batch: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'",
+      "inventory-1  | 17:02:14.034 info: Oracle cid=web-b41eb2f13628 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE ID_PRODUCTO IN (1) -> 1 fila(s) (0 ms)",
+      "inventory-1  | 17:02:14.034 info: CorrelationMiddleware cid=web-b41eb2f13628 -> 200 POST /products/batch (1 ms)"
+    ],
+    "orders": [
+      "orders-1  | 17:02:13.821 info: CorrelationMiddleware cid=web-42bc312936d2 <- GET /orders/me?size=50",
+      "orders-1  | 17:02:13.821 info: GatewayTrustMiddleware cid=web-42bc312936d2 SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=2 rol=CLIENTE",
+      "orders-1  | 17:02:13.822 info: Oracle cid=web-42bc312936d2 BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 1 fila(s) (0 ms)",
+      "orders-1  | 17:02:13.822 info: CorrelationMiddleware cid=web-42bc312936d2 -> 200 GET /orders/me (1 ms)",
+      "orders-1  | 17:02:13.973 info: CorrelationMiddleware cid=pasarela-1-3A80A96D <- GET /orders/1",
+      "orders-1  | 17:02:13.973 info: GatewayTrustMiddleware cid=pasarela-1-3A80A96D SECRETOS: PERMITIDO GET /orders/1: X-Service-Key = SVC_PAYMENTS_KEY (Vault) -> llamada del servicio 'payments'",
+      "orders-1  | 17:02:13.973 info: Oracle cid=pasarela-1-3A80A96D BD ORDERS CONSULTA: SELECT * FROM PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)",
+      "orders-1  | 17:02:13.974 info: Oracle cid=pasarela-1-3A80A96D BD ORDERS CONSULTA: SELECT ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD FROM DETALLE_PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)",
+      "orders-1  | 17:02:13.974 info: CorrelationMiddleware cid=pasarela-1-3A80A96D -> 200 GET /orders/1 (1 ms)",
+      "orders-1  | 17:02:14.025 info: CorrelationMiddleware cid=web-be246d0c6743 <- GET /orders/me?size=50",
+      "orders-1  | 17:02:14.025 info: GatewayTrustMiddleware cid=web-be246d0c6743 SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=2 rol=CLIENTE",
+      "orders-1  | 17:02:14.027 info: Oracle cid=web-be246d0c6743 BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 1 fila(s) (1 ms)",
+      "orders-1  | 17:02:14.027 info: CorrelationMiddleware cid=web-b41eb2f13628 <- GET /orders/1",
+      "orders-1  | 17:02:14.027 info: GatewayTrustMiddleware cid=web-b41eb2f13628 SECRETOS: PERMITIDO GET /orders/1: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'",
+      "orders-1  | 17:02:14.027 info: CorrelationMiddleware cid=web-be246d0c6743 -> 200 GET /orders/me (1 ms)",
+      "orders-1  | 17:02:14.028 info: Oracle cid=web-b41eb2f13628 BD ORDERS CONSULTA: SELECT * FROM PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)",
+      "orders-1  | 17:02:14.029 info: Oracle cid=web-b41eb2f13628 BD ORDERS CONSULTA: SELECT ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD FROM DETALLE_PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)",
+      "orders-1  | 17:02:14.029 info: CorrelationMiddleware cid=web-b41eb2f13628 -> 200 GET /orders/1 (2 ms)"
+    ],
+    "payments": [
+      "payments-1  | 17:02:13.972 info: CorrelationMiddleware cid=pasarela-1-3A80A96D <- POST /payments/webhook",
+      "payments-1  | 17:02:13.972 info: GatewayTrustMiddleware cid=pasarela-1-3A80A96D SECRETOS: PERMITIDO POST /payments/webhook: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-",
+      "payments-1  | 17:02:13.972 info: PaymentsService cid=pasarela-1-3A80A96D SECRETOS: webhook ACEPTADO: firma HMAC-SHA256 verificada con WEBHOOK_SECRET (Vault)",
+      "payments-1  | 17:02:13.975 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS [tx] BEGIN TRANSACTION",
+      "payments-1  | 17:02:13.978 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS [tx] PROCEDIMIENTO: SP_CONFIRMAR_PAGO -> OK o_dup=1, o_boleta=B-00001000 (2 ms)",
+      "payments-1  | 17:02:13.978 info: Oracle cid=pasarela-1-3A80A96D BD PAYMENTS [tx] COMMIT (3 ms)",
+      "payments-1  | 17:02:13.978 info: PaymentsService cid=pasarela-1-3A80A96D PAGO duplicado ignorado (tx TX-118366ED3A80A96D ya registrada): no hay doble cobro",
+      "payments-1  | 17:02:13.979 info: CorrelationMiddleware cid=pasarela-1-3A80A96D -> 200 POST /payments/webhook (7 ms)"
+    ],
+    "graphql": [
+      "graphql-1  | 17:02:14.025 info: CorrelationMiddleware cid=web-b41eb2f13628 <- POST /graphql",
+      "graphql-1  | 17:02:14.025 info: GatewayTrustMiddleware cid=web-b41eb2f13628 SECRETOS: PERMITIDO POST /graphql: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=2 rol=CLIENTE",
+      "graphql-1  | 17:02:14.035 info: CorrelationMiddleware cid=web-b41eb2f13628 -> 200 POST /graphql (10 ms)"
+    ],
+    "pasarela": [
+      "pasarela-1  | 2026-12-08 17:02:13,981 pasarela INFO webhook pedido=1 decision=APPROVED cid=pasarela-1-3A80A96D -> 200"
+    ]
+  },
+  "fin": "2026-12-08T14:02:16-03:00"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "P21",
+  "flujo": "Vault: mínimo privilegio por servicio",
+  "requisito": "RS4",
+  "criterio": "CA21",
+  "esperado": "Cada token de servicio solo lee sus secretos; uno ajeno es denegado por Vault",
+  "critica": false,
+  "inicio": "2026-12-08T14:21:10-03:00",
+  "evidencias": [
+    "RUN02_escritorio_P21_pantalla.png"
+  ],
+  "cids": [],
+  "observado": "Token de orders: DB_ORDERS_PWD permitido; WEBHOOK_SECRET -> Vault 403 permission denied",
+  "motivo": "",
+  "datos": {
+    "orders->DB_ORDERS_PWD": "OK: Vault entregó el secreto (24 caracteres; valor no registrado)",
+    "orders->WEBHOOK_SECRET": "Error reading secret/data/craftbeer/WEBHOOK_SECRET: Error making API request. URL: GET http://127.0.0.1:8200/v1/secret/data/craftbeer/WEBHOOK_SECRET Code: 403. Errors: * 1 error occurred: * permission denied"
+  },
+  "estado": "APROBADA",
+  "red": [],
+  "consola": [],
+  "logs": {},
+  "fin": "2026-12-08T14:21:14-03:00"
+}

@@ -1,0 +1,62 @@
+{
+  "id": "P13",
+  "flujo": "Sesión expirada",
+  "requisito": "RS1",
+  "criterio": "CA13",
+  "esperado": "401 por expiración y el frontend cierra la sesión",
+  "critica": true,
+  "inicio": "2026-12-08T14:23:49-03:00",
+  "evidencias": [
+    "RUN03_movil_P13_pantalla.png"
+  ],
+  "cids": [
+    "web-14c43a4c579d",
+    "web-fd16add0ded3"
+  ],
+  "observado": "JWT con firma válida pero vencido -> Auth Service 'token expirado' -> 401; el frontend borra la sesión",
+  "motivo": "",
+  "estado": "APROBADA",
+  "red": [
+    {
+      "t": "2026-12-08T14:23:51-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/orders/me?size=50",
+      "status": 401,
+      "X-Correlation-Id": "web-fd16add0ded3",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": null,
+      "respuesta": "",
+      "X-Correlation-Id(respuesta)": "web-fd16add0ded3"
+    },
+    {
+      "t": "2026-12-08T14:23:51-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/clients/me",
+      "status": 401,
+      "X-Correlation-Id": "web-14c43a4c579d",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": null,
+      "respuesta": "",
+      "X-Correlation-Id(respuesta)": "web-14c43a4c579d"
+    }
+  ],
+  "consola": [
+    "[error] Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "[error] Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "[info] [api] GET /api/v1/orders/me?size=50 -> 401 cid=web-fd16add0ded3",
+    "[info] [api] GET /api/v1/clients/me -> 401 cid=web-14c43a4c579d"
+  ],
+  "logs": {
+    "gateway": [
+      "gateway-1  | 17:23:51.154 info: ApiGateway cid=web-14c43a4c579d GW <- GET /api/v1/clients/me desde 172.23.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 17:23:51.154 info: ApiGateway cid=web-fd16add0ded3 GW <- GET /api/v1/orders/me?size=50 desde 172.23.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 17:23:51.155 warn: ApiGateway cid=web-14c43a4c579d GW -> 401 NO enrutado: GET /api/v1/clients/me (0 ms) — Auth Service: no autenticado",
+      "gateway-1  | 17:23:51.155 warn: ApiGateway cid=web-fd16add0ded3 GW -> 401 NO enrutado: GET /api/v1/orders/me (0 ms) — Auth Service: no autenticado"
+    ],
+    "auth": [
+      "auth-1  | 17:23:51.149 WARNING: cid=web-14c43a4c579d VALIDACIÓN: GET /api/v1/clients/me -> NO AUTENTICADO (token expirado) -> 401",
+      "auth-1  | 17:23:51.149 WARNING: cid=web-fd16add0ded3 VALIDACIÓN: GET /api/v1/orders/me -> NO AUTENTICADO (token expirado) -> 401"
+    ]
+  },
+  "fin": "2026-12-08T14:23:54-03:00"
+}

@@ -1,0 +1,9 @@
+clients-1  | 2026-12-08T17:00:52.247019250Z 17:00:52.241 info: SecretManager[clients] Vault OK: GET secret/data/craftbeer/DB_CLIENTS_PWD (versión 3, 24 caracteres; el valor no se registra)
+clients-1  | 2026-12-08T17:00:52.267943795Z 17:00:52.267 info: SecretManager[clients] Vault OK: GET secret/data/craftbeer/SVC_ORDERS_KEY (versión 3, 48 caracteres; el valor no se registra)
+clients-1  | 2026-12-08T17:00:52.272543451Z 17:00:52.272 info: SecretManager[clients] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 3, 48 caracteres; el valor no se registra)
+clients-1  | 2026-12-08T17:00:52.278135625Z 17:00:52.277 info: SecretManager[clients] Vault OK: GET secret/data/craftbeer/SVC_AUTH_KEY (versión 3, 48 caracteres; el valor no se registra)
+clients-1  | 2026-12-08T17:00:52.624829974Z 17:00:52.623 info: Oracle BD CLIENTS CONSULTA: SELECT 1 X FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (312 ms)
+clients-1  | 2026-12-08T17:00:52.644503361Z 17:00:52.644 info: Oracle BD CLIENTS CONSULTA: SELECT 1 X FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (12 ms)
+clients-1  | 2026-12-08T17:00:52.646279845Z 17:00:52.645 info: Oracle BD CLIENTS CONSULTA: SELECT 1 X FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (1 ms)
+clients-1  | 2026-12-08T17:00:52.646802239Z 17:00:52.646 info: Oracle BD CLIENTS CONSULTA: SELECT 1 X FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)
+clients-1  | 2026-12-08T17:00:52.987917368Z 17:00:52.987 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.

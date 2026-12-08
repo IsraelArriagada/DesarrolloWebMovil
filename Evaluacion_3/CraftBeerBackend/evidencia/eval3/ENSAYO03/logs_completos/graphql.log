@@ -1,0 +1,33 @@
+graphql-1  | 2026-12-08T17:07:22.301639007Z 17:07:22.296 info: SecretManager[graphql] Vault OK: GET secret/data/craftbeer/GATEWAY_INTERNAL_TOKEN (versión 6, 48 caracteres; el valor no se registra)
+graphql-1  | 2026-12-08T17:07:22.311203804Z 17:07:22.311 info: SecretManager[graphql] Vault OK: GET secret/data/craftbeer/SVC_GRAPHQL_KEY (versión 6, 48 caracteres; el valor no se registra)
+graphql-1  | 2026-12-08T17:07:22.363925618Z 17:07:22.363 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.
+graphql-1  | 2026-12-08T17:08:20.310488426Z 17:08:20.310 info: CorrelationMiddleware cid=web-5a910dabcb51 <- POST /graphql
+graphql-1  | 2026-12-08T17:08:20.310848660Z 17:08:20.310 info: GatewayTrustMiddleware cid=web-5a910dabcb51 SECRETOS: PERMITIDO POST /graphql: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=4 rol=CLIENTE
+graphql-1  | 2026-12-08T17:08:20.852823618Z 17:08:20.852 info: CorrelationMiddleware cid=web-5a910dabcb51 -> 200 POST /graphql (543 ms)
+graphql-1  | 2026-12-08T17:08:21.409361105Z 17:08:21.409 info: CorrelationMiddleware cid=web-94ffe5fea30b <- POST /graphql
+graphql-1  | 2026-12-08T17:08:21.409385448Z 17:08:21.409 info: GatewayTrustMiddleware cid=web-94ffe5fea30b SECRETOS: PERMITIDO POST /graphql: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=4 rol=CLIENTE
+graphql-1  | 2026-12-08T17:08:21.418413627Z 17:08:21.417 info: CorrelationMiddleware cid=web-94ffe5fea30b -> 200 POST /graphql (8 ms)
+graphql-1  | 2026-12-08T17:08:27.966918587Z 17:08:27.966 info: CorrelationMiddleware cid=web-14d6c4b3a4f1 <- POST /graphql
+graphql-1  | 2026-12-08T17:08:27.966935945Z 17:08:27.966 info: GatewayTrustMiddleware cid=web-14d6c4b3a4f1 SECRETOS: PERMITIDO POST /graphql: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=4 rol=CLIENTE
+graphql-1  | 2026-12-08T17:08:27.976878755Z 17:08:27.976 info: CorrelationMiddleware cid=web-14d6c4b3a4f1 -> 200 POST /graphql (9 ms)
+graphql-1  | 2026-12-08T17:08:35.818471215Z 17:08:35.814 info: CorrelationMiddleware cid=web-3e2894227848 <- POST /graphql
+graphql-1  | 2026-12-08T17:08:35.818822052Z 17:08:35.814 info: GatewayTrustMiddleware cid=web-3e2894227848 SECRETOS: PERMITIDO POST /graphql: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=4 rol=CLIENTE
+graphql-1  | 2026-12-08T17:08:35.846559843Z 17:08:35.844 info: CorrelationMiddleware cid=web-3e2894227848 -> 200 POST /graphql (30 ms)
+graphql-1  | 2026-12-08T17:09:02.113555439Z 17:09:02.112 info: CorrelationMiddleware cid=web-31b6f66d0bc4 <- POST /graphql
+graphql-1  | 2026-12-08T17:09:02.113582726Z 17:09:02.113 info: GatewayTrustMiddleware cid=web-31b6f66d0bc4 SECRETOS: PERMITIDO POST /graphql: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=5 rol=CLIENTE
+graphql-1  | 2026-12-08T17:09:02.128144161Z 17:09:02.127 info: CorrelationMiddleware cid=web-31b6f66d0bc4 -> 200 POST /graphql (14 ms)
+graphql-1  | 2026-12-08T17:09:05.885582168Z 17:09:05.884 info: CorrelationMiddleware cid=web-33950bd55c10 <- POST /graphql
+graphql-1  | 2026-12-08T17:09:05.885595675Z 17:09:05.884 info: GatewayTrustMiddleware cid=web-33950bd55c10 SECRETOS: PERMITIDO POST /graphql: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=4 rol=CLIENTE
+graphql-1  | 2026-12-08T17:09:05.893116296Z 17:09:05.892 info: CorrelationMiddleware cid=web-33950bd55c10 -> 200 POST /graphql (7 ms)
+graphql-1  | 2026-12-08T17:09:09.878551379Z 17:09:09.876 info: CorrelationMiddleware cid=web-5652cb9ae355 <- POST /graphql
+graphql-1  | 2026-12-08T17:09:09.878580810Z 17:09:09.876 info: GatewayTrustMiddleware cid=web-5652cb9ae355 SECRETOS: PERMITIDO POST /graphql: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=4 rol=CLIENTE
+graphql-1  | 2026-12-08T17:09:09.895534728Z 17:09:09.895 info: CorrelationMiddleware cid=web-5652cb9ae355 -> 200 POST /graphql (18 ms)
+graphql-1  | 2026-12-08T17:09:14.148021761Z 17:09:14.147 info: CorrelationMiddleware cid=web-32544240cea8 <- POST /graphql
+graphql-1  | 2026-12-08T17:09:14.148137024Z 17:09:14.147 info: GatewayTrustMiddleware cid=web-32544240cea8 SECRETOS: PERMITIDO POST /graphql: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=4 rol=CLIENTE
+graphql-1  | 2026-12-08T17:09:14.159493633Z 17:09:14.159 info: CorrelationMiddleware cid=web-32544240cea8 -> 200 POST /graphql (11 ms)
+graphql-1  | 2026-12-08T17:09:23.765887605Z 17:09:23.765 info: CorrelationMiddleware cid=web-6b1d78ca0ba7 <- POST /graphql
+graphql-1  | 2026-12-08T17:09:23.765903006Z 17:09:23.765 info: GatewayTrustMiddleware cid=web-6b1d78ca0ba7 SECRETOS: PERMITIDO POST /graphql: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=4 rol=CLIENTE
+graphql-1  | 2026-12-08T17:09:23.883775962Z 17:09:23.883 info: CorrelationMiddleware cid=web-6b1d78ca0ba7 -> 200 POST /graphql (117 ms)
+graphql-1  | 2026-12-08T17:09:54.925169896Z 17:09:54.924 info: CorrelationMiddleware cid=web-42e2389a1679 <- POST /graphql
+graphql-1  | 2026-12-08T17:09:54.925201534Z 17:09:54.924 info: GatewayTrustMiddleware cid=web-42e2389a1679 SECRETOS: PERMITIDO POST /graphql: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=4 rol=CLIENTE
+graphql-1  | 2026-12-08T17:09:54.935805997Z 17:09:54.935 info: CorrelationMiddleware cid=web-42e2389a1679 -> 200 POST /graphql (10 ms)

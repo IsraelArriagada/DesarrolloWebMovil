@@ -1,0 +1,2 @@
+pasarela-1  | 2026-12-08T17:22:25.458115165Z 2026-12-08 17:22:25,457 pasarela INFO Pasarela de prueba en :5100 -> webhook http://gateway:8080/api/v1/payments/webhook
+pasarela-1  | 2026-12-08T17:22:35.429645961Z 2026-12-08 17:22:35,429 pasarela INFO GET /health

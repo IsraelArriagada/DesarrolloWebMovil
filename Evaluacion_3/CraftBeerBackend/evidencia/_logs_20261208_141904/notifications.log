@@ -1,0 +1,3 @@
+notifications-1  | 2026-12-08T17:18:25.602280523Z 17:18:25.589 info: SecretManager[notifications] Vault OK: GET secret/data/craftbeer/DB_NOTIFICATIONS_PWD (versión 1, 24 caracteres; el valor no se registra)
+notifications-1  | 2026-12-08T17:18:25.652312114Z 17:18:25.651 info: SecretManager[notifications] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 1, 48 caracteres; el valor no se registra)
+notifications-1  | 2026-12-08T17:18:26.181291191Z 17:18:26.180 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.

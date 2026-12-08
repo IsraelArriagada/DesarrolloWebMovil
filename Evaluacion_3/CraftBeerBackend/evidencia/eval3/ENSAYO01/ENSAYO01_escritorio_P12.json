@@ -1,0 +1,45 @@
+{
+  "id": "P12",
+  "flujo": "Acceso sin sesión",
+  "requisito": "RS1",
+  "criterio": "CA12",
+  "esperado": "401 y la petición no llega a orders",
+  "critica": true,
+  "inicio": "2026-12-08T13:52:05-03:00",
+  "evidencias": [
+    "ENSAYO01_escritorio_P12_pantalla.png"
+  ],
+  "cids": [
+    "web-36c03defcd50"
+  ],
+  "observado": "GET /orders/me sin token -> 401; el Gateway no enruta (sin líneas en orders)",
+  "motivo": "",
+  "estado": "APROBADA",
+  "red": [
+    {
+      "t": "2026-12-08T13:52:06-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/orders/me",
+      "status": 401,
+      "X-Correlation-Id": "web-36c03defcd50",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": "",
+      "X-Correlation-Id(respuesta)": "web-36c03defcd50"
+    }
+  ],
+  "consola": [
+    "[error] Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "[info] [api] GET /api/v1/orders/me -> 401 cid=web-36c03defcd50"
+  ],
+  "logs": {
+    "gateway": [
+      "gateway-1  | 16:52:06.676 info: ApiGateway[0] => SpanId:21bcee431131a603, TraceId:230552a2cf71cd2f4a692d788411bada, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM3C => RequestPath:/api/v1/orders/me RequestId:0HNQL9CAAFM3C:00000001 => cid=web-36c03defcd50 GW <- GET /api/v1/orders/me desde 172.24.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 16:52:06.677 info: AuthServiceHandler[7] => SpanId:21bcee431131a603, TraceId:230552a2cf71cd2f4a692d788411bada, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM3C => RequestPath:/api/v1/orders/me RequestId:0HNQL9CAAFM3C:00000001 => cid=web-36c03defcd50 Bearer was not authenticated. Failure message: Sin token",
+      "gateway-1  | 16:52:06.677 warn: Ocelot.Authentication.Middleware.AuthenticationMiddleware[0] => SpanId:21bcee431131a603, TraceId:230552a2cf71cd2f4a692d788411bada, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM3C => RequestPath:/api/v1/orders/me RequestId:0HNQL9CAAFM3C:00000001 => cid=web-36c03defcd50 requestId: 0HNQL9CAAFM3C:00000001, previousRequestId: No PreviousRequestId, message: 'Client has NOT been authenticated for path '/api/v1/orders/me' and pipeline error set. Request for authenticated route '/api/v1/orders/me' was unauthenticated;'",
+      "gateway-1  | 16:52:06.677 warn: Ocelot.Responder.Middleware.ResponderMiddleware[0] => SpanId:21bcee431131a603, TraceId:230552a2cf71cd2f4a692d788411bada, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM3C => RequestPath:/api/v1/orders/me RequestId:0HNQL9CAAFM3C:00000001 => cid=web-36c03defcd50 requestId: 0HNQL9CAAFM3C:00000001, previousRequestId: No PreviousRequestId, message: 'Error Code: UnauthenticatedError Message: Request for authenticated route '/api/v1/orders/me' was unauthenticated errors found in ResponderMiddleware. Setting error response for request path:/api/v1/orders/me, request method: GET'",
+      "gateway-1  | 16:52:06.677 info: ApiGateway[0] => SpanId:21bcee431131a603, TraceId:230552a2cf71cd2f4a692d788411bada, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM3C => RequestPath:/api/v1/orders/me RequestId:0HNQL9CAAFM3C:00000001 => cid=web-36c03defcd50 GW -> ENRUTADO a GET http://localhost:80/api/v1/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 401 (0 ms)"
+    ]
+  },
+  "fin": "2026-12-08T13:52:08-03:00"
+}

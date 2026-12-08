@@ -1,0 +1,3 @@
+graphql-1  | 2026-12-08T16:48:12.391664625Z 16:48:12.386 info: SecretManager[graphql] Vault OK: GET secret/data/craftbeer/GATEWAY_INTERNAL_TOKEN (versión 1, 48 caracteres; el valor no se registra)
+graphql-1  | 2026-12-08T16:48:12.399917494Z 16:48:12.399 info: SecretManager[graphql] Vault OK: GET secret/data/craftbeer/SVC_GRAPHQL_KEY (versión 1, 48 caracteres; el valor no se registra)
+graphql-1  | 2026-12-08T16:48:12.604527990Z 16:48:12.603 warn: Microsoft.AspNetCore.Hosting.Diagnostics[15] Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.

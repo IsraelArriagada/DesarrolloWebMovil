@@ -1,0 +1,4 @@
+delivery-1  | 2026-12-08T16:48:05.243147453Z 16:48:05.237 info: SecretManager[delivery] Vault OK: GET secret/data/craftbeer/DB_DELIVERY_PWD (versión 1, 24 caracteres; el valor no se registra)
+delivery-1  | 2026-12-08T16:48:05.274707798Z 16:48:05.274 info: SecretManager[delivery] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 1, 48 caracteres; el valor no se registra)
+delivery-1  | 2026-12-08T16:48:05.328859778Z 16:48:05.328 info: SecretManager[delivery] Vault OK: GET secret/data/craftbeer/SVC_DELIVERY_KEY (versión 1, 48 caracteres; el valor no se registra)
+delivery-1  | 2026-12-08T16:48:05.346548050Z 16:48:05.337 warn: Microsoft.AspNetCore.Hosting.Diagnostics[15] Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.

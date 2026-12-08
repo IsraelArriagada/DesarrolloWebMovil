@@ -1,0 +1,3 @@
+graphql-1  | 2026-12-08T17:00:57.840339093Z 17:00:57.832 info: SecretManager[graphql] Vault OK: GET secret/data/craftbeer/GATEWAY_INTERNAL_TOKEN (versión 3, 48 caracteres; el valor no se registra)
+graphql-1  | 2026-12-08T17:00:57.851594272Z 17:00:57.851 info: SecretManager[graphql] Vault OK: GET secret/data/craftbeer/SVC_GRAPHQL_KEY (versión 3, 48 caracteres; el valor no se registra)
+graphql-1  | 2026-12-08T17:00:57.907848840Z 17:00:57.907 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.

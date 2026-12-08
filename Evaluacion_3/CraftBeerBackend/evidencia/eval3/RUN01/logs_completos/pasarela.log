@@ -1,0 +1,25 @@
+pasarela-1  | 2026-12-08T17:14:56.637597999Z 2026-12-08 17:14:56,637 pasarela INFO Pasarela de prueba en :5100 -> webhook http://gateway:8080/api/v1/payments/webhook
+pasarela-1  | 2026-12-08T17:15:06.573403360Z 2026-12-08 17:15:06,573 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:15:16.820512745Z 2026-12-08 17:15:16,820 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:15:27.113095439Z 2026-12-08 17:15:27,112 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:15:37.478184049Z 2026-12-08 17:15:37,477 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:15:47.731666401Z 2026-12-08 17:15:47,731 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:15:57.169978293Z 2026-12-08 17:15:57,169 pasarela INFO GET /checkout
+pasarela-1  | 2026-12-08T17:15:57.835742622Z 2026-12-08 17:15:57,835 pasarela INFO webhook pedido=1 decision=APPROVED cid=pasarela-1-289196C8 -> 200
+pasarela-1  | 2026-12-08T17:15:57.835884039Z 2026-12-08 17:15:57,835 pasarela INFO POST /checkout/confirm
+pasarela-1  | 2026-12-08T17:15:58.070636509Z 2026-12-08 17:15:58,070 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:16:08.417698101Z 2026-12-08 17:16:08,417 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:16:08.943461866Z 2026-12-08 17:16:08,943 pasarela INFO GET /checkout
+pasarela-1  | 2026-12-08T17:16:09.038449626Z 2026-12-08 17:16:09,038 pasarela INFO webhook pedido=1 decision=APPROVED cid=pasarela-1-289196C8 -> 200
+pasarela-1  | 2026-12-08T17:16:09.038461955Z 2026-12-08 17:16:09,038 pasarela INFO POST /checkout/confirm
+pasarela-1  | 2026-12-08T17:16:18.665385294Z 2026-12-08 17:16:18,665 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:16:28.944061253Z 2026-12-08 17:16:28,943 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:16:39.190384151Z 2026-12-08 17:16:39,190 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:16:49.429132479Z 2026-12-08 17:16:49,428 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:16:59.691687124Z 2026-12-08 17:16:59,691 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:17:09.937413347Z 2026-12-08 17:17:09,937 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:17:20.170651439Z 2026-12-08 17:17:20,170 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:17:29.445565364Z 2026-12-08 17:17:29,445 pasarela INFO GET /checkout
+pasarela-1  | 2026-12-08T17:17:29.516512581Z 2026-12-08 17:17:29,516 pasarela INFO webhook pedido=4 decision=REJECTED cid=pasarela-4-B78FB347 -> 200
+pasarela-1  | 2026-12-08T17:17:29.516522782Z 2026-12-08 17:17:29,516 pasarela INFO POST /checkout/confirm
+pasarela-1  | 2026-12-08T17:17:30.422577665Z 2026-12-08 17:17:30,422 pasarela INFO GET /health

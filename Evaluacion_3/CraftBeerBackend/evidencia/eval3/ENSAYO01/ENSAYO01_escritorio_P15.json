@@ -1,0 +1,20 @@
+{
+  "id": "P15",
+  "flujo": "Recurso ajeno (REST y GraphQL)",
+  "requisito": "RS3",
+  "criterio": "CA15",
+  "esperado": "404/null sin revelar datos del pedido de otro cliente",
+  "critica": true,
+  "inicio": "2026-12-08T13:52:18-03:00",
+  "evidencias": [
+    "ENSAYO01_escritorio_P15_pantalla.png"
+  ],
+  "cids": [],
+  "observado": "",
+  "motivo": "no hay pedido de A",
+  "estado": "FALLIDA",
+  "red": [],
+  "consola": [],
+  "logs": {},
+  "fin": "2026-12-08T13:52:21-03:00"
+}

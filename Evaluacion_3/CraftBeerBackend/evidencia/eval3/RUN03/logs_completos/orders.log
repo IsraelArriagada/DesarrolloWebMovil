@@ -1,0 +1,167 @@
+orders-1  | 2026-12-08T17:22:03.462520891Z 17:22:03.454 info: SecretManager[orders] Vault OK: GET secret/data/craftbeer/DB_ORDERS_PWD (versión 1, 24 caracteres; el valor no se registra)
+orders-1  | 2026-12-08T17:22:03.484448660Z 17:22:03.483 info: SecretManager[orders] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 1, 48 caracteres; el valor no se registra)
+orders-1  | 2026-12-08T17:22:03.494168230Z 17:22:03.494 info: SecretManager[orders] Vault OK: GET secret/data/craftbeer/SVC_DELIVERY_KEY (versión 1, 48 caracteres; el valor no se registra)
+orders-1  | 2026-12-08T17:22:03.506856130Z 17:22:03.506 info: SecretManager[orders] Vault OK: GET secret/data/craftbeer/SVC_GRAPHQL_KEY (versión 1, 48 caracteres; el valor no se registra)
+orders-1  | 2026-12-08T17:22:03.566293829Z 17:22:03.566 info: SecretManager[orders] Vault OK: GET secret/data/craftbeer/SVC_ORDERS_KEY (versión 1, 48 caracteres; el valor no se registra)
+orders-1  | 2026-12-08T17:22:03.583158874Z 17:22:03.582 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.
+orders-1  | 2026-12-08T17:22:58.139033787Z 17:22:58.138 info: CorrelationMiddleware cid=web-6d10f575030d <- GET /orders/me?size=50
+orders-1  | 2026-12-08T17:22:58.144928488Z 17:22:58.144 info: SecretManager[orders] Vault OK: GET secret/data/craftbeer/GATEWAY_INTERNAL_TOKEN (versión 1, 48 caracteres; el valor no se registra)
+orders-1  | 2026-12-08T17:22:58.145465356Z 17:22:58.145 info: GatewayTrustMiddleware cid=web-6d10f575030d SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:22:58.245292290Z 17:22:58.244 info: Oracle cid=web-6d10f575030d BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 0 fila(s) (93 ms)
+orders-1  | 2026-12-08T17:22:58.254304181Z 17:22:58.253 info: CorrelationMiddleware cid=web-6d10f575030d -> 200 GET /orders/me (115 ms)
+orders-1  | 2026-12-08T17:23:10.420828052Z 17:23:10.420 info: CorrelationMiddleware cid=web-b2aef9761089 <- GET /orders/me?size=50
+orders-1  | 2026-12-08T17:23:10.420845218Z 17:23:10.420 info: GatewayTrustMiddleware cid=web-b2aef9761089 SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:23:10.423263007Z 17:23:10.423 info: Oracle cid=web-b2aef9761089 BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 0 fila(s) (2 ms)
+orders-1  | 2026-12-08T17:23:10.424678806Z 17:23:10.423 info: CorrelationMiddleware cid=web-b2aef9761089 -> 200 GET /orders/me (3 ms)
+orders-1  | 2026-12-08T17:23:15.101394707Z 17:23:15.101 info: CorrelationMiddleware cid=web-657b9b02ce70 <- POST /orders
+orders-1  | 2026-12-08T17:23:15.101420082Z 17:23:15.101 info: GatewayTrustMiddleware cid=web-657b9b02ce70 SECRETOS: PERMITIDO POST /orders: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:23:15.140435356Z 17:23:15.140 info: Oracle cid=web-657b9b02ce70 BD ORDERS CONSULTA: SELECT ID_PEDIDO FROM PEDIDO_IDEMPOTENCIA WHERE ID_CLIENTE=:c AND CLAVE=:k -> 0 fila(s) (26 ms)
+orders-1  | 2026-12-08T17:23:15.236608775Z 17:23:15.236 info: Oracle cid=web-657b9b02ce70 BD ORDERS [tx] BEGIN TRANSACTION
+orders-1  | 2026-12-08T17:23:15.873061524Z 17:23:15.872 info: Oracle cid=web-657b9b02ce70 BD ORDERS [tx] PROCEDIMIENTO: SP_CREAR_PEDIDO -> OK o_id=1, o_envio=0, o_total=3990 (635 ms)
+orders-1  | 2026-12-08T17:23:15.877602265Z 17:23:15.877 info: Oracle cid=web-657b9b02ce70 BD ORDERS [tx] MODIFICACIÓN: INSERT INTO DETALLE_PEDIDO(ID_PEDIDO,ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD) VALUES(:p,:i,:n,:pr,:c) -> 1 fila(s) afectada(s) (4 ms)
+orders-1  | 2026-12-08T17:23:15.883274866Z 17:23:15.882 info: Oracle cid=web-657b9b02ce70 BD ORDERS [tx] MODIFICACIÓN: INSERT INTO PEDIDO_IDEMPOTENCIA(ID_CLIENTE,CLAVE,ID_PEDIDO) VALUES(:c,:k,:p) -> 1 fila(s) afectada(s) (5 ms)
+orders-1  | 2026-12-08T17:23:15.888463543Z 17:23:15.888 info: Oracle cid=web-657b9b02ce70 BD ORDERS [tx] COMMIT (652 ms)
+orders-1  | 2026-12-08T17:23:15.888490354Z 17:23:15.888 info: OrdersService cid=web-657b9b02ce70 PEDIDO creado: PED-63327A4FA4BE cliente 1 subtotal 3990 envío 0 total 3990 -> PENDIENTE_PAGO
+orders-1  | 2026-12-08T17:23:15.890589930Z 17:23:15.890 info: CorrelationMiddleware cid=web-657b9b02ce70 -> 201 POST /orders (789 ms)
+orders-1  | 2026-12-08T17:23:20.871862145Z 17:23:20.871 info: CorrelationMiddleware cid=web-a43898617d6d <- GET /orders/me?size=50
+orders-1  | 2026-12-08T17:23:20.871886344Z 17:23:20.871 info: GatewayTrustMiddleware cid=web-a43898617d6d SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:23:20.890644529Z 17:23:20.890 info: Oracle cid=web-a43898617d6d BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 1 fila(s) (18 ms)
+orders-1  | 2026-12-08T17:23:20.894504250Z 17:23:20.894 info: CorrelationMiddleware cid=web-a43898617d6d -> 200 GET /orders/me (22 ms)
+orders-1  | 2026-12-08T17:23:21.430928238Z 17:23:21.430 info: CorrelationMiddleware cid=web-26ede8359b78 <- GET /orders/1
+orders-1  | 2026-12-08T17:23:21.430951979Z 17:23:21.430 info: GatewayTrustMiddleware cid=web-26ede8359b78 SECRETOS: PERMITIDO GET /orders/1: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+orders-1  | 2026-12-08T17:23:21.442009525Z 17:23:21.441 info: Oracle cid=web-26ede8359b78 BD ORDERS CONSULTA: SELECT * FROM PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (9 ms)
+orders-1  | 2026-12-08T17:23:21.453957739Z 17:23:21.453 info: Oracle cid=web-26ede8359b78 BD ORDERS CONSULTA: SELECT ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD FROM DETALLE_PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (11 ms)
+orders-1  | 2026-12-08T17:23:21.456814767Z 17:23:21.456 info: CorrelationMiddleware cid=web-26ede8359b78 -> 200 GET /orders/1 (25 ms)
+orders-1  | 2026-12-08T17:23:21.855177597Z 17:23:21.854 info: CorrelationMiddleware cid=web-4d92a01f8571 <- GET /orders/1
+orders-1  | 2026-12-08T17:23:21.855193996Z 17:23:21.854 info: GatewayTrustMiddleware cid=web-4d92a01f8571 SECRETOS: PERMITIDO GET /orders/1: X-Service-Key = SVC_PAYMENTS_KEY (Vault) -> llamada del servicio 'payments'
+orders-1  | 2026-12-08T17:23:21.855623661Z 17:23:21.855 info: Oracle cid=web-4d92a01f8571 BD ORDERS CONSULTA: SELECT * FROM PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:23:21.856218403Z 17:23:21.856 info: Oracle cid=web-4d92a01f8571 BD ORDERS CONSULTA: SELECT ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD FROM DETALLE_PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:23:21.856895165Z 17:23:21.856 info: CorrelationMiddleware cid=web-4d92a01f8571 -> 200 GET /orders/1 (2 ms)
+orders-1  | 2026-12-08T17:23:22.143085956Z 17:23:22.142 info: CorrelationMiddleware cid=pasarela-1-A9DA1C08 <- GET /orders/1
+orders-1  | 2026-12-08T17:23:22.143100662Z 17:23:22.142 info: GatewayTrustMiddleware cid=pasarela-1-A9DA1C08 SECRETOS: PERMITIDO GET /orders/1: X-Service-Key = SVC_PAYMENTS_KEY (Vault) -> llamada del servicio 'payments'
+orders-1  | 2026-12-08T17:23:22.143593071Z 17:23:22.143 info: Oracle cid=pasarela-1-A9DA1C08 BD ORDERS CONSULTA: SELECT * FROM PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:23:22.144098649Z 17:23:22.143 info: Oracle cid=pasarela-1-A9DA1C08 BD ORDERS CONSULTA: SELECT ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD FROM DETALLE_PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:23:22.144356247Z 17:23:22.144 info: CorrelationMiddleware cid=pasarela-1-A9DA1C08 -> 200 GET /orders/1 (1 ms)
+orders-1  | 2026-12-08T17:23:22.242766878Z 17:23:22.242 info: CorrelationMiddleware cid=pasarela-1-A9DA1C08 <- PATCH /orders/1/status
+orders-1  | 2026-12-08T17:23:22.242784801Z 17:23:22.242 info: GatewayTrustMiddleware cid=pasarela-1-A9DA1C08 SECRETOS: PERMITIDO PATCH /orders/1/status: X-Service-Key = SVC_PAYMENTS_KEY (Vault) -> llamada del servicio 'payments'
+orders-1  | 2026-12-08T17:23:22.247967371Z 17:23:22.247 info: Oracle cid=pasarela-1-A9DA1C08 BD ORDERS CONSULTA: SELECT ESTADO FROM PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (1 ms)
+orders-1  | 2026-12-08T17:23:22.252421013Z 17:23:22.252 info: Oracle cid=pasarela-1-A9DA1C08 BD ORDERS MODIFICACIÓN: UPDATE PEDIDO SET ESTADO=:e WHERE ID_PEDIDO=:i -> 1 fila(s) afectada(s), COMMIT (3 ms)
+orders-1  | 2026-12-08T17:23:22.252435218Z 17:23:22.252 info: OrdersService cid=pasarela-1-A9DA1C08 PEDIDO 1: PENDIENTE_PAGO -> PAGADO (fijado por el servicio 'payments')
+orders-1  | 2026-12-08T17:23:22.254004741Z 17:23:22.253 info: CorrelationMiddleware cid=pasarela-1-A9DA1C08 -> 200 PATCH /orders/1/status (11 ms)
+orders-1  | 2026-12-08T17:23:22.633325141Z 17:23:22.632 info: CorrelationMiddleware cid=web-13336815e412 <- GET /orders/me?size=50
+orders-1  | 2026-12-08T17:23:22.633350041Z 17:23:22.632 info: GatewayTrustMiddleware cid=web-13336815e412 SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:23:22.634501308Z 17:23:22.634 info: Oracle cid=web-13336815e412 BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 1 fila(s) (1 ms)
+orders-1  | 2026-12-08T17:23:22.635077484Z 17:23:22.634 info: CorrelationMiddleware cid=web-13336815e412 -> 200 GET /orders/me (2 ms)
+orders-1  | 2026-12-08T17:23:22.677088602Z 17:23:22.676 info: CorrelationMiddleware cid=web-7b00e549e657 <- GET /orders/1
+orders-1  | 2026-12-08T17:23:22.677107602Z 17:23:22.676 info: GatewayTrustMiddleware cid=web-7b00e549e657 SECRETOS: PERMITIDO GET /orders/1: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+orders-1  | 2026-12-08T17:23:22.677903548Z 17:23:22.677 info: Oracle cid=web-7b00e549e657 BD ORDERS CONSULTA: SELECT * FROM PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:23:22.678326548Z 17:23:22.678 info: Oracle cid=web-7b00e549e657 BD ORDERS CONSULTA: SELECT ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD FROM DETALLE_PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:23:22.678679729Z 17:23:22.678 info: CorrelationMiddleware cid=web-7b00e549e657 -> 200 GET /orders/1 (1 ms)
+orders-1  | 2026-12-08T17:23:29.393936332Z 17:23:29.393 info: CorrelationMiddleware cid=web-d71f2ebb64f3 <- GET /orders/me?size=50
+orders-1  | 2026-12-08T17:23:29.393944590Z 17:23:29.393 info: GatewayTrustMiddleware cid=web-d71f2ebb64f3 SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:23:29.396610191Z 17:23:29.396 info: Oracle cid=web-d71f2ebb64f3 BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 1 fila(s) (2 ms)
+orders-1  | 2026-12-08T17:23:29.397441319Z 17:23:29.396 info: CorrelationMiddleware cid=web-d71f2ebb64f3 -> 200 GET /orders/me (2 ms)
+orders-1  | 2026-12-08T17:23:29.489469806Z 17:23:29.488 info: CorrelationMiddleware cid=web-110f526a2e81 <- GET /orders/1
+orders-1  | 2026-12-08T17:23:29.489493282Z 17:23:29.488 info: GatewayTrustMiddleware cid=web-110f526a2e81 SECRETOS: PERMITIDO GET /orders/1: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+orders-1  | 2026-12-08T17:23:29.490801495Z 17:23:29.490 info: Oracle cid=web-110f526a2e81 BD ORDERS CONSULTA: SELECT * FROM PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (1 ms)
+orders-1  | 2026-12-08T17:23:29.491164824Z 17:23:29.490 info: Oracle cid=web-110f526a2e81 BD ORDERS CONSULTA: SELECT ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD FROM DETALLE_PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:23:29.491682962Z 17:23:29.491 info: CorrelationMiddleware cid=web-110f526a2e81 -> 200 GET /orders/1 (2 ms)
+orders-1  | 2026-12-08T17:23:33.568679933Z 17:23:33.568 info: CorrelationMiddleware cid=web-83755e8f7c05 <- GET /orders/me?size=50
+orders-1  | 2026-12-08T17:23:33.568694295Z 17:23:33.568 info: GatewayTrustMiddleware cid=web-83755e8f7c05 SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:23:33.570857983Z 17:23:33.570 info: Oracle cid=web-83755e8f7c05 BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 1 fila(s) (2 ms)
+orders-1  | 2026-12-08T17:23:33.571183002Z 17:23:33.570 info: CorrelationMiddleware cid=web-83755e8f7c05 -> 200 GET /orders/me (2 ms)
+orders-1  | 2026-12-08T17:23:33.683870612Z 17:23:33.683 info: CorrelationMiddleware cid=pasarela-1-A9DA1C08 <- GET /orders/1
+orders-1  | 2026-12-08T17:23:33.683883686Z 17:23:33.683 info: GatewayTrustMiddleware cid=pasarela-1-A9DA1C08 SECRETOS: PERMITIDO GET /orders/1: X-Service-Key = SVC_PAYMENTS_KEY (Vault) -> llamada del servicio 'payments'
+orders-1  | 2026-12-08T17:23:33.684524377Z 17:23:33.684 info: Oracle cid=pasarela-1-A9DA1C08 BD ORDERS CONSULTA: SELECT * FROM PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:23:33.685068853Z 17:23:33.684 info: Oracle cid=pasarela-1-A9DA1C08 BD ORDERS CONSULTA: SELECT ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD FROM DETALLE_PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:23:33.685415791Z 17:23:33.685 info: CorrelationMiddleware cid=pasarela-1-A9DA1C08 -> 200 GET /orders/1 (1 ms)
+orders-1  | 2026-12-08T17:23:33.731252677Z 17:23:33.730 info: CorrelationMiddleware cid=web-7c53c1051d30 <- GET /orders/me?size=50
+orders-1  | 2026-12-08T17:23:33.731272637Z 17:23:33.731 info: GatewayTrustMiddleware cid=web-7c53c1051d30 SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:23:33.732514561Z 17:23:33.732 info: Oracle cid=web-7c53c1051d30 BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 1 fila(s) (1 ms)
+orders-1  | 2026-12-08T17:23:33.732724157Z 17:23:33.732 info: CorrelationMiddleware cid=web-7c53c1051d30 -> 200 GET /orders/me (1 ms)
+orders-1  | 2026-12-08T17:23:33.774598535Z 17:23:33.774 info: CorrelationMiddleware cid=web-d7dbdafeeafd <- GET /orders/1
+orders-1  | 2026-12-08T17:23:33.774612738Z 17:23:33.774 info: GatewayTrustMiddleware cid=web-d7dbdafeeafd SECRETOS: PERMITIDO GET /orders/1: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+orders-1  | 2026-12-08T17:23:33.775436490Z 17:23:33.775 info: Oracle cid=web-d7dbdafeeafd BD ORDERS CONSULTA: SELECT * FROM PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:23:33.776020324Z 17:23:33.775 info: Oracle cid=web-d7dbdafeeafd BD ORDERS CONSULTA: SELECT ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD FROM DETALLE_PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:23:33.776270304Z 17:23:33.776 info: CorrelationMiddleware cid=web-d7dbdafeeafd -> 200 GET /orders/1 (1 ms)
+orders-1  | 2026-12-08T17:23:38.515619045Z 17:23:38.515 info: CorrelationMiddleware cid=web-a081c1bb0b85 <- GET /orders/me?size=50
+orders-1  | 2026-12-08T17:23:38.515639458Z 17:23:38.515 info: GatewayTrustMiddleware cid=web-a081c1bb0b85 SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:23:38.516734947Z 17:23:38.516 info: Oracle cid=web-a081c1bb0b85 BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 1 fila(s) (1 ms)
+orders-1  | 2026-12-08T17:23:38.517988336Z 17:23:38.517 info: CorrelationMiddleware cid=web-a081c1bb0b85 -> 200 GET /orders/me (2 ms)
+orders-1  | 2026-12-08T17:23:39.304276042Z 17:23:39.304 info: CorrelationMiddleware cid=web-5aea1a38fdc1 <- POST /orders
+orders-1  | 2026-12-08T17:23:39.304292965Z 17:23:39.304 info: GatewayTrustMiddleware cid=web-5aea1a38fdc1 SECRETOS: PERMITIDO POST /orders: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:23:39.308880206Z 17:23:39.308 info: Oracle cid=web-5aea1a38fdc1 BD ORDERS CONSULTA: SELECT ID_PEDIDO FROM PEDIDO_IDEMPOTENCIA WHERE ID_CLIENTE=:c AND CLAVE=:k -> 0 fila(s) (4 ms)
+orders-1  | 2026-12-08T17:23:39.316834925Z 17:23:39.316 info: Oracle cid=web-5aea1a38fdc1 BD ORDERS [tx] BEGIN TRANSACTION
+orders-1  | 2026-12-08T17:23:39.318537578Z 17:23:39.318 info: Oracle cid=web-5aea1a38fdc1 BD ORDERS [tx] PROCEDIMIENTO: SP_CREAR_PEDIDO -> OK o_id=2, o_envio=0, o_total=3990 (1 ms)
+orders-1  | 2026-12-08T17:23:39.318940090Z 17:23:39.318 info: Oracle cid=web-5aea1a38fdc1 BD ORDERS [tx] MODIFICACIÓN: INSERT INTO DETALLE_PEDIDO(ID_PEDIDO,ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD) VALUES(:p,:i,:n,:pr,:c) -> 1 fila(s) afectada(s) (0 ms)
+orders-1  | 2026-12-08T17:23:39.319297344Z 17:23:39.319 info: Oracle cid=web-5aea1a38fdc1 BD ORDERS [tx] MODIFICACIÓN: INSERT INTO PEDIDO_IDEMPOTENCIA(ID_CLIENTE,CLAVE,ID_PEDIDO) VALUES(:c,:k,:p) -> 1 fila(s) afectada(s) (0 ms)
+orders-1  | 2026-12-08T17:23:39.329529916Z 17:23:39.329 info: Oracle cid=web-5aea1a38fdc1 BD ORDERS [tx] COMMIT (12 ms)
+orders-1  | 2026-12-08T17:23:39.329657645Z 17:23:39.329 info: OrdersService cid=web-5aea1a38fdc1 PEDIDO creado: PED-1E8533C0A5CB cliente 1 subtotal 3990 envío 0 total 3990 -> PENDIENTE_PAGO
+orders-1  | 2026-12-08T17:23:39.329753234Z 17:23:39.329 info: CorrelationMiddleware cid=web-5aea1a38fdc1 -> 201 POST /orders (25 ms)
+orders-1  | 2026-12-08T17:23:39.388707037Z 17:23:39.387 info: CorrelationMiddleware cid=web-1a84426abe83 <- POST /orders
+orders-1  | 2026-12-08T17:23:39.388722294Z 17:23:39.387 info: GatewayTrustMiddleware cid=web-1a84426abe83 SECRETOS: PERMITIDO POST /orders: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:23:39.389201019Z 17:23:39.388 info: Oracle cid=web-1a84426abe83 BD ORDERS CONSULTA: SELECT ID_PEDIDO FROM PEDIDO_IDEMPOTENCIA WHERE ID_CLIENTE=:c AND CLAVE=:k -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:23:39.392693321Z 17:23:39.392 info: Oracle cid=web-1a84426abe83 BD ORDERS CONSULTA: SELECT REF,ESTADO,SUBTOTAL,COSTO_ENVIO,TOTAL FROM PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (2 ms)
+orders-1  | 2026-12-08T17:23:39.394917505Z 17:23:39.394 info: CorrelationMiddleware cid=web-1a84426abe83 -> 200 POST /orders (6 ms)
+orders-1  | 2026-12-08T17:23:43.888944362Z 17:23:43.888 info: CorrelationMiddleware cid=web-f02d7e5b9351 <- GET /orders/me?size=50
+orders-1  | 2026-12-08T17:23:43.888969787Z 17:23:43.888 info: GatewayTrustMiddleware cid=web-f02d7e5b9351 SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:23:43.890485763Z 17:23:43.890 info: Oracle cid=web-f02d7e5b9351 BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 2 fila(s) (1 ms)
+orders-1  | 2026-12-08T17:23:43.890563217Z 17:23:43.890 info: CorrelationMiddleware cid=web-f02d7e5b9351 -> 200 GET /orders/me (1 ms)
+orders-1  | 2026-12-08T17:23:43.931092705Z 17:23:43.930 info: CorrelationMiddleware cid=web-d1f468602682 <- POST /orders
+orders-1  | 2026-12-08T17:23:43.931114701Z 17:23:43.930 info: GatewayTrustMiddleware cid=web-d1f468602682 SECRETOS: PERMITIDO POST /orders: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:23:43.932413319Z 17:23:43.932 info: CorrelationMiddleware cid=web-d1f468602682 -> 400 POST /orders (1 ms)
+orders-1  | 2026-12-08T17:23:56.524950578Z 17:23:56.524 info: CorrelationMiddleware cid=web-2b39866abebb <- GET /orders/me?size=50
+orders-1  | 2026-12-08T17:23:56.524967842Z 17:23:56.524 info: GatewayTrustMiddleware cid=web-2b39866abebb SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:23:56.528268159Z 17:23:56.527 info: Oracle cid=web-2b39866abebb BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 2 fila(s) (2 ms)
+orders-1  | 2026-12-08T17:23:56.528287966Z 17:23:56.528 info: CorrelationMiddleware cid=web-2b39866abebb -> 200 GET /orders/me (3 ms)
+orders-1  | 2026-12-08T17:24:01.290158445Z 17:24:01.289 info: CorrelationMiddleware cid=web-c9bf57d106a5 <- GET /orders/me?size=50
+orders-1  | 2026-12-08T17:24:01.294552871Z 17:24:01.289 info: GatewayTrustMiddleware cid=web-c9bf57d106a5 SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=2 rol=CLIENTE
+orders-1  | 2026-12-08T17:24:01.295174640Z 17:24:01.294 info: Oracle cid=web-c9bf57d106a5 BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 0 fila(s) (5 ms)
+orders-1  | 2026-12-08T17:24:01.295412098Z 17:24:01.295 info: CorrelationMiddleware cid=web-c9bf57d106a5 -> 200 GET /orders/me (5 ms)
+orders-1  | 2026-12-08T17:24:01.628994078Z 17:24:01.628 info: CorrelationMiddleware cid=web-3dabe9f62309 <- GET /orders/1
+orders-1  | 2026-12-08T17:24:01.629008947Z 17:24:01.628 info: GatewayTrustMiddleware cid=web-3dabe9f62309 SECRETOS: PERMITIDO GET /orders/1: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=2 rol=CLIENTE
+orders-1  | 2026-12-08T17:24:01.629628958Z 17:24:01.629 info: Oracle cid=web-3dabe9f62309 BD ORDERS CONSULTA: SELECT * FROM PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:24:01.630742045Z 17:24:01.630 info: Oracle cid=web-3dabe9f62309 BD ORDERS CONSULTA: SELECT ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD FROM DETALLE_PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:24:01.635892497Z 17:24:01.635 info: CorrelationMiddleware cid=web-3dabe9f62309 -> 404 GET /orders/1 (7 ms)
+orders-1  | 2026-12-08T17:24:01.688820034Z 17:24:01.688 info: CorrelationMiddleware cid=web-993e35e480d3 <- GET /orders/1
+orders-1  | 2026-12-08T17:24:01.688836504Z 17:24:01.688 info: GatewayTrustMiddleware cid=web-993e35e480d3 SECRETOS: PERMITIDO GET /orders/1: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+orders-1  | 2026-12-08T17:24:01.689419150Z 17:24:01.689 info: Oracle cid=web-993e35e480d3 BD ORDERS CONSULTA: SELECT * FROM PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:24:01.689904795Z 17:24:01.689 info: Oracle cid=web-993e35e480d3 BD ORDERS CONSULTA: SELECT ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD FROM DETALLE_PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:24:01.690051760Z 17:24:01.689 info: CorrelationMiddleware cid=web-993e35e480d3 -> 404 GET /orders/1 (1 ms)
+orders-1  | 2026-12-08T17:24:05.440579340Z 17:24:05.440 info: CorrelationMiddleware cid=web-48c8299c112e <- GET /orders/me?size=50
+orders-1  | 2026-12-08T17:24:05.440598708Z 17:24:05.440 info: GatewayTrustMiddleware cid=web-48c8299c112e SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:24:05.442403395Z 17:24:05.441 info: Oracle cid=web-48c8299c112e BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 2 fila(s) (1 ms)
+orders-1  | 2026-12-08T17:24:05.443014373Z 17:24:05.442 info: CorrelationMiddleware cid=web-48c8299c112e -> 200 GET /orders/me (2 ms)
+orders-1  | 2026-12-08T17:24:05.514721206Z 17:24:05.514 info: CorrelationMiddleware cid=web-ea9a6db5e64e <- GET /orders/1
+orders-1  | 2026-12-08T17:24:05.514735461Z 17:24:05.514 info: GatewayTrustMiddleware cid=web-ea9a6db5e64e SECRETOS: PERMITIDO GET /orders/1: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+orders-1  | 2026-12-08T17:24:05.515211928Z 17:24:05.515 info: Oracle cid=web-ea9a6db5e64e BD ORDERS CONSULTA: SELECT * FROM PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:24:05.516063506Z 17:24:05.515 info: Oracle cid=web-ea9a6db5e64e BD ORDERS CONSULTA: SELECT ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD FROM DETALLE_PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:24:05.516231962Z 17:24:05.516 info: CorrelationMiddleware cid=web-ea9a6db5e64e -> 200 GET /orders/1 (1 ms)
+orders-1  | 2026-12-08T17:24:09.380636492Z 17:24:09.380 info: CorrelationMiddleware cid=web-7cf64540183f <- GET /orders/me?size=50
+orders-1  | 2026-12-08T17:24:09.380655474Z 17:24:09.380 info: GatewayTrustMiddleware cid=web-7cf64540183f SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:24:09.381244062Z 17:24:09.381 info: Oracle cid=web-7cf64540183f BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 2 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:24:09.381452159Z 17:24:09.381 info: CorrelationMiddleware cid=web-7cf64540183f -> 200 GET /orders/me (0 ms)
+orders-1  | 2026-12-08T17:24:17.580936799Z 17:24:17.580 info: CorrelationMiddleware cid=web-fcd93bad0a33 <- POST /orders
+orders-1  | 2026-12-08T17:24:17.580960912Z 17:24:17.580 info: GatewayTrustMiddleware cid=web-fcd93bad0a33 SECRETOS: PERMITIDO POST /orders: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:24:17.582131874Z 17:24:17.581 info: Oracle cid=web-fcd93bad0a33 BD ORDERS CONSULTA: SELECT ID_PEDIDO FROM PEDIDO_IDEMPOTENCIA WHERE ID_CLIENTE=:c AND CLAVE=:k -> 0 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:24:17.591885445Z 17:24:17.591 info: Oracle cid=web-fcd93bad0a33 BD ORDERS [tx] BEGIN TRANSACTION
+orders-1  | 2026-12-08T17:24:17.592612540Z 17:24:17.592 info: Oracle cid=web-fcd93bad0a33 BD ORDERS [tx] PROCEDIMIENTO: SP_CREAR_PEDIDO -> OK o_id=3, o_envio=0, o_total=3990 (0 ms)
+orders-1  | 2026-12-08T17:24:17.593116409Z 17:24:17.592 info: Oracle cid=web-fcd93bad0a33 BD ORDERS [tx] MODIFICACIÓN: INSERT INTO DETALLE_PEDIDO(ID_PEDIDO,ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD) VALUES(:p,:i,:n,:pr,:c) -> 1 fila(s) afectada(s) (0 ms)
+orders-1  | 2026-12-08T17:24:17.593340095Z 17:24:17.593 info: Oracle cid=web-fcd93bad0a33 BD ORDERS [tx] MODIFICACIÓN: INSERT INTO PEDIDO_IDEMPOTENCIA(ID_CLIENTE,CLAVE,ID_PEDIDO) VALUES(:c,:k,:p) -> 1 fila(s) afectada(s) (0 ms)
+orders-1  | 2026-12-08T17:24:17.595829269Z 17:24:17.595 info: Oracle cid=web-fcd93bad0a33 BD ORDERS [tx] COMMIT (4 ms)
+orders-1  | 2026-12-08T17:24:17.595842683Z 17:24:17.595 info: OrdersService cid=web-fcd93bad0a33 PEDIDO creado: PED-8216C9105FB3 cliente 1 subtotal 3990 envío 0 total 3990 -> PENDIENTE_PAGO
+orders-1  | 2026-12-08T17:24:17.595908610Z 17:24:17.595 info: CorrelationMiddleware cid=web-fcd93bad0a33 -> 201 POST /orders (15 ms)
+orders-1  | 2026-12-08T17:24:17.646779077Z 17:24:17.646 info: CorrelationMiddleware cid=web-89d1272ab3df <- GET /orders/3
+orders-1  | 2026-12-08T17:24:17.646789870Z 17:24:17.646 info: GatewayTrustMiddleware cid=web-89d1272ab3df SECRETOS: PERMITIDO GET /orders/3: X-Service-Key = SVC_PAYMENTS_KEY (Vault) -> llamada del servicio 'payments'
+orders-1  | 2026-12-08T17:24:17.647363397Z 17:24:17.647 info: Oracle cid=web-89d1272ab3df BD ORDERS CONSULTA: SELECT * FROM PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:24:17.647757234Z 17:24:17.647 info: Oracle cid=web-89d1272ab3df BD ORDERS CONSULTA: SELECT ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD FROM DETALLE_PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:24:17.647928026Z 17:24:17.647 info: CorrelationMiddleware cid=web-89d1272ab3df -> 200 GET /orders/3 (1 ms)
+orders-1  | 2026-12-08T17:24:17.769142147Z 17:24:17.768 info: CorrelationMiddleware cid=web-e8039f5bf7b3 <- GET /orders/me?size=50
+orders-1  | 2026-12-08T17:24:17.769162878Z 17:24:17.768 info: GatewayTrustMiddleware cid=web-e8039f5bf7b3 SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=1 rol=CLIENTE
+orders-1  | 2026-12-08T17:24:17.770200170Z 17:24:17.770 info: CorrelationMiddleware cid=web-783c126c7fe9 <- GET /orders/3
+orders-1  | 2026-12-08T17:24:17.770214376Z 17:24:17.770 info: GatewayTrustMiddleware cid=web-783c126c7fe9 SECRETOS: PERMITIDO GET /orders/3: X-Service-Key = SVC_GRAPHQL_KEY (Vault) -> llamada del servicio 'graphql'
+orders-1  | 2026-12-08T17:24:17.772530772Z 17:24:17.772 info: Oracle cid=web-e8039f5bf7b3 BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 3 fila(s) (3 ms)
+orders-1  | 2026-12-08T17:24:17.773127651Z 17:24:17.772 info: CorrelationMiddleware cid=web-e8039f5bf7b3 -> 200 GET /orders/me (3 ms)
+orders-1  | 2026-12-08T17:24:17.773894410Z 17:24:17.773 info: Oracle cid=web-783c126c7fe9 BD ORDERS CONSULTA: SELECT * FROM PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (3 ms)
+orders-1  | 2026-12-08T17:24:17.775114824Z 17:24:17.774 info: Oracle cid=web-783c126c7fe9 BD ORDERS CONSULTA: SELECT ID_PRODUCTO,NOMBRE_PRODUCTO,PRECIO_UNITARIO,CANTIDAD FROM DETALLE_PEDIDO WHERE ID_PEDIDO=:i -> 1 fila(s) (0 ms)
+orders-1  | 2026-12-08T17:24:17.775132761Z 17:24:17.774 info: CorrelationMiddleware cid=web-783c126c7fe9 -> 200 GET /orders/3 (4 ms)

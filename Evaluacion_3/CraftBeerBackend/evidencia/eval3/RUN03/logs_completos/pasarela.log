@@ -1,0 +1,21 @@
+pasarela-1  | 2026-12-08T17:22:25.458115165Z 2026-12-08 17:22:25,457 pasarela INFO Pasarela de prueba en :5100 -> webhook http://gateway:8080/api/v1/payments/webhook
+pasarela-1  | 2026-12-08T17:22:35.429645961Z 2026-12-08 17:22:35,429 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:22:45.678170029Z 2026-12-08 17:22:45,677 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:22:55.918979592Z 2026-12-08 17:22:55,918 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:23:06.293427921Z 2026-12-08 17:23:06,293 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:23:16.546812712Z 2026-12-08 17:23:16,546 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:23:21.967204647Z 2026-12-08 17:23:21,966 pasarela INFO GET /checkout
+pasarela-1  | 2026-12-08T17:23:22.586616279Z 2026-12-08 17:23:22,586 pasarela INFO webhook pedido=1 decision=APPROVED cid=pasarela-1-A9DA1C08 -> 200
+pasarela-1  | 2026-12-08T17:23:22.586625238Z 2026-12-08 17:23:22,586 pasarela INFO POST /checkout/confirm
+pasarela-1  | 2026-12-08T17:23:26.802218014Z 2026-12-08 17:23:26,801 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:23:33.598897351Z 2026-12-08 17:23:33,598 pasarela INFO GET /checkout
+pasarela-1  | 2026-12-08T17:23:33.693319496Z 2026-12-08 17:23:33,693 pasarela INFO webhook pedido=1 decision=APPROVED cid=pasarela-1-A9DA1C08 -> 200
+pasarela-1  | 2026-12-08T17:23:33.693327397Z 2026-12-08 17:23:33,693 pasarela INFO POST /checkout/confirm
+pasarela-1  | 2026-12-08T17:23:37.088308121Z 2026-12-08 17:23:37,088 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:23:47.332435518Z 2026-12-08 17:23:47,332 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:23:57.577064180Z 2026-12-08 17:23:57,576 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:24:07.854415107Z 2026-12-08 17:24:07,854 pasarela INFO GET /health
+pasarela-1  | 2026-12-08T17:24:17.666735332Z 2026-12-08 17:24:17,666 pasarela INFO GET /checkout
+pasarela-1  | 2026-12-08T17:24:17.734634270Z 2026-12-08 17:24:17,734 pasarela INFO webhook pedido=3 decision=REJECTED cid=pasarela-3-4B6FFA44 -> 200
+pasarela-1  | 2026-12-08T17:24:17.734647748Z 2026-12-08 17:24:17,734 pasarela INFO POST /checkout/confirm
+pasarela-1  | 2026-12-08T17:24:18.134369322Z 2026-12-08 17:24:18,134 pasarela INFO GET /health

@@ -1,0 +1,56 @@
+{
+  "id": "P20",
+  "flujo": "Webhook con firma inválida",
+  "requisito": "R07",
+  "criterio": "CA20",
+  "esperado": "401; ningún pago registrado",
+  "critica": true,
+  "inicio": "2026-12-08T14:21:07-03:00",
+  "evidencias": [
+    "RUN02_escritorio_P20_pantalla.png"
+  ],
+  "cids": [
+    "e2e-webhook-925475bd",
+    "web-f7883521a3c7"
+  ],
+  "observado": "Webhook con firma falsa -> payments verifica HMAC con WEBHOOK_SECRET (Vault) -> 401; nada se registra",
+  "motivo": "",
+  "estado": "APROBADA",
+  "red": [
+    {
+      "t": "2026-12-08T14:21:08-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/products?size=3",
+      "status": 200,
+      "X-Correlation-Id": "web-f7883521a3c7",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": "[{\"id\":1,\"nombre\":\"IPA Tropical 355ml\",\"categoria\":\"Botellas\",\"precio\":3990,\"stock\":57,\"disponible\":true},{\"id\":2,\"nombre\":\"Stout Imperial 355ml\",\"categoria\":\"Botellas\",\"precio\":4290,\"stock\":40,\"disponible\":true},{\"id\":3,\"nombre\":\"Pale Ale 355ml\",\"categoria\":\"Botellas\",\"precio\":3790,\"stock\":50,\"disponible\":true}]",
+      "X-Correlation-Id(respuesta)": "web-f7883521a3c7"
+    }
+  ],
+  "consola": [
+    "[info] [api] GET /api/v1/products?size=3 -> 200 cid=web-f7883521a3c7"
+  ],
+  "logs": {
+    "gateway": [
+      "gateway-1  | 17:21:08.578 info: ApiGateway cid=web-f7883521a3c7 GW <- GET /api/v1/products?size=3 desde 172.23.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 17:21:08.584 info: ApiGateway cid=web-f7883521a3c7 GW -> ENRUTADO a GET http://inventory:8080/products con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (6 ms)",
+      "gateway-1  | 17:21:08.630 info: ApiGateway cid=e2e-webhook-925475bd GW <- POST /api/v1/payments/webhook desde 172.23.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 17:21:08.634 info: ApiGateway cid=e2e-webhook-925475bd GW -> ENRUTADO a POST http://payments:8080/payments/webhook con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 401 (4 ms)"
+    ],
+    "inventory": [
+      "inventory-1  | 17:21:08.579 info: CorrelationMiddleware cid=web-f7883521a3c7 <- GET /products?size=3",
+      "inventory-1  | 17:21:08.580 info: GatewayTrustMiddleware cid=web-f7883521a3c7 SECRETOS: PERMITIDO GET /products: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-",
+      "inventory-1  | 17:21:08.583 info: Oracle cid=web-f7883521a3c7 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE (:c IS NULL OR CATEGORIA=:c) ORDER BY ID_PRODUCTO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 3 fila(s) (2 ms)",
+      "inventory-1  | 17:21:08.583 info: CorrelationMiddleware cid=web-f7883521a3c7 -> 200 GET /products (3 ms)"
+    ],
+    "payments": [
+      "payments-1  | 17:21:08.632 info: CorrelationMiddleware cid=e2e-webhook-925475bd <- POST /payments/webhook",
+      "payments-1  | 17:21:08.632 info: GatewayTrustMiddleware cid=e2e-webhook-925475bd SECRETOS: PERMITIDO POST /payments/webhook: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-",
+      "payments-1  | 17:21:08.632 warn: PaymentsService cid=e2e-webhook-925475bd SECRETOS: webhook RECHAZADO: la firma X-Signature no coincide con HMAC-SHA256(WEBHOOK_SECRET de Vault) -> 401",
+      "payments-1  | 17:21:08.633 info: CorrelationMiddleware cid=e2e-webhook-925475bd -> 401 POST /payments/webhook (1 ms)"
+    ]
+  },
+  "fin": "2026-12-08T14:21:10-03:00"
+}

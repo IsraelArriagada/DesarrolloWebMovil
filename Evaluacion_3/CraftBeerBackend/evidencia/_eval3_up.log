@@ -1,0 +1,590 @@
+Inicio: 2026-12-08T14:21:35-03:00
+$ git rev-parse HEAD
+   fatal: not a git repository (or any of the parent directories): .git
+   (código de salida 128)
+Versión (archivo VERSION): rama evaluacion-3, commit 0da91aa304d39ab3c16037687c572d56076e0784
+$ docker version --format Docker {{.Server.Version}}
+   Docker 29.9.3
+   (código de salida 0)
+$ docker compose version
+   Docker Compose version v5.7.0
+   (código de salida 0)
+$ C:\Users\israe\AppData\Local\Python\pythoncore-3.15-64\python.exe scripts/gen_secrets.py
+   Secretos nuevos/rotados: ninguno
+   Secretos conservados:    26
+   Clave de usuarios staff: archivo secrets/SEED_ADMIN_PWD
+   (código de salida 0)
+$ docker compose build
+   #1 [internal] load local bake definitions
+   #1 reading from stdin 5.26kB 0.0s done
+   #1 DONE 0.0s
+   
+   #2 [notifications internal] load build definition from Dockerfile
+   #2 transferring dockerfile: 419B 0.0s done
+   #2 DONE 0.0s
+   
+   #3 [payments internal] load build definition from Dockerfile
+   #3 transferring dockerfile: 394B 0.0s done
+   #3 DONE 0.0s
+   
+   #4 [orders internal] load build definition from Dockerfile
+   #4 transferring dockerfile: 384B 0.0s done
+   #4 DONE 0.1s
+   
+   #5 [clients internal] load build definition from Dockerfile
+   #5 transferring dockerfile: 389B done
+   #5 DONE 0.1s
+   
+   #6 [auth internal] load build definition from Dockerfile
+   #6 transferring dockerfile: 206B 0.0s done
+   #6 DONE 0.1s
+   
+   #7 [delivery internal] load build definition from Dockerfile
+   #7 transferring dockerfile: 394B 0.0s done
+   #7 DONE 0.1s
+   
+   #8 [pasarela internal] load build definition from Dockerfile
+   #8 transferring dockerfile: 358B done
+   #8 DONE 0.1s
+   
+   #9 [inventory internal] load build definition from Dockerfile
+   #9 transferring dockerfile: 399B 0.0s done
+   #9 DONE 0.1s
+   
+   #10 [gateway internal] load build definition from Dockerfile
+   #10 transferring dockerfile: 369B done
+   #10 DONE 0.1s
+   
+   #11 [graphql internal] load build definition from Dockerfile
+   #11 transferring dockerfile: 389B done
+   #11 DONE 0.1s
+   
+   #12 [gateway internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+   #12 ...
+   
+   #13 [auth internal] load metadata for docker.io/library/python:3.12-slim
+   #13 DONE 0.0s
+   
+   #14 [auth internal] load .dockerignore
+   #14 transferring context: 182B done
+   #14 DONE 0.1s
+   
+   #15 [pasarela internal] load build context
+   #15 DONE 0.0s
+   
+   #16 [auth internal] load build context
+   #16 DONE 0.0s
+   
+   #12 [graphql internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+   #12 ...
+   
+   #17 [auth 1/4] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+   #17 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+   #17 DONE 0.0s
+   
+   #16 [auth internal] load build context
+   #16 transferring context: 12.57kB done
+   #16 DONE 0.0s
+   
+   #15 [pasarela internal] load build context
+   #15 transferring context: 7.39kB done
+   #15 DONE 0.0s
+   
+   #18 [auth 3/4] COPY AuthService/auth_service.py .
+   #18 CACHED
+   
+   #19 [auth 4/4] RUN useradd -r -u 10002 auth
+   #19 CACHED
+   
+   #20 [auth 2/4] WORKDIR /app
+   #20 CACHED
+   
+   #21 [pasarela 3/4] COPY PasarelaPrueba/pasarela.py .
+   #21 CACHED
+   
+   #22 [pasarela 4/4] RUN useradd -r -u 10001 pasarela
+   #22 CACHED
+   
+   #14 [gateway internal] load .dockerignore
+   #14 transferring context: 182B done
+   #14 DONE 0.1s
+   
+   #23 [inventory internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0
+   #23 DONE 0.3s
+   
+   #12 [inventory internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+   #12 DONE 0.3s
+   
+   #24 [inventory build 1/5] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+   #24 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.0s done
+   #24 DONE 0.1s
+   
+   #25 [gateway stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+   #25 resolve mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520 0.0s done
+   #25 DONE 0.1s
+   
+   #26 [auth] exporting to image
+   #26 exporting layers done
+   #26 exporting manifest sha256:2b5c136990a0620159d23af543cf1876d655aa88bec1783bce583abad7e84315 done
+   #26 exporting config sha256:d9ef491c67fd909ded78382edc94969eb3973e122eedaeb77f28e2e57b5f1540 done
+   #26 exporting attestation manifest sha256:7955169262cb5ae7f19b3f835a6c699fe303f3f26c02d3db55aea403f066481e 0.0s done
+   #26 exporting manifest list sha256:8507afcae27ee3369cac0708f2ccd9b22ad1434d94adbd64ed493e70eda76f1c 0.0s done
+   #26 naming to docker.io/library/evaluacion3_craftbeer-auth:latest 0.0s done
+   #26 unpacking to docker.io/library/evaluacion3_craftbeer-auth:latest 0.0s done
+   #26 DONE 0.2s
+   
+   #27 [pasarela] exporting to image
+   #27 exporting layers done
+   #27 exporting manifest sha256:b453e400f7a4f3a6417aecd8c88738b8bc6bbc08993a604ed7f6f95a44a711b9 done
+   #27 exporting config sha256:8f3943feb95fc788e115bb61e182d9d1ea1f488264c857db81cca00170dd5525 done
+   #27 exporting attestation manifest sha256:d0bcf636ce44d5315e205b9503cb60253a7ac4c78802dc3d296f9d2d7c61a946 0.0s done
+   #27 exporting manifest list sha256:1cf78a3a57de11f23caa758489dc6a16c8a40ac09d9d357f021923d395573e9f 0.0s done
+   #27 naming to docker.io/library/evaluacion3_craftbeer-pasarela:latest done
+   #27 unpacking to docker.io/library/evaluacion3_craftbeer-pasarela:latest 0.0s done
+   #27 DONE 0.2s
+   
+   #28 [gateway internal] load build context
+   #28 transferring context: 32.89kB 0.0s done
+   #28 DONE 0.0s
+   
+   #29 [payments internal] load build context
+   #29 transferring context: 20.72kB 0.0s done
+   #29 DONE 0.1s
+   
+   #30 [delivery internal] load build context
+   #30 transferring context: 5.21kB 0.0s done
+   #30 DONE 0.1s
+   
+   #31 [inventory internal] load build context
+   #31 transferring context: 6.87kB 0.0s done
+   #31 DONE 0.1s
+   
+   #32 [orders internal] load build context
+   #32 transferring context: 14.47kB 0.0s done
+   #32 DONE 0.1s
+   
+   #33 [notifications internal] load build context
+   #33 transferring context: 3.79kB 0.0s done
+   #33 DONE 0.1s
+   
+   #34 [clients internal] load build context
+   #34 transferring context: 9.05kB 0.0s done
+   #34 DONE 0.1s
+   
+   #35 [graphql internal] load build context
+   #35 transferring context: 7.98kB 0.0s done
+   #35 DONE 0.1s
+   
+   #36 [gateway build 5/5] RUN dotnet publish ApiGateway/ApiGateway.csproj -c Release -o /out
+   #36 CACHED
+   
+   #37 [gateway build 4/5] COPY ApiGateway/ ApiGateway/
+   #37 CACHED
+   
+   #38 [gateway build 3/5] COPY Shared/ Shared/
+   #38 CACHED
+   
+   #39 [gateway stage-1 3/3] COPY --from=build /out .
+   #39 CACHED
+   
+   #40 [delivery build 3/5] COPY Shared/ Shared/
+   #40 CACHED
+   
+   #41 [delivery build 5/5] RUN dotnet publish DeliveryService/DeliveryService.csproj -c Release -o /out
+   #41 CACHED
+   
+   #42 [delivery stage-1 2/3] WORKDIR /app
+   #42 CACHED
+   
+   #43 [delivery build 2/5] WORKDIR /src
+   #43 CACHED
+   
+   #44 [delivery build 4/5] COPY DeliveryService/ DeliveryService/
+   #44 CACHED
+   
+   #45 [delivery stage-1 3/3] COPY --from=build /out .
+   #45 CACHED
+   
+   #46 [clients build 3/5] COPY Shared/ Shared/
+   #46 CACHED
+   
+   #47 [clients build 5/5] RUN dotnet publish ClientsService/ClientsService.csproj -c Release -o /out
+   #47 CACHED
+   
+   #48 [clients build 4/5] COPY ClientsService/ ClientsService/
+   #48 CACHED
+   
+   #49 [orders build 3/5] COPY Shared/ Shared/
+   #49 CACHED
+   
+   #50 [orders build 4/5] COPY OrdersService/ OrdersService/
+   #50 CACHED
+   
+   #51 [orders build 5/5] RUN dotnet publish OrdersService/OrdersService.csproj -c Release -o /out
+   #51 CACHED
+   
+   #52 [orders stage-1 3/3] COPY --from=build /out .
+   #52 CACHED
+   
+   #53 [clients stage-1 3/3] COPY --from=build /out .
+   #53 CACHED
+   
+   #54 [payments build 3/5] COPY Shared/ Shared/
+   #54 CACHED
+   
+   #55 [payments build 5/5] RUN dotnet publish PaymentsService/PaymentsService.csproj -c Release -o /out
+   #55 CACHED
+   
+   #56 [payments build 4/5] COPY PaymentsService/ PaymentsService/
+   #56 CACHED
+   
+   #57 [payments stage-1 3/3] COPY --from=build /out .
+   #57 CACHED
+   
+   #58 [inventory build 5/5] RUN dotnet publish InventoryService/InventoryService.csproj -c Release -o /out
+   #58 CACHED
+   
+   #59 [inventory build 3/5] COPY Shared/ Shared/
+   #59 CACHED
+   
+   #60 [inventory build 4/5] COPY InventoryService/ InventoryService/
+   #60 CACHED
+   
+   #61 [inventory stage-1 3/3] COPY --from=build /out .
+   #61 CACHED
+   
+   #62 [graphql build 4/5] COPY GraphQLGateway/ GraphQLGateway/
+   #62 CACHED
+   
+   #63 [graphql build 5/5] RUN dotnet publish GraphQLGateway/GraphQLGateway.csproj -c Release -o /out
+   #63 CACHED
+   
+   #64 [graphql build 3/5] COPY Shared/ Shared/
+   #64 CACHED
+   
+   #65 [graphql stage-1 3/3] COPY --from=build /out .
+   #65 CACHED
+   
+   #66 [notifications build 3/5] COPY Shared/ Shared/
+   #66 CACHED
+   
+   #43 [graphql build 2/5] WORKDIR /src
+   #43 CACHED
+   
+   #42 [graphql stage-1 2/3] WORKDIR /app
+   #42 CACHED
+   
+   #67 [notifications build 4/5] COPY NotificationsService/ NotificationsService/
+   #67 CACHED
+   
+   #68 [notifications build 5/5] RUN dotnet publish NotificationsService/NotificationsService.csproj -c Release -o /out
+   #68 CACHED
+   
+   #69 [notifications stage-1 3/3] COPY --from=build /out .
+   #69 CACHED
+   
+   #70 [payments] exporting to image
+   #70 exporting layers done
+   #70 exporting manifest sha256:6c3827711d47e3518fe8f994fed55dc57d5f8b0b8eaec0dd22f76fefd740a25f 0.0s done
+   #70 exporting config sha256:f1786102625fb49ba77aa3e1a5f397556db27e9f5b371befda79d691e33c43f8 0.0s done
+   #70 exporting attestation manifest sha256:46d527f74ddb935a59dd10b184de8dc94dd1feb472003534b40899e7a56596a4
+   #70 exporting attestation manifest sha256:46d527f74ddb935a59dd10b184de8dc94dd1feb472003534b40899e7a56596a4 0.1s done
+   #70 exporting manifest list sha256:96162c9ae02ff2b3745d4ddc9b71c54c1c39d01bbf573f545dfd6d6e2ab31196 0.1s done
+   #70 naming to docker.io/library/evaluacion3_craftbeer-payments:latest
+   #70 naming to docker.io/library/evaluacion3_craftbeer-payments:latest 0.0s done
+   #70 unpacking to docker.io/library/evaluacion3_craftbeer-payments:latest 0.0s done
+   #70 DONE 0.4s
+   
+   #71 [gateway] exporting to image
+   #71 exporting layers done
+   #71 exporting manifest sha256:8963da1dcb61c4c009bdfa3d279ae37efdaa6c1d946ad7981632d383e7f9167d done
+   #71 exporting config sha256:7cdf6001bfade2e0e25cdacfe112cd9bf51f697cfc6625d4463ca03cff426b28 done
+   #71 exporting attestation manifest sha256:a9810a309a549c176156b11ac54e343befbb0c1f74c1a6fddd3f35f68e6d2808 0.1s done
+   #71 exporting manifest list sha256:bdf761586f6470e74e7e0e7275d54646be1ac0d146dc86ba8137f66f439692eb 0.1s done
+   #71 naming to docker.io/library/evaluacion3_craftbeer-gateway:latest 0.0s done
+   #71 unpacking to docker.io/library/evaluacion3_craftbeer-gateway:latest 0.1s done
+   #71 DONE 0.4s
+   
+   #72 [orders] exporting to image
+   #72 exporting layers done
+   #72 exporting manifest sha256:cfe798ea308a5795759a4119044dd182a497ec4b9cf6173b7382bd665a8f0ae9 done
+   #72 exporting config sha256:0412a2159c6897ed19552ce2a892c09359046f19ab8489a5accbf11260e47a3e 0.0s done
+   #72 exporting attestation manifest sha256:a08ff057c42eb760fefa0377c16bc05fd756f4acce71b851bb181d04948178e3 0.1s done
+   #72 exporting manifest list sha256:1de34dfb35bfc2e9323bec1700b02dee3b2e93ed10a9d5f6a6264b368bb9f0d5 0.1s done
+   #72 naming to docker.io/library/evaluacion3_craftbeer-orders:latest 0.0s done
+   #72 unpacking to docker.io/library/evaluacion3_craftbeer-orders:latest 0.0s done
+   #72 DONE 0.4s
+   
+   #73 [clients] exporting to image
+   #73 exporting layers done
+   #73 exporting manifest sha256:d7e85053e82cc7fb9a6138078ebbedb2dc38c27708281b2fd6fa593c61a8423b 0.0s done
+   #73 exporting config sha256:f407aedc3d22651f7806efed5353aa824c6ef4bda357fd264d127dea5012e2e5 0.0s done
+   #73 exporting attestation manifest sha256:f708a46339fe85cc9e62b707ca54f0f7ab852fb6e920e8aba96326d2ded44184 0.1s done
+   #73 exporting manifest list sha256:be6493f2817d1b550ae51d5c395564eff81361f39fc3158dcd7afcfb2ae1ada6 0.1s done
+   #73 naming to docker.io/library/evaluacion3_craftbeer-clients:latest 0.0s done
+   #73 unpacking to docker.io/library/evaluacion3_craftbeer-clients:latest 0.0s done
+   #73 DONE 0.4s
+   
+   #74 [delivery] exporting to image
+   #74 exporting layers done
+   #74 exporting manifest sha256:05145c42abd8a025d15435c6cd0ed787a6b5ccce98dd577b363d1f6edd06220b 0.0s done
+   #74 exporting config sha256:c9f1d986b910e9d64fc5a25e2b98194d43452eded0fb5126fd6c345ed450a811 0.0s done
+   #74 exporting attestation manifest sha256:41f32413032cbff512d450643083b89a155670824addb1adadc9bac24c8966ac 0.1s done
+   #74 exporting manifest list sha256:be9f99eb4a1975b3ff6a82f90243c01860ceb62812618da471d9abda4f1dcbab 0.1s done
+   #74 naming to docker.io/library/evaluacion3_craftbeer-delivery:latest 0.0s done
+   #74 unpacking to docker.io/library/evaluacion3_craftbeer-delivery:latest 0.0s done
+   #74 DONE 0.4s
+   
+   #75 [notifications] exporting to image
+   #75 exporting layers done
+   #75 exporting manifest sha256:f66c52455160050f38155c77d7c12eb906c2344d8e7eec6fe7f7a779b9f5b82b 0.0s done
+   #75 exporting config sha256:96f418d601db0c800f5935f2e049479098468dce0cb58c84258967a0f68b48f7 0.0s done
+   #75 exporting attestation manifest sha256:e250d98700f743403b08e3a16c2761be67ab8f9b5e6037225e9bde8aabdcaf8c 0.1s done
+   #75 exporting manifest list sha256:bc8a261e6562b9d017485c7a9a4dc218af2514df7029bb1316a7c2c7d3422a56 0.1s done
+   #75 naming to docker.io/library/evaluacion3_craftbeer-notifications:latest 0.0s done
+   #75 unpacking to docker.io/library/evaluacion3_craftbeer-notifications:latest 0.0s done
+   #75 DONE 0.4s
+   
+   #76 [graphql] exporting to image
+   #76 exporting layers done
+   #76 exporting manifest sha256:f99dddf8fd344c0abf660ae2069159c70c468f0af48147f719c7d5a4aaee859e 0.0s done
+   #76 exporting config sha256:d47cee7874a3f25d7844a8191be501b094455e7b41adc1a670f2484ddcd779e4 0.0s done
+   #76 exporting attestation manifest sha256:37d05defa5da26670e3933ef5353cdebf80a625f4e1278369e4f6741c1c300fe 0.1s done
+   #76 exporting manifest list sha256:9895446fe101430d83ebc7c557cd52728c78fcaa9b8670185fe22d28210afd04 0.1s done
+   #76 naming to docker.io/library/evaluacion3_craftbeer-graphql:latest 0.0s done
+   #76 unpacking to docker.io/library/evaluacion3_craftbeer-graphql:latest 0.0s done
+   #76 DONE 0.4s
+   
+   #77 [inventory] exporting to image
+   #77 exporting layers done
+   #77 exporting manifest sha256:dded7ef755c112e4db3d4b5a300c7d211e2e399134b739a822afc186c1b17a4c 0.0s done
+   #77 exporting config sha256:4666015e57b49bf2ff1dcecf36b50de87096269af1cfd2e8df1dd88af8dc908a 0.0s done
+   #77 exporting attestation manifest sha256:30c72eedec11b1ed5ae8f3afbd4d3268c93fe478825a3e2ddf745b17834c215f 0.1s done
+   #77 exporting manifest list sha256:2bc3394b743bef5c856c13b80805fcc7a205edd13979665bcf9d69c361a78cee 0.1s done
+   #77 naming to docker.io/library/evaluacion3_craftbeer-inventory:latest 0.0s done
+   #77 unpacking to docker.io/library/evaluacion3_craftbeer-inventory:latest 0.0s done
+   #77 DONE 0.4s
+   
+   #78 [auth] resolving provenance for metadata file
+   #78 ...
+   
+   #79 [pasarela] resolving provenance for metadata file
+   #79 DONE 0.0s
+   
+   #80 [delivery] resolving provenance for metadata file
+   #80 DONE 0.1s
+   
+   #81 [payments] resolving provenance for metadata file
+   #81 DONE 0.2s
+   
+   #82 [graphql] resolving provenance for metadata file
+   #82 DONE 0.1s
+   
+   #78 [auth] resolving provenance for metadata file
+   #78 DONE 0.3s
+   
+   #83 [inventory] resolving provenance for metadata file
+   #83 DONE 0.1s
+   
+   #84 [gateway] resolving provenance for metadata file
+   #84 DONE 0.2s
+   
+   #85 [notifications] resolving provenance for metadata file
+   #85 DONE 0.2s
+   
+   #86 [clients] resolving provenance for metadata file
+   #86 DONE 0.1s
+   
+   #87 [orders] resolving provenance for metadata file
+   #87 DONE 0.0s
+    Image evaluacion3_craftbeer-orders Building 
+    Image evaluacion3_craftbeer-graphql Building 
+    Image evaluacion3_craftbeer-payments Building 
+    Image evaluacion3_craftbeer-delivery Building 
+    Image evaluacion3_craftbeer-notifications Building 
+    Image evaluacion3_craftbeer-auth Building 
+    Image evaluacion3_craftbeer-inventory Building 
+    Image evaluacion3_craftbeer-clients Building 
+    Image evaluacion3_craftbeer-gateway Building 
+    Image evaluacion3_craftbeer-pasarela Building 
+    Image evaluacion3_craftbeer-gateway Built 
+    Image evaluacion3_craftbeer-payments Built 
+    Image evaluacion3_craftbeer-auth Built 
+    Image evaluacion3_craftbeer-graphql Built 
+    Image evaluacion3_craftbeer-notifications Built 
+    Image evaluacion3_craftbeer-orders Built 
+    Image evaluacion3_craftbeer-inventory Built 
+    Image evaluacion3_craftbeer-delivery Built 
+    Image evaluacion3_craftbeer-pasarela Built 
+    Image evaluacion3_craftbeer-clients Built 
+   (código de salida 0)
+$ docker compose up -d
+    Network evaluacion3_craftbeer_backend Creating 
+    Network evaluacion3_craftbeer_edge Creating 
+    Volume evaluacion3_craftbeer_oradata Creating 
+    Volume evaluacion3_craftbeer_oradata Creating 
+    Network evaluacion3_craftbeer_backend Creating 
+    Network evaluacion3_craftbeer_edge Creating 
+    Volume evaluacion3_craftbeer_oradata Created 
+    Volume evaluacion3_craftbeer_oradata Created 
+    Network evaluacion3_craftbeer_edge Created 
+    Network evaluacion3_craftbeer_edge Created 
+    Network evaluacion3_craftbeer_backend Created 
+    Network evaluacion3_craftbeer_backend Created 
+    Container evaluacion3_craftbeer-vault-1 Creating 
+    Container evaluacion3_craftbeer-oracle-1 Creating 
+    Container evaluacion3_craftbeer-vault-1 Created 
+    Container evaluacion3_craftbeer-vault-init-1 Creating 
+    Container evaluacion3_craftbeer-oracle-1 Created 
+    Container evaluacion3_craftbeer-vault-init-1 Created 
+    Container evaluacion3_craftbeer-delivery-1 Creating 
+    Container evaluacion3_craftbeer-payments-1 Creating 
+    Container evaluacion3_craftbeer-orders-1 Creating 
+    Container evaluacion3_craftbeer-inventory-1 Creating 
+    Container evaluacion3_craftbeer-notifications-1 Creating 
+    Container evaluacion3_craftbeer-clients-1 Creating 
+    Container evaluacion3_craftbeer-inventory-1 Created 
+    Container evaluacion3_craftbeer-orders-1 Created 
+    Container evaluacion3_craftbeer-graphql-1 Creating 
+    Container evaluacion3_craftbeer-delivery-1 Created 
+    Container evaluacion3_craftbeer-notifications-1 Created 
+    Container evaluacion3_craftbeer-clients-1 Created 
+    Container evaluacion3_craftbeer-auth-1 Creating 
+    Container evaluacion3_craftbeer-payments-1 Created 
+    Container evaluacion3_craftbeer-graphql-1 Created 
+    Container evaluacion3_craftbeer-auth-1 Created 
+    Container evaluacion3_craftbeer-gateway-1 Creating 
+    Container evaluacion3_craftbeer-gateway-1 Created 
+    Container evaluacion3_craftbeer-web-1 Creating 
+    Container evaluacion3_craftbeer-pasarela-1 Creating 
+    Container evaluacion3_craftbeer-web-1 Created 
+    Container evaluacion3_craftbeer-pasarela-1 Created 
+    Container evaluacion3_craftbeer-oracle-1 Starting 
+    Container evaluacion3_craftbeer-vault-1 Starting 
+    Container evaluacion3_craftbeer-oracle-1 Started 
+    Container evaluacion3_craftbeer-oracle-1 Waiting 
+    Container evaluacion3_craftbeer-vault-1 Started 
+    Container evaluacion3_craftbeer-vault-init-1 Starting 
+    Container evaluacion3_craftbeer-vault-init-1 Started 
+    Container evaluacion3_craftbeer-vault-init-1 Waiting 
+    Container evaluacion3_craftbeer-vault-init-1 Exited 
+    Container evaluacion3_craftbeer-oracle-1 Healthy 
+    Container evaluacion3_craftbeer-clients-1 Starting 
+    Container evaluacion3_craftbeer-payments-1 Starting 
+    Container evaluacion3_craftbeer-orders-1 Starting 
+    Container evaluacion3_craftbeer-notifications-1 Starting 
+    Container evaluacion3_craftbeer-inventory-1 Starting 
+    Container evaluacion3_craftbeer-delivery-1 Starting 
+    Container evaluacion3_craftbeer-clients-1 Started 
+    Container evaluacion3_craftbeer-clients-1 Waiting 
+    Container evaluacion3_craftbeer-payments-1 Started 
+    Container evaluacion3_craftbeer-payments-1 Waiting 
+    Container evaluacion3_craftbeer-orders-1 Started 
+    Container evaluacion3_craftbeer-orders-1 Waiting 
+    Container evaluacion3_craftbeer-notifications-1 Started 
+    Container evaluacion3_craftbeer-notifications-1 Waiting 
+    Container evaluacion3_craftbeer-inventory-1 Started 
+    Container evaluacion3_craftbeer-inventory-1 Waiting 
+    Container evaluacion3_craftbeer-delivery-1 Started 
+    Container evaluacion3_craftbeer-delivery-1 Waiting 
+    Container evaluacion3_craftbeer-clients-1 Healthy 
+    Container evaluacion3_craftbeer-auth-1 Starting 
+    Container evaluacion3_craftbeer-payments-1 Healthy 
+    Container evaluacion3_craftbeer-auth-1 Started 
+    Container evaluacion3_craftbeer-auth-1 Waiting 
+    Container evaluacion3_craftbeer-orders-1 Healthy 
+    Container evaluacion3_craftbeer-notifications-1 Healthy 
+    Container evaluacion3_craftbeer-inventory-1 Healthy 
+    Container evaluacion3_craftbeer-graphql-1 Starting 
+    Container evaluacion3_craftbeer-graphql-1 Started 
+    Container evaluacion3_craftbeer-graphql-1 Waiting 
+    Container evaluacion3_craftbeer-delivery-1 Healthy 
+    Container evaluacion3_craftbeer-graphql-1 Healthy 
+    Container evaluacion3_craftbeer-auth-1 Healthy 
+    Container evaluacion3_craftbeer-gateway-1 Starting 
+    Container evaluacion3_craftbeer-gateway-1 Started 
+    Container evaluacion3_craftbeer-gateway-1 Waiting 
+    Container evaluacion3_craftbeer-gateway-1 Healthy 
+    Container evaluacion3_craftbeer-web-1 Starting 
+    Container evaluacion3_craftbeer-pasarela-1 Starting 
+    Container evaluacion3_craftbeer-web-1 Started 
+    Container evaluacion3_craftbeer-pasarela-1 Started 
+   (código de salida 0)
+Esperando que todos los servicios queden healthy (Oracle tarda 2-3 min la primera vez)...
+$ docker compose ps -a --format json
+   (código de salida 0)
+     0s listos 11/13
+$ docker compose ps -a --format json
+   (código de salida 0)
+    15s listos 13/13
+$ docker compose ps -a
+   NAME                                    IMAGE                                 COMMAND                  SERVICE         CREATED              STATUS                        PORTS
+   evaluacion3_craftbeer-auth-1            evaluacion3_craftbeer-auth            "python -u -I auth_s…"   auth            About a minute ago   Up 32 seconds (healthy)       8080/tcp
+   evaluacion3_craftbeer-clients-1         evaluacion3_craftbeer-clients         "dotnet ClientsServi…"   clients         About a minute ago   Up 38 seconds (healthy)       
+   evaluacion3_craftbeer-delivery-1        evaluacion3_craftbeer-delivery        "dotnet DeliveryServ…"   delivery        About a minute ago   Up 37 seconds (healthy)       
+   evaluacion3_craftbeer-gateway-1         evaluacion3_craftbeer-gateway         "dotnet ApiGateway.d…"   gateway         About a minute ago   Up 21 seconds (healthy)       
+   evaluacion3_craftbeer-graphql-1         evaluacion3_craftbeer-graphql         "dotnet GraphQLGatew…"   graphql         About a minute ago   Up 31 seconds (healthy)       
+   evaluacion3_craftbeer-inventory-1       evaluacion3_craftbeer-inventory       "dotnet InventorySer…"   inventory       About a minute ago   Up 37 seconds (healthy)       
+   evaluacion3_craftbeer-notifications-1   evaluacion3_craftbeer-notifications   "dotnet Notification…"   notifications   About a minute ago   Up 37 seconds (healthy)       
+   evaluacion3_craftbeer-oracle-1          gvenzl/oracle-xe:21-slim              "container-entrypoin…"   oracle          About a minute ago   Up About a minute (healthy)   
+   evaluacion3_craftbeer-orders-1          evaluacion3_craftbeer-orders          "dotnet OrdersServic…"   orders          About a minute ago   Up 37 seconds (healthy)       
+   evaluacion3_craftbeer-pasarela-1        evaluacion3_craftbeer-pasarela        "python -I pasarela.…"   pasarela        About a minute ago   Up 15 seconds (healthy)       0.0.0.0:5100->5100/tcp, [::]:5100->5100/tcp
+   evaluacion3_craftbeer-payments-1        evaluacion3_craftbeer-payments        "dotnet PaymentsServ…"   payments        About a minute ago   Up 37 seconds (healthy)       
+   evaluacion3_craftbeer-vault-1           hashicorp/vault:1.17                  "/bin/sh -c 'VAULT_D…"   vault           About a minute ago   Up About a minute             8200/tcp
+   evaluacion3_craftbeer-vault-init-1      hashicorp/vault:1.17                  "/bin/sh /init.sh"       vault-init      About a minute ago   Exited (0) 48 seconds ago     
+   evaluacion3_craftbeer-web-1             nginx:1.27-alpine                     "/docker-entrypoint.…"   web             About a minute ago   Up 15 seconds (healthy)       0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+   (código de salida 0)
+$ docker compose logs --no-color --timestamps vault
+   (código de salida 0)
+$ docker compose logs --no-color --timestamps auth
+   (código de salida 0)
+$ docker compose logs --no-color --timestamps clients
+   (código de salida 0)
+$ docker compose logs --no-color --timestamps inventory
+   (código de salida 0)
+$ docker compose logs --no-color --timestamps orders
+   (código de salida 0)
+$ docker compose logs --no-color --timestamps payments
+   (código de salida 0)
+$ docker compose logs --no-color --timestamps delivery
+   (código de salida 0)
+$ docker compose logs --no-color --timestamps notifications
+   (código de salida 0)
+$ docker compose logs --no-color --timestamps graphql
+   (código de salida 0)
+$ docker compose logs --no-color --timestamps gateway
+   (código de salida 0)
+$ docker compose logs --no-color --timestamps web
+   (código de salida 0)
+$ docker compose logs --no-color --timestamps pasarela
+   (código de salida 0)
+$ docker compose logs --no-color --timestamps oracle
+   (código de salida 0)
+$ docker compose logs --no-color --timestamps vault-init
+   (código de salida 0)
+Logs guardados en evidencia\_logs_20261208_142240
+$ docker compose ps -a --format json
+   (código de salida 0)
+$ docker compose ps -a --format json
+   (código de salida 0)
+$ docker compose ps -a --format json
+   (código de salida 0)
+$ docker compose ps -a --format json
+   (código de salida 0)
+$ docker compose ps -a --format json
+   (código de salida 0)
+$ docker compose ps -a --format json
+   (código de salida 0)
+$ docker compose ps -a --format json
+   (código de salida 0)
+$ docker compose ps -a --format json
+   (código de salida 0)
+$ docker compose ps -a --format json
+   (código de salida 0)
+$ docker compose ps -a --format json
+   (código de salida 0)
+$ docker compose ps -a --format json
+   (código de salida 0)
+$ docker compose ps -a --format json
+   (código de salida 0)
+RESULTADO: TODO HEALTHY - abre http://localhost:8080

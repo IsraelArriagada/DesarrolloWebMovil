@@ -1,0 +1,22 @@
+[PASS] Login cliente, ADMIN y DESPACHO
+[PASS] Pedido creado (PENDIENTE_PAGO) (id=17, total=3790)
+-- Se detienen Delivery y Notifications (simula una caída) --
+[PASS] Pago confirmado aunque Delivery/Notifications estén caídos ({'confirmado': True, 'boleta': 'B-00001003', 'efectosPendientes': 2})
+[PASS] La respuesta informa efectos pendientes
+   BOLETA_NOTIFICAR   PENDIENTE  intentos=1  error=HttpRequestException: Resource temporarily unavailable (notifications:8080)
+   DESPACHO_CREAR     PENDIENTE  intentos=1  error=HttpRequestException: Resource temporarily unavailable (delivery:8080)
+   PEDIDO_PAGADO      ENVIADO    intentos=1  error=-
+   RESERVA_CONFIRMAR  ENVIADO    intentos=1  error=-
+[PASS] PEDIDO_PAGADO y RESERVA_CONFIRMAR entregados (Orders e Inventory arriba)
+[PASS] DESPACHO_CREAR y BOLETA_NOTIFICAR quedan PENDIENTES (no se pierden)
+[PASS] El pedido quedó PAGADO (el job de expiración ya no lo anulará)
+-- Se levantan de nuevo Delivery y Notifications --
+Esperando que el worker del outbox reintente (espera exponencial: 5 s, 10 s, 20 s, 40 s ...)
+   BOLETA_NOTIFICAR   ENVIADO    intentos=3
+   DESPACHO_CREAR     ENVIADO    intentos=3
+   PEDIDO_PAGADO      ENVIADO    intentos=1
+   RESERVA_CONFIRMAR  ENVIADO    intentos=1
+[PASS] Todos los efectos ENVIADOS tras la recuperación (10 s)
+[PASS] Los reintentos quedaron registrados (intentos > 1)
+[PASS] La orden de despacho existe en Delivery
+RESULTADO: 10/10 pruebas OK  (2026-12-08T14:34:13)

@@ -1,0 +1,6 @@
+orders-1  | 2026-12-08T17:14:34.143467827Z 17:14:34.136 info: SecretManager[orders] Vault OK: GET secret/data/craftbeer/DB_ORDERS_PWD (versión 1, 24 caracteres; el valor no se registra)
+orders-1  | 2026-12-08T17:14:34.167157100Z 17:14:34.166 info: SecretManager[orders] Vault OK: GET secret/data/craftbeer/SVC_PAYMENTS_KEY (versión 1, 48 caracteres; el valor no se registra)
+orders-1  | 2026-12-08T17:14:34.172708495Z 17:14:34.172 info: SecretManager[orders] Vault OK: GET secret/data/craftbeer/SVC_DELIVERY_KEY (versión 1, 48 caracteres; el valor no se registra)
+orders-1  | 2026-12-08T17:14:34.180656396Z 17:14:34.178 info: SecretManager[orders] Vault OK: GET secret/data/craftbeer/SVC_GRAPHQL_KEY (versión 1, 48 caracteres; el valor no se registra)
+orders-1  | 2026-12-08T17:14:34.219584483Z 17:14:34.219 info: SecretManager[orders] Vault OK: GET secret/data/craftbeer/SVC_ORDERS_KEY (versión 1, 48 caracteres; el valor no se registra)
+orders-1  | 2026-12-08T17:14:34.229874647Z 17:14:34.229 warn: Diagnostics Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://+:8080'.

@@ -1,0 +1,58 @@
+{
+  "id": "P20",
+  "flujo": "Webhook con firma inválida",
+  "requisito": "R07",
+  "criterio": "CA20",
+  "esperado": "401; ningún pago registrado",
+  "critica": true,
+  "inicio": "2026-12-08T13:53:17-03:00",
+  "evidencias": [
+    "ENSAYO01_escritorio_P20_pantalla.png"
+  ],
+  "cids": [
+    "e2e-webhook-387d70fd",
+    "web-e4727b48f47d"
+  ],
+  "observado": "Webhook con firma falsa -> payments verifica HMAC con WEBHOOK_SECRET (Vault) -> 401; nada se registra",
+  "motivo": "",
+  "estado": "APROBADA",
+  "red": [
+    {
+      "t": "2026-12-08T13:53:19-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/products?size=3",
+      "status": 200,
+      "X-Correlation-Id": "web-e4727b48f47d",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": "[{\"id\":1,\"nombre\":\"IPA Tropical 355ml\",\"categoria\":\"Botellas\",\"precio\":3990,\"stock\":60,\"disponible\":true},{\"id\":2,\"nombre\":\"Stout Imperial 355ml\",\"categoria\":\"Botellas\",\"precio\":4290,\"stock\":40,\"disponible\":true},{\"id\":3,\"nombre\":\"Pale Ale 355ml\",\"categoria\":\"Botellas\",\"precio\":3790,\"stock\":50,\"disponible\":true}]",
+      "X-Correlation-Id(respuesta)": "web-e4727b48f47d"
+    }
+  ],
+  "consola": [
+    "[info] [api] GET /api/v1/products?size=3 -> 200 cid=web-e4727b48f47d"
+  ],
+  "logs": {
+    "gateway": [
+      "gateway-1  | 16:53:19.194 info: ApiGateway[0] => SpanId:6e06b3a95be92cd0, TraceId:3bd0861723ec6f85a8fc4911739eab7f, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM42 => RequestPath:/api/v1/products RequestId:0HNQL9CAAFM42:00000001 => cid=web-e4727b48f47d GW <- GET /api/v1/products?size=3 desde 172.24.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 16:53:19.201 info: ApiGateway[0] => SpanId:6e06b3a95be92cd0, TraceId:3bd0861723ec6f85a8fc4911739eab7f, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM42 => RequestPath:/api/v1/products RequestId:0HNQL9CAAFM42:00000001 => cid=web-e4727b48f47d GW -> ENRUTADO a GET http://inventory:8080/products con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (6 ms)",
+      "gateway-1  | 16:53:19.247 info: ApiGateway[0] => SpanId:44fcb6dae6b9f412, TraceId:a7166c43bb924beb2eff309df0aadff2, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM43 => RequestPath:/api/v1/payments/webhook RequestId:0HNQL9CAAFM43:00000001 => cid=e2e-webhook-387d70fd GW <- POST /api/v1/payments/webhook desde 172.24.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 16:53:19.248 warn: Ocelot.Requester.DelegatingHandlerHandlerFactory[0] => SpanId:44fcb6dae6b9f412, TraceId:a7166c43bb924beb2eff309df0aadff2, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM43 => RequestPath:/api/v1/payments/webhook RequestId:0HNQL9CAAFM43:00000001 => cid=e2e-webhook-387d70fd requestId: 0HNQL9CAAFM43:00000001, previousRequestId: No PreviousRequestId, message: 'Route Ocelot.Values.UpstreamPathTemplate specifies use QoS but no QosHandler found in DI container. Will use not use a QosHandler, please check your setup!'",
+      "gateway-1  | 16:53:19.270 warn: Ocelot.Requester.Middleware.HttpRequesterMiddleware[0] => SpanId:44fcb6dae6b9f412, TraceId:a7166c43bb924beb2eff309df0aadff2, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM43 => RequestPath:/api/v1/payments/webhook RequestId:0HNQL9CAAFM43:00000001 => cid=e2e-webhook-387d70fd requestId: 0HNQL9CAAFM43:00000001, previousRequestId: No PreviousRequestId, message: '401 (Unauthorized) status code of request URI: http://payments:8080/payments/webhook.'",
+      "gateway-1  | 16:53:19.270 info: ApiGateway[0] => SpanId:44fcb6dae6b9f412, TraceId:a7166c43bb924beb2eff309df0aadff2, ParentId:0000000000000000 => ConnectionId:0HNQL9CAAFM43 => RequestPath:/api/v1/payments/webhook RequestId:0HNQL9CAAFM43:00000001 => cid=e2e-webhook-387d70fd GW -> ENRUTADO a POST http://payments:8080/payments/webhook con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 401 (23 ms)"
+    ],
+    "inventory": [
+      "inventory-1  | 16:53:19.197 info: CraftBeer.Shared.CorrelationMiddleware[0] => SpanId:787f1e93a82c77a4, TraceId:3bd0861723ec6f85a8fc4911739eab7f, ParentId:e227b48a7d8608d6 => ConnectionId:0HNQL9C5HE31M => RequestPath:/products RequestId:0HNQL9C5HE31M:00000001 => cid=web-e4727b48f47d <- GET /products?size=3",
+      "inventory-1  | 16:53:19.197 info: CraftBeer.Shared.GatewayTrustMiddleware[0] => SpanId:787f1e93a82c77a4, TraceId:3bd0861723ec6f85a8fc4911739eab7f, ParentId:e227b48a7d8608d6 => ConnectionId:0HNQL9C5HE31M => RequestPath:/products RequestId:0HNQL9C5HE31M:00000001 => cid=web-e4727b48f47d SECRETOS: PERMITIDO GET /products: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-",
+      "inventory-1  | 16:53:19.200 info: Persistencia.Oracle[0] => SpanId:787f1e93a82c77a4, TraceId:3bd0861723ec6f85a8fc4911739eab7f, ParentId:e227b48a7d8608d6 => ConnectionId:0HNQL9C5HE31M => RequestPath:/products RequestId:0HNQL9C5HE31M:00000001 => cid=web-e4727b48f47d BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE (:c IS NULL OR CATEGORIA=:c) ORDER BY ID_PRODUCTO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 3 fila(s) (1 ms)",
+      "inventory-1  | 16:53:19.200 info: CraftBeer.Shared.CorrelationMiddleware[0] => SpanId:787f1e93a82c77a4, TraceId:3bd0861723ec6f85a8fc4911739eab7f, ParentId:e227b48a7d8608d6 => ConnectionId:0HNQL9C5HE31M => RequestPath:/products RequestId:0HNQL9C5HE31M:00000001 => cid=web-e4727b48f47d -> 200 GET /products (2 ms)"
+    ],
+    "payments": [
+      "payments-1  | 16:53:19.252 info: CraftBeer.Shared.CorrelationMiddleware[0] => SpanId:701f9c07cf4c6449, TraceId:a7166c43bb924beb2eff309df0aadff2, ParentId:9a0c3396053aeafc => ConnectionId:0HNQL9C5DTJVE => RequestPath:/payments/webhook RequestId:0HNQL9C5DTJVE:00000001 => cid=e2e-webhook-387d70fd <- POST /payments/webhook",
+      "payments-1  | 16:53:19.259 info: CraftBeer.Shared.GatewayTrustMiddleware[0] => SpanId:701f9c07cf4c6449, TraceId:a7166c43bb924beb2eff309df0aadff2, ParentId:9a0c3396053aeafc => ConnectionId:0HNQL9C5DTJVE => RequestPath:/payments/webhook RequestId:0HNQL9C5DTJVE:00000001 => cid=e2e-webhook-387d70fd SECRETOS: PERMITIDO POST /payments/webhook: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-",
+      "payments-1  | 16:53:19.265 warn: PaymentsService[0] => SpanId:701f9c07cf4c6449, TraceId:a7166c43bb924beb2eff309df0aadff2, ParentId:9a0c3396053aeafc => ConnectionId:0HNQL9C5DTJVE => RequestPath:/payments/webhook RequestId:0HNQL9C5DTJVE:00000001 => cid=e2e-webhook-387d70fd SECRETOS: webhook RECHAZADO: la firma X-Signature no coincide con HMAC-SHA256(WEBHOOK_SECRET de Vault) -> 401",
+      "payments-1  | 16:53:19.270 info: CraftBeer.Shared.CorrelationMiddleware[0] => SpanId:701f9c07cf4c6449, TraceId:a7166c43bb924beb2eff309df0aadff2, ParentId:9a0c3396053aeafc => ConnectionId:0HNQL9C5DTJVE => RequestPath:/payments/webhook RequestId:0HNQL9C5DTJVE:00000001 => cid=e2e-webhook-387d70fd -> 401 POST /payments/webhook (17 ms)"
+    ]
+  },
+  "fin": "2026-12-08T13:53:21-03:00"
+}

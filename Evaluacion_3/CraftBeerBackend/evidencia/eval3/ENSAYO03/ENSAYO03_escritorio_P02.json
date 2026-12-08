@@ -1,0 +1,123 @@
+{
+  "id": "P02",
+  "flujo": "F02 Registro de cliente +18",
+  "requisito": "R02",
+  "criterio": "CA02",
+  "esperado": "Registro 201, sesión iniciada por el Auth Service y una fila USUARIO/CLIENTE con rol CLIENTE",
+  "critica": true,
+  "inicio": "2026-12-08T14:07:56-03:00",
+  "evidencias": [
+    "ENSAYO03_escritorio_P02_pantalla.png"
+  ],
+  "cids": [
+    "web-652e3612afea",
+    "web-825c3288886d",
+    "web-dcfb61f50fc8",
+    "web-ff7feb4f6f46"
+  ],
+  "observado": "201 en POST /clients, login 200 y fila CLIENTE id=4 en CLIENTS",
+  "motivo": "",
+  "datos": {
+    "bd": [
+      {
+        "ROL": "CLIENTE",
+        "ID_CLIENTE": "4"
+      }
+    ]
+  },
+  "estado": "APROBADA",
+  "red": [
+    {
+      "t": "2026-12-08T14:07:58-03:00",
+      "metodo": "POST",
+      "url": "/api/v1/clients",
+      "status": 201,
+      "X-Correlation-Id": "web-ff7feb4f6f46",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": "{\"idCliente\":4}",
+      "X-Correlation-Id(respuesta)": "web-ff7feb4f6f46"
+    },
+    {
+      "t": "2026-12-08T14:07:58-03:00",
+      "metodo": "POST",
+      "url": "/api/v1/auth/login",
+      "status": 200,
+      "X-Correlation-Id": "web-dcfb61f50fc8",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": "{\"token\": \"<JWT depurado>\", \"rol\": \"CLIENTE\", \"expiraEnMin\": 30}",
+      "X-Correlation-Id(respuesta)": "web-dcfb61f50fc8"
+    },
+    {
+      "t": "2026-12-08T14:07:58-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/clients/me",
+      "status": 200,
+      "X-Correlation-Id": "web-825c3288886d",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": null,
+      "respuesta": "{\"ID_CLIENTE\":4,\"NOMBRE\":\"Cliente Prueba\",\"TELEFONO\":\"+56911112222\",\"DIRECCION\":\"Av. Prueba 123, Santiago\"}",
+      "X-Correlation-Id(respuesta)": "web-825c3288886d"
+    },
+    {
+      "t": "2026-12-08T14:07:58-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/orders/me?size=50",
+      "status": 200,
+      "X-Correlation-Id": "web-652e3612afea",
+      "Authorization": "Bearer <depurado>",
+      "Idempotency-Key": null,
+      "respuesta": "[]",
+      "X-Correlation-Id(respuesta)": "web-652e3612afea"
+    }
+  ],
+  "consola": [
+    "[info] [api] POST /api/v1/clients -> 201 cid=web-ff7feb4f6f46",
+    "[info] [api] POST /api/v1/auth/login -> 200 cid=web-dcfb61f50fc8",
+    "[info] [api] GET /api/v1/clients/me -> 200 cid=web-825c3288886d",
+    "[info] [api] GET /api/v1/orders/me?size=50 -> 200 cid=web-652e3612afea"
+  ],
+  "logs": {
+    "gateway": [
+      "gateway-1  | 17:07:58.102 info: ApiGateway cid=web-ff7feb4f6f46 GW <- POST /api/v1/clients desde 172.24.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 17:07:58.363 info: ApiGateway cid=web-ff7feb4f6f46 GW -> ENRUTADO a POST http://clients:8080/clients con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 201 (261 ms)",
+      "gateway-1  | 17:07:58.367 info: ApiGateway cid=web-dcfb61f50fc8 GW <- POST /api/v1/auth/login desde 172.24.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 17:07:58.626 info: ApiGateway cid=web-dcfb61f50fc8 GW -> ENRUTADO a POST http://auth:8080/auth/login con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (258 ms)",
+      "gateway-1  | 17:07:58.670 info: ApiGateway cid=web-652e3612afea GW <- GET /api/v1/orders/me?size=50 desde 172.24.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 17:07:58.670 info: ApiGateway cid=web-825c3288886d GW <- GET /api/v1/clients/me desde 172.24.0.1 (frontend vía nginx) con JWT",
+      "gateway-1  | 17:07:58.686 info: ApiGateway cid=web-825c3288886d GW -> ENRUTADO a GET http://clients:8080/clients/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (16 ms)",
+      "gateway-1  | 17:07:58.693 info: ApiGateway cid=web-652e3612afea GW -> ENRUTADO a GET http://orders:8080/orders/me con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (22 ms)"
+    ],
+    "auth": [
+      "auth-1  | 17:07:58.371 INFO: cid=web-dcfb61f50fc8 AUTENTICACIÓN: login de a***@prueba.cl -> pido a clients que verifique las credenciales (BCrypt)",
+      "auth-1  | 17:07:58.624 INFO: cid=web-dcfb61f50fc8 AUTENTICACIÓN OK: JWT HS256 emitido sub=4 rol=CLIENTE exp=17:37:58 (firmado con JWT_SECRET)",
+      "auth-1  | 17:07:58.655 INFO: cid=web-652e3612afea VALIDACIÓN: token válido (firma, emisor, audiencia, expiración) sub=4 rol=CLIENTE | AUTORIZACIÓN GET /api/v1/orders/me -> PERMITIDO (GET ^/api/v1/orders/me$ requiere CLIENTE)",
+      "auth-1  | 17:07:58.657 INFO: cid=web-825c3288886d VALIDACIÓN: token válido (firma, emisor, audiencia, expiración) sub=4 rol=CLIENTE | AUTORIZACIÓN GET /api/v1/clients/me -> PERMITIDO (GET ^/api/v1/clients/me$ requiere CLIENTE)"
+    ],
+    "clients": [
+      "clients-1  | 17:07:58.113 info: CorrelationMiddleware cid=web-ff7feb4f6f46 <- POST /clients",
+      "clients-1  | 17:07:58.113 info: GatewayTrustMiddleware cid=web-ff7feb4f6f46 SECRETOS: PERMITIDO POST /clients: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-",
+      "clients-1  | 17:07:58.360 info: Oracle cid=web-ff7feb4f6f46 BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_CLIENTE -> OK o_id_usuario=8, o_id_cliente=4 (2 ms)",
+      "clients-1  | 17:07:58.360 info: CorrelationMiddleware cid=web-ff7feb4f6f46 -> 201 POST /clients (247 ms)",
+      "clients-1  | 17:07:58.373 info: CorrelationMiddleware cid=web-dcfb61f50fc8 <- POST /internal/credentials/verify",
+      "clients-1  | 17:07:58.373 info: GatewayTrustMiddleware cid=web-dcfb61f50fc8 SECRETOS: PERMITIDO POST /internal/credentials/verify: X-Service-Key = SVC_AUTH_KEY (Vault) -> llamada del servicio 'auth'",
+      "clients-1  | 17:07:58.373 info: Oracle cid=web-dcfb61f50fc8 BD CLIENTS CONSULTA: SELECT ID_USUARIO,PASSWORD_HASH,ROL,BLOQUEADO_HASTA,ACTIVO FROM USUARIO WHERE CORREO=:c -> 1 fila(s) (0 ms)",
+      "clients-1  | 17:07:58.623 info: Oracle cid=web-dcfb61f50fc8 BD CLIENTS PROCEDIMIENTO: SP_REGISTRAR_INTENTO_LOGIN -> OK (2 ms)",
+      "clients-1  | 17:07:58.623 info: Oracle cid=web-dcfb61f50fc8 BD CLIENTS CONSULTA: SELECT ID_CLIENTE FROM CLIENTE WHERE ID_USUARIO=:u -> 1 fila(s) (0 ms)",
+      "clients-1  | 17:07:58.623 info: ClientsService cid=web-dcfb61f50fc8 CREDENCIALES verificadas para el Auth Service: sub=4 rol=CLIENTE",
+      "clients-1  | 17:07:58.623 info: CorrelationMiddleware cid=web-dcfb61f50fc8 -> 200 POST /internal/credentials/verify (250 ms)",
+      "clients-1  | 17:07:58.682 info: CorrelationMiddleware cid=web-825c3288886d <- GET /clients/me",
+      "clients-1  | 17:07:58.682 info: GatewayTrustMiddleware cid=web-825c3288886d SECRETOS: PERMITIDO GET /clients/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=4 rol=CLIENTE",
+      "clients-1  | 17:07:58.683 info: Oracle cid=web-825c3288886d BD CLIENTS CONSULTA: SELECT ID_CLIENTE,NOMBRE,TELEFONO,DIRECCION FROM CLIENTE WHERE ID_CLIENTE=:i -> 1 fila(s) (0 ms)",
+      "clients-1  | 17:07:58.683 info: CorrelationMiddleware cid=web-825c3288886d -> 200 GET /clients/me (1 ms)"
+    ],
+    "orders": [
+      "orders-1  | 17:07:58.682 info: CorrelationMiddleware cid=web-652e3612afea <- GET /orders/me?size=50",
+      "orders-1  | 17:07:58.682 info: GatewayTrustMiddleware cid=web-652e3612afea SECRETOS: PERMITIDO GET /orders/me: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=4 rol=CLIENTE",
+      "orders-1  | 17:07:58.689 info: Oracle cid=web-652e3612afea BD ORDERS CONSULTA: SELECT ID_PEDIDO,REF,ESTADO,TOTAL,CREADO FROM PEDIDO WHERE ID_CLIENTE=:c ORDER BY CREADO DESC OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 0 fila(s) (1 ms)",
+      "orders-1  | 17:07:58.692 info: CorrelationMiddleware cid=web-652e3612afea -> 200 GET /orders/me (9 ms)"
+    ]
+  },
+  "fin": "2026-12-08T14:08:01-03:00"
+}

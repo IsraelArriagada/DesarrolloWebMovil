@@ -1,0 +1,20 @@
+{
+  "id": "P08",
+  "flujo": "F07 Persistencia tras nueva sesión",
+  "requisito": "R07/R09",
+  "criterio": "CA08",
+  "esperado": "En un navegador nuevo, tras login, el pedido sigue PAGADO y la boleta es visible",
+  "critica": true,
+  "inicio": "2026-12-08T13:51:49-03:00",
+  "evidencias": [
+    "ENSAYO01_escritorio_P08_pantalla.png"
+  ],
+  "cids": [],
+  "observado": "",
+  "motivo": "no hay pedido pagado",
+  "estado": "FALLIDA",
+  "red": [],
+  "consola": [],
+  "logs": {},
+  "fin": "2026-12-08T13:51:53-03:00"
+}

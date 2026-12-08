@@ -1,0 +1,52 @@
+ Container evaluacion3_craftbeer-oracle-1 Running 
+ Container evaluacion3_craftbeer-inventory-1 Running 
+ Container evaluacion3_craftbeer-orders-1 Running 
+ Container evaluacion3_craftbeer-delivery-1 Running 
+ Container evaluacion3_craftbeer-notifications-1 Running 
+ Container evaluacion3_craftbeer-clients-1 Running 
+ Container evaluacion3_craftbeer-vault-1 Running 
+ Container evaluacion3_craftbeer-vault-init-1 Starting 
+ Container evaluacion3_craftbeer-oracle-1 Waiting 
+ Container evaluacion3_craftbeer-oracle-1 Healthy 
+ Container evaluacion3_craftbeer-vault-init-1 Started 
+ Container evaluacion3_craftbeer-vault-init-1 Waiting 
+ Container evaluacion3_craftbeer-vault-init-1 Exited 
+ Container evaluacion3_craftbeer-delivery-1 Waiting 
+ Container evaluacion3_craftbeer-notifications-1 Waiting 
+ Container evaluacion3_craftbeer-orders-1 Waiting 
+ Container evaluacion3_craftbeer-inventory-1 Waiting 
+ Container evaluacion3_craftbeer-clients-1 Waiting 
+ Container evaluacion3_craftbeer-delivery-1 Healthy 
+ Container evaluacion3_craftbeer-clients-1 Healthy 
+ Container evaluacion3_craftbeer-orders-1 Healthy 
+ Container evaluacion3_craftbeer-notifications-1 Healthy 
+ Container evaluacion3_craftbeer-inventory-1 Healthy 
+ Container evaluacion3_craftbeer-tester-run-696d4ebcc33d Creating 
+ Container evaluacion3_craftbeer-tester-run-696d4ebcc33d Created 
+== Orders: ¿quién puede cambiar el estado de un pedido? ==
+[PASS] Sin clave de servicio -> rechazado                                 sin clave esperado 403  obtenido 403
+[PASS] Clave inventada -> rechazado                                       falsa     esperado 403  obtenido 403
+[PASS] GraphQL NO puede marcar PAGADO (antes sí podía)                    graphql   esperado 403  obtenido 403
+[PASS] Delivery NO puede marcar PAGADO                                    delivery  esperado 403  obtenido 403
+[PASS] Payments SÍ puede marcar PAGADO (404 = autorizado, no existe)      payments  esperado 404  obtenido 404
+[PASS] Payments NO puede marcar ENTREGADO                                 payments  esperado 403  obtenido 403
+[PASS] Delivery SÍ puede marcar EN_DESPACHO                               delivery  esperado 404  obtenido 404
+[PASS] GraphQL sin usuario NO lee pedidos (antes: bypass interno)         graphql   esperado 401  obtenido 401
+[PASS] Payments sin usuario SÍ lee pedidos (lo necesita para cobrar)      payments  esperado 404  obtenido 404
+== Inventory: reservas de stock ==
+[PASS] GraphQL NO puede reservar stock (antes sí podía)                   graphql   esperado 403  obtenido 403
+[PASS] Payments NO puede reservar stock                                   payments  esperado 403  obtenido 403
+[PASS] Orders SÍ puede reservar (400 = autorizado, ítems vacíos)          orders    esperado 400  obtenido 400
+[PASS] Orders NO puede confirmar una reserva                              orders    esperado 403  obtenido 403
+[PASS] Payments SÍ puede confirmar una reserva                            payments  esperado 204  obtenido 204
+[PASS] GraphQL NO puede liberar reservas                                  graphql   esperado 403  obtenido 403
+== Clients: datos de contacto y elegibilidad ==
+[PASS] GraphQL NO ve datos de contacto                                    graphql   esperado 403  obtenido 403
+[PASS] Delivery NO ve datos de contacto (antes sí)                        delivery  esperado 403  obtenido 403
+[PASS] Orders SÍ consulta elegibilidad                                    orders    esperado 404  obtenido 404
+== Delivery y Notifications: solo Payments ==
+[PASS] Orders NO crea órdenes de despacho                                 orders    esperado 403  obtenido 403
+[PASS] Payments SÍ (400 = autorizado, datos inválidos)                    payments  esperado 400  obtenido 400
+[PASS] Delivery NO envía correos (antes sí)                               delivery  esperado 403  obtenido 403
+[PASS] Payments SÍ (400 = autorizado, destinatario inválido)              payments  esperado 400  obtenido 400
+RESULTADO: 22/22 pruebas OK

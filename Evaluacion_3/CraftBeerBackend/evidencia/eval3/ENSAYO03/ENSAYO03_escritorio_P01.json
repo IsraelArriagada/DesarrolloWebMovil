@@ -1,0 +1,59 @@
+{
+  "id": "P01",
+  "flujo": "F01 Consultar catálogo",
+  "requisito": "R01",
+  "criterio": "CA01",
+  "esperado": "La pantalla muestra los productos que devuelve inventory vía Gateway (200) y su número coincide con la tabla PRODUCTO",
+  "critica": true,
+  "inicio": "2026-12-08T14:07:49-03:00",
+  "evidencias": [
+    "ENSAYO03_escritorio_P01_pantalla.png"
+  ],
+  "cids": [
+    "web-bda4908f25f1"
+  ],
+  "observado": "7 tarjetas = 7 filas en INVENTORY.PRODUCTO; GET /api/v1/products -> 200 (cid web-bda4908f25f1)",
+  "motivo": "",
+  "datos": {
+    "tarjetas": 7,
+    "productos_respuesta": 7,
+    "productos_bd": 7,
+    "primer_producto_pantalla": "IPA Tropical 355ml",
+    "bd": [
+      {
+        "NOMBRE": "IPA Tropical 355ml",
+        "PRECIO": "3990"
+      }
+    ]
+  },
+  "estado": "APROBADA",
+  "red": [
+    {
+      "t": "2026-12-08T14:07:53-03:00",
+      "metodo": "GET",
+      "url": "/api/v1/products?size=50",
+      "status": 200,
+      "X-Correlation-Id": "web-bda4908f25f1",
+      "Authorization": null,
+      "Idempotency-Key": null,
+      "respuesta": "[{\"id\":1,\"nombre\":\"IPA Tropical 355ml\",\"categoria\":\"Botellas\",\"precio\":3990,\"stock\":56,\"disponible\":true},{\"id\":2,\"nombre\":\"Stout Imperial 355ml\",\"categoria\":\"Botellas\",\"precio\":4290,\"stock\":40,\"disponible\":true},{\"id\":3,\"nombre\":\"Pale Ale 355ml\",\"categoria\":\"Botellas\",\"precio\":3790,\"stock\":50,\"disponible\":true},{\"id\":4,\"nombre\":\"Growler 1L (llenado)\",\"categoria\":\"Growlers\",\"precio\":9990,\"stock\":30,\"disponible\":true},{\"id\":5,\"nombre\":\"Growler 1,9L (llenado)\",\"categoria\":\"Growlers\",\"precio\":16990,\"stock\":20,\"disponible\":true},{\"id\":6,\"nombre\":\"Pack Degustación 6 botellas\",\"categoria\":\"Packs\",\"precio\":21990,\"stock\":15,\"disponible\":true},{\"id\":7,\"nombre\":\"Suscripción Club Cervecero\",\"categoria\":\"Suscripciones\",\"precio\":24990,\"stock\":100,\"disponible\":true}]",
+      "X-Correlation-Id(respuesta)": "web-bda4908f25f1"
+    }
+  ],
+  "consola": [
+    "[info] [api] GET /api/v1/products?size=50 -> 200 cid=web-bda4908f25f1"
+  ],
+  "logs": {
+    "gateway": [
+      "gateway-1  | 17:07:53.683 info: ApiGateway cid=web-bda4908f25f1 GW <- GET /api/v1/products?size=50 desde 172.24.0.1 (frontend vía nginx) sin JWT",
+      "gateway-1  | 17:07:53.734 info: ApiGateway cid=web-bda4908f25f1 GW -> ENRUTADO a GET http://inventory:8080/products con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta 200 (51 ms)"
+    ],
+    "inventory": [
+      "inventory-1  | 17:07:53.719 info: CorrelationMiddleware cid=web-bda4908f25f1 <- GET /products?size=50",
+      "inventory-1  | 17:07:53.719 info: GatewayTrustMiddleware cid=web-bda4908f25f1 SECRETOS: PERMITIDO GET /products: X-Gateway-Token = GATEWAY_INTERNAL_TOKEN (Vault) -> viene del API Gateway; usuario=anónimo rol=-",
+      "inventory-1  | 17:07:53.722 info: Oracle cid=web-bda4908f25f1 BD INVENTORY CONSULTA: SELECT * FROM PRODUCTO WHERE (:c IS NULL OR CATEGORIA=:c) ORDER BY ID_PRODUCTO OFFSET :o ROWS FETCH NEXT :s ROWS ONLY -> 7 fila(s) (1 ms)",
+      "inventory-1  | 17:07:53.722 info: CorrelationMiddleware cid=web-bda4908f25f1 -> 200 GET /products (2 ms)"
+    ]
+  },
+  "fin": "2026-12-08T14:07:56-03:00"
+}

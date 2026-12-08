@@ -1,0 +1,81 @@
+vault-init-1  | 2026-12-08T17:13:32.852341830Z [vault-init] esperando a Vault en http://vault:8200 ...
+vault-init-1  | 2026-12-08T17:13:35.797826521Z [vault-init] auditoría activada (dispositivo file -> stdout del contenedor vault)
+vault-init-1  | 2026-12-08T17:13:35.909716067Z [vault-init] secreto cargado: secret/craftbeer/DB_CLIENTS_PWD
+vault-init-1  | 2026-12-08T17:13:36.006254628Z [vault-init] secreto cargado: secret/craftbeer/DB_INVENTORY_PWD
+vault-init-1  | 2026-12-08T17:13:36.142508254Z [vault-init] secreto cargado: secret/craftbeer/DB_ORDERS_PWD
+vault-init-1  | 2026-12-08T17:13:36.283501636Z [vault-init] secreto cargado: secret/craftbeer/DB_PAYMENTS_PWD
+vault-init-1  | 2026-12-08T17:13:36.429804806Z [vault-init] secreto cargado: secret/craftbeer/DB_DELIVERY_PWD
+vault-init-1  | 2026-12-08T17:13:36.566791496Z [vault-init] secreto cargado: secret/craftbeer/DB_NOTIFICATIONS_PWD
+vault-init-1  | 2026-12-08T17:13:36.695295204Z [vault-init] secreto cargado: secret/craftbeer/JWT_SECRET
+vault-init-1  | 2026-12-08T17:13:36.800893618Z [vault-init] secreto cargado: secret/craftbeer/GATEWAY_INTERNAL_TOKEN
+vault-init-1  | 2026-12-08T17:13:36.884431783Z [vault-init] secreto cargado: secret/craftbeer/SVC_ORDERS_KEY
+vault-init-1  | 2026-12-08T17:13:37.026881376Z [vault-init] secreto cargado: secret/craftbeer/SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T17:13:37.141531879Z [vault-init] secreto cargado: secret/craftbeer/SVC_DELIVERY_KEY
+vault-init-1  | 2026-12-08T17:13:37.377654172Z [vault-init] secreto cargado: secret/craftbeer/SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T17:13:37.504901752Z [vault-init] secreto cargado: secret/craftbeer/SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T17:13:37.600127455Z [vault-init] secreto cargado: secret/craftbeer/WEBHOOK_SECRET
+vault-init-1  | 2026-12-08T17:13:37.739502471Z [vault-init] secreto cargado: secret/craftbeer/SEED_ADMIN_PWD
+vault-init-1  | 2026-12-08T17:13:38.236759498Z [vault-init] política 'gateway' -> GATEWAY_INTERNAL_TOKEN
+vault-init-1  | 2026-12-08T17:13:57.780251045Z [vault-init] política 'auth' -> JWT_SECRET GATEWAY_INTERNAL_TOKEN SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T17:14:11.445389095Z [vault-init] política 'clients' -> DB_CLIENTS_PWD SEED_ADMIN_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T17:14:12.901408776Z [vault-init] política 'inventory' -> DB_INVENTORY_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T17:14:14.620234533Z [vault-init] política 'orders' -> DB_ORDERS_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_DELIVERY_KEY SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T17:14:16.924012336Z [vault-init] política 'payments' -> DB_PAYMENTS_PWD GATEWAY_INTERNAL_TOKEN SVC_PAYMENTS_KEY WEBHOOK_SECRET
+vault-init-1  | 2026-12-08T17:14:17.139981377Z [vault-init] política 'delivery' -> DB_DELIVERY_PWD GATEWAY_INTERNAL_TOKEN SVC_DELIVERY_KEY SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T17:14:17.353779960Z [vault-init] política 'notifications' -> DB_NOTIFICATIONS_PWD GATEWAY_INTERNAL_TOKEN SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T17:14:17.544120181Z [vault-init] política 'graphql' -> GATEWAY_INTERNAL_TOKEN SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T17:14:17.544138915Z [vault-init] listo: 15 secretos, 9 políticas, 9 tokens de servicio
+vault-init-1  | 2026-12-08T17:16:48.552970587Z [vault-init] esperando a Vault en http://vault:8200 ...
+vault-init-1  | 2026-12-08T17:16:48.663553035Z [vault-init] auditoría activada (dispositivo file -> stdout del contenedor vault)
+vault-init-1  | 2026-12-08T17:16:48.719197040Z [vault-init] secreto cargado: secret/craftbeer/DB_CLIENTS_PWD
+vault-init-1  | 2026-12-08T17:16:48.791619834Z [vault-init] secreto cargado: secret/craftbeer/DB_INVENTORY_PWD
+vault-init-1  | 2026-12-08T17:16:48.847180777Z [vault-init] secreto cargado: secret/craftbeer/DB_ORDERS_PWD
+vault-init-1  | 2026-12-08T17:16:48.899028878Z [vault-init] secreto cargado: secret/craftbeer/DB_PAYMENTS_PWD
+vault-init-1  | 2026-12-08T17:16:48.965995924Z [vault-init] secreto cargado: secret/craftbeer/DB_DELIVERY_PWD
+vault-init-1  | 2026-12-08T17:16:49.059193816Z [vault-init] secreto cargado: secret/craftbeer/DB_NOTIFICATIONS_PWD
+vault-init-1  | 2026-12-08T17:16:49.110659291Z [vault-init] secreto cargado: secret/craftbeer/JWT_SECRET
+vault-init-1  | 2026-12-08T17:16:49.166393876Z [vault-init] secreto cargado: secret/craftbeer/GATEWAY_INTERNAL_TOKEN
+vault-init-1  | 2026-12-08T17:16:49.225846437Z [vault-init] secreto cargado: secret/craftbeer/SVC_ORDERS_KEY
+vault-init-1  | 2026-12-08T17:16:49.290576852Z [vault-init] secreto cargado: secret/craftbeer/SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T17:16:49.345636452Z [vault-init] secreto cargado: secret/craftbeer/SVC_DELIVERY_KEY
+vault-init-1  | 2026-12-08T17:16:49.397478793Z [vault-init] secreto cargado: secret/craftbeer/SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T17:16:49.453021547Z [vault-init] secreto cargado: secret/craftbeer/SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T17:16:49.508595932Z [vault-init] secreto cargado: secret/craftbeer/WEBHOOK_SECRET
+vault-init-1  | 2026-12-08T17:16:49.562445455Z [vault-init] secreto cargado: secret/craftbeer/SEED_ADMIN_PWD
+vault-init-1  | 2026-12-08T17:16:49.741785715Z [vault-init] política 'gateway' -> GATEWAY_INTERNAL_TOKEN
+vault-init-1  | 2026-12-08T17:16:49.922513243Z [vault-init] política 'auth' -> JWT_SECRET GATEWAY_INTERNAL_TOKEN SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T17:16:50.074229923Z [vault-init] política 'clients' -> DB_CLIENTS_PWD SEED_ADMIN_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T17:16:50.223217123Z [vault-init] política 'inventory' -> DB_INVENTORY_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T17:16:50.380018562Z [vault-init] política 'orders' -> DB_ORDERS_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_DELIVERY_KEY SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T17:16:50.555674298Z [vault-init] política 'payments' -> DB_PAYMENTS_PWD GATEWAY_INTERNAL_TOKEN SVC_PAYMENTS_KEY WEBHOOK_SECRET
+vault-init-1  | 2026-12-08T17:16:50.703961239Z [vault-init] política 'delivery' -> DB_DELIVERY_PWD GATEWAY_INTERNAL_TOKEN SVC_DELIVERY_KEY SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T17:16:50.928442375Z [vault-init] política 'notifications' -> DB_NOTIFICATIONS_PWD GATEWAY_INTERNAL_TOKEN SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T17:16:51.088605855Z [vault-init] política 'graphql' -> GATEWAY_INTERNAL_TOKEN SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T17:16:51.088619414Z [vault-init] listo: 15 secretos, 9 políticas, 9 tokens de servicio
+vault-init-1  | 2026-12-08T17:17:07.959663574Z [vault-init] esperando a Vault en http://vault:8200 ...
+vault-init-1  | 2026-12-08T17:17:08.075194540Z [vault-init] auditoría activada (dispositivo file -> stdout del contenedor vault)
+vault-init-1  | 2026-12-08T17:17:08.132025484Z [vault-init] secreto cargado: secret/craftbeer/DB_CLIENTS_PWD
+vault-init-1  | 2026-12-08T17:17:08.184828606Z [vault-init] secreto cargado: secret/craftbeer/DB_INVENTORY_PWD
+vault-init-1  | 2026-12-08T17:17:08.243807781Z [vault-init] secreto cargado: secret/craftbeer/DB_ORDERS_PWD
+vault-init-1  | 2026-12-08T17:17:08.292207773Z [vault-init] secreto cargado: secret/craftbeer/DB_PAYMENTS_PWD
+vault-init-1  | 2026-12-08T17:17:08.344945814Z [vault-init] secreto cargado: secret/craftbeer/DB_DELIVERY_PWD
+vault-init-1  | 2026-12-08T17:17:08.394572119Z [vault-init] secreto cargado: secret/craftbeer/DB_NOTIFICATIONS_PWD
+vault-init-1  | 2026-12-08T17:17:08.449249767Z [vault-init] secreto cargado: secret/craftbeer/JWT_SECRET
+vault-init-1  | 2026-12-08T17:17:08.519971089Z [vault-init] secreto cargado: secret/craftbeer/GATEWAY_INTERNAL_TOKEN
+vault-init-1  | 2026-12-08T17:17:08.572849192Z [vault-init] secreto cargado: secret/craftbeer/SVC_ORDERS_KEY
+vault-init-1  | 2026-12-08T17:17:08.624697298Z [vault-init] secreto cargado: secret/craftbeer/SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T17:17:08.675093668Z [vault-init] secreto cargado: secret/craftbeer/SVC_DELIVERY_KEY
+vault-init-1  | 2026-12-08T17:17:08.733405386Z [vault-init] secreto cargado: secret/craftbeer/SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T17:17:08.785681873Z [vault-init] secreto cargado: secret/craftbeer/SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T17:17:08.831238773Z [vault-init] secreto cargado: secret/craftbeer/WEBHOOK_SECRET
+vault-init-1  | 2026-12-08T17:17:08.885020537Z [vault-init] secreto cargado: secret/craftbeer/SEED_ADMIN_PWD
+vault-init-1  | 2026-12-08T17:17:09.043981266Z [vault-init] política 'gateway' -> GATEWAY_INTERNAL_TOKEN
+vault-init-1  | 2026-12-08T17:17:09.193912346Z [vault-init] política 'auth' -> JWT_SECRET GATEWAY_INTERNAL_TOKEN SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T17:17:09.376152307Z [vault-init] política 'clients' -> DB_CLIENTS_PWD SEED_ADMIN_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_AUTH_KEY
+vault-init-1  | 2026-12-08T17:17:09.530468481Z [vault-init] política 'inventory' -> DB_INVENTORY_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T17:17:09.690709509Z [vault-init] política 'orders' -> DB_ORDERS_PWD GATEWAY_INTERNAL_TOKEN SVC_ORDERS_KEY SVC_PAYMENTS_KEY SVC_DELIVERY_KEY SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T17:17:09.857760987Z [vault-init] política 'payments' -> DB_PAYMENTS_PWD GATEWAY_INTERNAL_TOKEN SVC_PAYMENTS_KEY WEBHOOK_SECRET
+vault-init-1  | 2026-12-08T17:17:10.012326050Z [vault-init] política 'delivery' -> DB_DELIVERY_PWD GATEWAY_INTERNAL_TOKEN SVC_DELIVERY_KEY SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T17:17:10.166762895Z [vault-init] política 'notifications' -> DB_NOTIFICATIONS_PWD GATEWAY_INTERNAL_TOKEN SVC_PAYMENTS_KEY
+vault-init-1  | 2026-12-08T17:17:10.319478646Z [vault-init] política 'graphql' -> GATEWAY_INTERNAL_TOKEN SVC_GRAPHQL_KEY
+vault-init-1  | 2026-12-08T17:17:10.319488032Z [vault-init] listo: 15 secretos, 9 políticas, 9 tokens de servicio
