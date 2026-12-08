@@ -100,6 +100,11 @@ def main():
     resumen = []
     for spec in a.runs.split(","):
         run_id, vista = spec.split(":")
+        if run_id == "ENSAYO":  # numeración automática de los ensayos: ENSAYO01, ENSAYO02, ...
+            n = 1
+            while (base / f"ENSAYO{n:02d}").exists():
+                n += 1
+            run_id = f"ENSAYO{n:02d}"
         if not a.sin_reset:
             reiniciar()
         evid = base / run_id
