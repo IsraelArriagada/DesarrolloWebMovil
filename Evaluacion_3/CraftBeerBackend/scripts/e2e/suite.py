@@ -167,6 +167,17 @@ class Suite:
         page.check("#mayor")
         page.click("#btnConfirmar")
 
+    def llamada(self, page, red, metodo, patron, timeout_ms=8000):
+        """Última llamada que coincide, esperando a que el navegador termine de recibirla (evita carreras)."""
+        t = 0
+        while t < timeout_ms:
+            c = red.ultima(metodo, patron)
+            if c is not None:
+                return c
+            page.wait_for_timeout(200)
+            t += 200
+        return None
+
     def api(self, page, path, method="GET", body=None, headers=None):
         """Llama a la API DESDE el navegador con el cliente del frontend (misma sesión, mismo cid en la red)."""
         return page.evaluate("""async ([p, m, b, h]) => { const r = await api(p, {method: m, body: b === null ? undefined : b, headers: h || {}});
@@ -190,7 +201,7 @@ class Suite:
             page.goto(f"{BASE}/productos.html")
             page.wait_for_selector("#gridProductos article")
             tarjetas = page.locator("#gridProductos article").count()
-            c = red.ultima("GET", r"^/api/v1/products")
+            c = s.llamada(page, red, "GET", r"^/api/v1/products")
             esperar(c and c["status"] == 200, f"GET /products no respondió 200: {c}")
             api_n = len(json.loads(c["respuesta"])) if c.get("respuesta") and c["respuesta"].startswith("[") else None
             filas = bd("inventory", "SELECT COUNT(*) N FROM PRODUCTO")
@@ -206,9 +217,9 @@ class Suite:
         def p02(page, red, r):
             s.registrar(page, s.estado["correoA"])
             page.wait_for_selector("#vistaCliente:not(.oculto)")
-            c = red.ultima("POST", r"^/api/v1/clients$")
+            c = s.llamada(page, red, "POST", r"^/api/v1/clients$")
             esperar(c and c["status"] == 201, f"POST /clients: {c and c['status']}")
-            l = red.ultima("POST", r"^/api/v1/auth/login$")
+            l = s.llamada(page, red, "POST", r"^/api/v1/auth/login$")
             esperar(l and l["status"] == 200, f"login posterior: {l and l['status']}")
             filas = bd("clients", f"SELECT u.ROL, c.ID_CLIENTE FROM USUARIO u JOIN CLIENTE c USING(ID_USUARIO) WHERE u.CORREO='{s.estado['correoA']}'")
             esperar(len(filas) == 1 and filas[0]["ROL"] == "CLIENTE", f"BD: {filas}")
@@ -222,7 +233,7 @@ class Suite:
             s.registrar(page, correo, nac=time.strftime("%Y-%m-%d", time.localtime(time.time() - 16 * 365 * 86400)))
             page.wait_for_selector("#msgAuth:not(:empty)")
             msg = page.inner_text("#msgAuth")
-            c = red.ultima("POST", r"^/api/v1/clients$")
+            c = s.llamada(page, red, "POST", r"^/api/v1/clients$")
             esperar(c and c["status"] == 422, f"esperado 422, obtenido {c and c['status']}")
             filas = bd("clients", f"SELECT COUNT(*) N FROM USUARIO WHERE CORREO='{correo}'")
             esperar(filas[0]["N"] == "0", f"BD tiene {filas[0]['N']} filas para el menor")
@@ -233,7 +244,7 @@ class Suite:
         def p04(page, red, r):
             s.login(page, s.estado["correoA"], clave="ClaveIncorrecta1")
             page.wait_for_selector("#msgAuth:not(:empty)")
-            c = red.ultima("POST", r"^/api/v1/auth/login$")
+            c = s.llamada(page, red, "POST", r"^/api/v1/auth/login$")
             esperar(c and c["status"] == 401, f"esperado 401, obtenido {c and c['status']}")
             esperar("token" not in (c.get("respuesta") or ""), "la respuesta trae un token")
             return f"401 y mensaje '{page.inner_text('#msgAuth')}'; sin token"
@@ -242,9 +253,9 @@ class Suite:
         def p05(page, red, r):
             s.login(page, s.estado["correoA"])
             page.wait_for_selector("#vistaCliente:not(.oculto)")
-            c = red.ultima("POST", r"^/api/v1/auth/login$")
+            c = s.llamada(page, red, "POST", r"^/api/v1/auth/login$")
             esperar(c and c["status"] == 200, f"login {c and c['status']}")
-            m = red.ultima("GET", r"^/api/v1/orders/me")
+            m = s.llamada(page, red, "GET", r"^/api/v1/orders/me")
             esperar(m and m["status"] == 200, f"GET /orders/me tras login: {m and m['status']}")
             return "Login 200 (JWT emitido por el Auth Service) y la ruta protegida /orders/me responde 200"
         s.prueba("P05", "F03 Login y acceso a Mis pedidos", "R03", "CA05", "200 con JWT; la primera ruta protegida se enruta tras la validación del Auth Service", p05, critica=True)
@@ -262,7 +273,7 @@ class Suite:
             page.check("#mayor")
             page.click("#btnConfirmar")
             page.wait_for_selector("#btnPagar")
-            c = red.ultima("POST", r"^/api/v1/orders$")
+            c = s.llamada(page, red, "POST", r"^/api/v1/orders$")
             esperar(c and c["status"] == 201, f"POST /orders: {c and c['status']}")
             o = json.loads(c["respuesta"])
             texto = page.inner_text("#contenidoCarrito")
@@ -298,7 +309,7 @@ class Suite:
             time.sleep(1.5)
             estado_ui = page.inner_text("#detallePedido .chip")
             banner = page.inner_text("#bannerPago")
-            c = red.ultima("POST", r"^/api/v1/payments$")
+            c = s.llamada(page, red, "POST", r"^/api/v1/payments$")
             esperar(c and c["status"] == 200, f"POST /payments {c and c['status']}")
             pid = s.estado["pedidoA"]
             ped = bd("orders", f"SELECT ESTADO FROM PEDIDO WHERE ID_PEDIDO={pid}")
@@ -330,7 +341,7 @@ class Suite:
             page.wait_for_selector("#dBoletaBox div")
             b = page.inner_text("#dBoletaBox")
             esperar("Boleta" in b, "no se ve la boleta")
-            g = red.ultima("POST", r"^/api/v1/graphql$")
+            g = s.llamada(page, red, "POST", r"^/api/v1/graphql$")
             esperar(g and g["status"] == 200, f"GraphQL {g and g['status']}")
             return f"Nueva sesión: Mis pedidos muestra PAGADO; detalle por GraphQL y boleta visibles"
         s.prueba("P08", "F07 Persistencia tras nueva sesión", "R07/R09", "CA08", "En un navegador nuevo, tras login, el pedido sigue PAGADO y la boleta es visible", p08, critica=True)
@@ -390,7 +401,7 @@ class Suite:
             page.reload()
             page.wait_for_selector("#vistaCliente:not(.oculto)")
             page.wait_for_timeout(1500)
-            c = red.ultima("GET", r"^/api/v1/orders/me")
+            c = s.llamada(page, red, "GET", r"^/api/v1/orders/me")
             esperar(c and c["status"] == 401, f"token expirado: {c and c['status']}")
             ses = page.evaluate("sessionStorage.getItem('cb_sesion')")
             esperar(ses is None, "el frontend no cerró la sesión expirada")
@@ -426,7 +437,7 @@ class Suite:
             page.click(f"#tablaPedidos button.ver[data-id='{s.estado['pedidoA']}']")
             page.wait_for_selector("#detallePedido table")
             txt = page.inner_text("#detallePedido")
-            g = red.ultima("POST", r"^/api/v1/graphql$")
+            g = s.llamada(page, red, "POST", r"^/api/v1/graphql$")
             esperar(g and g["status"] == 200 and '"errors"' not in (g.get("respuesta") or ""), f"GraphQL {g and g['status']}")
             esperar(s.estado["refA"] in txt, "el detalle no muestra el pedido")
             r["cids"].append(g["X-Correlation-Id"])
@@ -452,7 +463,7 @@ class Suite:
                 page.click(f"#tablaPedidos button.ver[data-id='{s.estado['pedidoA']}']")
                 expect(page.locator("#detallePedido")).not_to_contain_text("Cargando", timeout=30000)
                 txt = page.inner_text("#detallePedido")
-                g = red.ultima("POST", r"^/api/v1/graphql$")
+                g = s.llamada(page, red, "POST", r"^/api/v1/graphql$")
                 parcial = "no están disponibles" in txt
                 r["datos"] = {"pantalla": txt[:400], "graphql": g}
                 esperar(parcial or "Pedido no encontrado" not in txt and "—" in txt, f"la pantalla no advierte el dato faltante: {txt[:200]}")
@@ -480,7 +491,7 @@ class Suite:
                 page.click("#btnConfirmar")
                 page.wait_for_selector(".toast.error", timeout=30000)
                 msg = page.inner_text(".toast.error")
-                c = red.ultima("POST", r"^/api/v1/orders$")
+                c = s.llamada(page, red, "POST", r"^/api/v1/orders$")
                 r["datos"] = {"mensaje": msg, "respuesta": c}
                 esperar(c and c["status"] in (0, 502, 503, 504), f"estado con orders caído: {c and c['status']}")
             finally:
@@ -488,7 +499,7 @@ class Suite:
             esperar(ok, "orders no volvió a healthy")
             page.click("#btnConfirmar")
             page.wait_for_selector("#btnPagar", timeout=30000)
-            c2 = red.ultima("POST", r"^/api/v1/orders$")
+            c2 = s.llamada(page, red, "POST", r"^/api/v1/orders$")
             esperar(c2["status"] == 201, f"reintento tras recuperar: {c2['status']}")
             return f"orders detenido: {c['status']} y mensaje '{msg}'; tras reiniciarlo el mismo botón crea el pedido (201)"
         s.prueba("P19", "Compra con orders caído y recuperación", "R05", "CA19", "Mensaje comprensible sin pedido creado; al volver orders el reintento funciona", p19, solo_escritorio=True)
@@ -519,7 +530,7 @@ class Suite:
             page.wait_for_url("**/productos.html")
             s.agregar_y_confirmar(page)
             page.wait_for_selector("#btnPagar")
-            c = red.ultima("POST", r"^/api/v1/orders$")
+            c = s.llamada(page, red, "POST", r"^/api/v1/orders$")
             o = json.loads(c["respuesta"])
             page.click("#btnPagar")
             page.wait_for_url("**localhost:5100/checkout**")

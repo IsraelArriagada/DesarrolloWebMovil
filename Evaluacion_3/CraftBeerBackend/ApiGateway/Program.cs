@@ -108,10 +108,9 @@ public class AuthServiceHandler(IOptionsMonitor<AuthenticationSchemeOptions> o, 
         var log = AppLog ?? Logger;
         var authz = Request.Headers.Authorization.FirstOrDefault();
         if (string.IsNullOrEmpty(authz) || !authz.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
-        {
-            log.LogWarning("GW AUTH: ruta protegida {M} {P} sin token Bearer -> 401 sin consultar backends", Request.Method, Request.Path);
-            return AuthenticateResult.Fail("Sin token");
-        }
+            // Sin token no hay nada que validar: no se consulta al Auth Service. Si la ruta es protegida, Ocelot
+            // responde 401 sin enrutar y la línea "GW -> 401 NO enrutado" del Gateway lo deja registrado.
+            return AuthenticateResult.NoResult();
         var sw = Stopwatch.StartNew();
         AuthzRes? r;
         int code;
