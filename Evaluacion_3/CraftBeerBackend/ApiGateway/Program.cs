@@ -79,7 +79,7 @@ app.Use(async (ctx, next) =>
         var st = ctx.Response.StatusCode;
         if (destino == "(no enrutado)")
             log.LogWarning("GW -> {St} NO enrutado: {M} {P} ({Ms} ms){Motivo}", st, ctx.Request.Method, ctx.Request.Path, sw.ElapsedMilliseconds,
-                st == 401 ? " — Auth Service: no autenticado" : st == 403 ? " — Auth Service: rol no autorizado" : st == 429 ? " — límite de solicitudes" : "");
+                st == 401 ? (ctx.Request.Headers.Authorization.Count > 0 ? " — Auth Service: no autenticado" : " — ruta protegida y la petición no trae JWT") : st == 403 ? " — Auth Service: rol no autorizado" : st == 429 ? " — límite de solicitudes" : "");
         else
             log.LogInformation("GW -> ENRUTADO a {Destino} con X-Gateway-Token, X-User-Id/X-User-Role del Auth Service -> respuesta {St} ({Ms} ms)",
                 destino, st, sw.ElapsedMilliseconds);
