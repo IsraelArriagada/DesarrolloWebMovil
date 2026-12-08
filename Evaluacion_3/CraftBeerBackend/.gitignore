@@ -1,0 +1,9 @@
+# Secretos y configuración local: NUNCA se versionan (los genera scripts/gen_secrets.py)
+secrets/
+.env
+# Artefactos de compilación
+bin/
+obj/
+__pycache__/
+# Estado temporal de scripts/prueba_persistencia.py
+.persistencia.json

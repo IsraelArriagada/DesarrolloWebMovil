@@ -1,0 +1,263 @@
+# Despliegue reproducible de Craft & Beer (Caso 10) — Evaluación 3: integración frontend–backend.
+#   python scripts/gen_secrets.py     # 1 vez: crea ./secrets/* y .env (no se versionan)
+#   docker compose up --build -d      # primera vez Oracle tarda ~2-3 min en crear los esquemas
+#   python scripts/e2e/run_all.py     # (ver README) ejecuciones con evidencia
+#
+# Cadena de una petición:  navegador -> web (nginx) -> gateway -> auth (valida/autoriza) -> servicio -> Oracle
+# Secretos (Evaluación 3): HashiCorp Vault es el administrador de secretos. vault-init carga los secretos y
+# crea una política por servicio. Cada servicio recibe como archivo SOLO su token de Vault (/run/secrets/VAULT_TOKEN)
+# y pide a Vault sus secretos al arrancar; si pide uno ajeno, Vault responde 403.
+# Excepciones declaradas: oracle (crea los usuarios de BD con archivos), pasarela (simula al proveedor externo,
+# que tiene su propia copia de WEBHOOK_SECRET) y tester (herramienta de prueba).
+#
+# Fronteras de red:
+#   - edge     : web (frontend + proxy /api), pasarela de prueba y API Gateway.
+#   - backend  : internal: true -> sin salida a Internet ni puertos publicados.
+# Puertos publicados en el host: SOLO 8080 (web) y 5100 (pasarela de prueba = "proveedor externo").
+
+x-dotnet-health: &dotnet-health
+  # La imagen aspnet no trae curl: se consulta /health con bash y /dev/tcp.
+  # Los servicios responden "Healthy" solo si además pueden abrir conexión con su esquema Oracle.
+  test: ["CMD", "bash", "-c", 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf "GET /health HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3 && grep -q Healthy <&3']
+  interval: 10s
+  timeout: 5s
+  retries: 12
+  start_period: 20s
+
+x-svc: &svc
+  restart: on-failure
+  networks: [backend]
+  healthcheck: *dotnet-health
+  depends_on:
+    oracle: { condition: service_healthy }
+    vault-init: { condition: service_completed_successfully }
+
+x-urls: &urls
+  VAULT_ADDR: http://vault:8200
+  ORACLE_HOST: oracle
+  INVENTORY_URL: http://inventory:8080
+  CLIENTS_URL: http://clients:8080
+  ORDERS_URL: http://orders:8080
+  DELIVERY_URL: http://delivery:8080
+  NOTIFICATIONS_URL: http://notifications:8080
+
+services:
+  # ---------------- Administrador de secretos (Evaluación 3) ----------------
+  vault:
+    image: hashicorp/vault:1.17
+    networks: [backend]
+    cap_add: [IPC_LOCK]
+    # Modo dev (en memoria) con token raíz tomado del secreto VAULT_ROOT_TOKEN. Ver docs/adr/ADR-004.
+    entrypoint: ["/bin/sh", "-c", "VAULT_DEV_ROOT_TOKEN_ID=$$(cat /run/secrets/VAULT_ROOT_TOKEN) exec docker-entrypoint.sh server -dev -dev-listen-address=0.0.0.0:8200"]
+    secrets: [VAULT_ROOT_TOKEN]
+
+  vault-init:
+    image: hashicorp/vault:1.17
+    networks: [backend]
+    restart: "no"
+    environment: { VAULT_ADDR: "http://vault:8200" }
+    volumes: ["./vault/init.sh:/init.sh:ro"]
+    entrypoint: ["/bin/sh", "/init.sh"]
+    secrets: [VAULT_ROOT_TOKEN, DB_CLIENTS_PWD, DB_INVENTORY_PWD, DB_ORDERS_PWD, DB_PAYMENTS_PWD, DB_DELIVERY_PWD,
+              DB_NOTIFICATIONS_PWD, JWT_SECRET, GATEWAY_INTERNAL_TOKEN, SVC_ORDERS_KEY, SVC_PAYMENTS_KEY,
+              SVC_DELIVERY_KEY, SVC_GRAPHQL_KEY, SVC_AUTH_KEY, WEBHOOK_SECRET, SEED_ADMIN_PWD,
+              VAULT_TOKEN_GATEWAY, VAULT_TOKEN_AUTH, VAULT_TOKEN_CLIENTS, VAULT_TOKEN_INVENTORY, VAULT_TOKEN_ORDERS,
+              VAULT_TOKEN_PAYMENTS, VAULT_TOKEN_DELIVERY, VAULT_TOKEN_NOTIFICATIONS, VAULT_TOKEN_GRAPHQL]
+    depends_on: [vault]
+
+  # ---------------- Auth Service (Evaluación 3) ----------------
+  auth:
+    build: { context: ., dockerfile: AuthService/Dockerfile }
+    restart: on-failure
+    networks: [backend]
+    environment: { VAULT_ADDR: "http://vault:8200", CLIENTS_URL: "http://clients:8080" }
+    secrets: [{ source: VAULT_TOKEN_AUTH, target: VAULT_TOKEN }]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=2)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      vault-init: { condition: service_completed_successfully }
+      clients: { condition: service_healthy }
+
+  oracle:
+    image: gvenzl/oracle-xe:21-slim
+    networks: [backend]
+    environment:
+      ORACLE_PASSWORD_FILE: /run/secrets/ORACLE_PWD
+    secrets: [ORACLE_PWD, DB_CLIENTS_PWD, DB_INVENTORY_PWD, DB_ORDERS_PWD, DB_PAYMENTS_PWD, DB_DELIVERY_PWD, DB_NOTIFICATIONS_PWD]
+    volumes:
+      - ./db/init:/container-entrypoint-initdb.d:ro
+      - ./db/schemas:/opt/oracle/schemas:ro
+      - oradata:/opt/oracle/oradata
+    healthcheck:
+      # healthcheck.sh solo dice que la BD está abierta; además se exige el marcador que escribe
+      # db/init/01_users.sh al terminar de crear TODOS los esquemas (antes los servicios podían
+      # arrancar con la BD abierta pero sin tablas).
+      test: ["CMD-SHELL", "healthcheck.sh && test -f /opt/oracle/oradata/SCHEMAS_READY"]
+      interval: 15s
+      timeout: 10s
+      retries: 40
+      start_period: 120s
+
+  clients:
+    <<: *svc
+    build: { context: ., dockerfile: ClientsService/Dockerfile }
+    environment: { <<: *urls, SERVICE_NAME: clients }
+    # Lo pueden llamar: orders (elegibilidad al comprar) y payments (contacto para boleta/despacho). Ver ADR-003.
+    secrets: [{ source: VAULT_TOKEN_CLIENTS, target: VAULT_TOKEN }]
+
+  inventory:
+    <<: *svc
+    build: { context: ., dockerfile: InventoryService/Dockerfile }
+    environment: { <<: *urls, SERVICE_NAME: inventory }
+    # orders reserva/libera, payments confirma, graphql lee productos
+    secrets: [{ source: VAULT_TOKEN_INVENTORY, target: VAULT_TOKEN }]
+
+  orders:
+    <<: *svc
+    build: { context: ., dockerfile: OrdersService/Dockerfile }
+    environment: { <<: *urls, SERVICE_NAME: orders }
+    # su propia clave + las de quienes lo llaman: payments (PAGADO), delivery (despacho), graphql (lectura con usuario)
+    secrets: [{ source: VAULT_TOKEN_ORDERS, target: VAULT_TOKEN }]
+
+  payments:
+    <<: *svc
+    build: { context: ., dockerfile: PaymentsService/Dockerfile }
+    environment:
+      <<: *urls
+      SERVICE_NAME: payments
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-fake}
+      PAYMENT_CHECKOUT_URL: ${PAYMENT_CHECKOUT_URL:-http://localhost:5100}
+    # ningún servicio llama a payments: solo necesita su propia clave para el outbox (ADR-002)
+    secrets: [{ source: VAULT_TOKEN_PAYMENTS, target: VAULT_TOKEN }]
+
+  delivery:
+    <<: *svc
+    build: { context: ., dockerfile: DeliveryService/Dockerfile }
+    environment: { <<: *urls, SERVICE_NAME: delivery }
+    secrets: [{ source: VAULT_TOKEN_DELIVERY, target: VAULT_TOKEN }]
+
+  notifications:
+    <<: *svc
+    build: { context: ., dockerfile: NotificationsService/Dockerfile }
+    environment:
+      <<: *urls
+      SERVICE_NAME: notifications
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-fake}
+    # solo payments envía correos (boletas)
+    secrets: [{ source: VAULT_TOKEN_NOTIFICATIONS, target: VAULT_TOKEN }]
+
+  graphql:
+    restart: on-failure
+    networks: [backend]
+    healthcheck: *dotnet-health
+    build: { context: ., dockerfile: GraphQLGateway/Dockerfile }
+    environment: { <<: *urls, SERVICE_NAME: graphql }
+    secrets: [{ source: VAULT_TOKEN_GRAPHQL, target: VAULT_TOKEN }]
+    depends_on:
+      vault-init: { condition: service_completed_successfully }
+      orders: { condition: service_healthy }
+      inventory: { condition: service_healthy }
+
+  gateway:
+    restart: on-failure
+    networks: [edge, backend]
+    healthcheck: *dotnet-health
+    build: { context: ., dockerfile: ApiGateway/Dockerfile }
+    environment:
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      VAULT_ADDR: http://vault:8200
+      AUTH_URL: http://auth:8080
+      SERVICE_NAME: gateway
+    # Ya no valida JWT por su cuenta: consulta al Auth Service. Su único secreto lo pide a Vault.
+    secrets: [{ source: VAULT_TOKEN_GATEWAY, target: VAULT_TOKEN }]
+    # Sin "ports": el Gateway solo es accesible a través de "web" (una única puerta de entrada).
+    depends_on:
+      auth: { condition: service_healthy }
+      clients: { condition: service_healthy }
+      inventory: { condition: service_healthy }
+      orders: { condition: service_healthy }
+      payments: { condition: service_healthy }
+      delivery: { condition: service_healthy }
+      notifications: { condition: service_healthy }
+      graphql: { condition: service_healthy }
+
+  web:
+    image: nginx:1.27-alpine
+    networks: [edge]
+    ports: ["8080:80"]
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./web/default.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      gateway: { condition: service_healthy }
+
+  pasarela:
+    build: { context: ., dockerfile: PasarelaPrueba/Dockerfile }
+    networks: [edge]
+    ports: ["5100:5100"]
+    environment:
+      WEBHOOK_URL: http://gateway:8080/api/v1/payments/webhook
+      RETURN_URL: http://localhost:8080/cuenta.html
+    secrets: [WEBHOOK_SECRET]
+    depends_on:
+      gateway: { condition: service_healthy }
+
+  # Pruebas de identidades técnicas DENTRO de la red privada (los servicios no publican puertos):
+  #   docker compose --profile test run --rm tester
+  tester:
+    image: python:3.12-slim
+    profiles: ["test"]
+    networks: [backend]
+    volumes: ["./scripts:/scripts:ro"]
+    secrets: [SVC_ORDERS_KEY, SVC_PAYMENTS_KEY, SVC_DELIVERY_KEY, SVC_GRAPHQL_KEY]
+    command: ["python", "-u", "/scripts/prueba_identidades.py"]
+    depends_on:
+      orders: { condition: service_healthy }
+      inventory: { condition: service_healthy }
+      clients: { condition: service_healthy }
+      delivery: { condition: service_healthy }
+      notifications: { condition: service_healthy }
+
+networks:
+  edge: {}
+  backend:
+    internal: true
+
+volumes:
+  oradata:
+
+secrets:
+  ORACLE_PWD:             { file: ./secrets/ORACLE_PWD }
+  DB_CLIENTS_PWD:         { file: ./secrets/DB_CLIENTS_PWD }
+  DB_INVENTORY_PWD:       { file: ./secrets/DB_INVENTORY_PWD }
+  DB_ORDERS_PWD:          { file: ./secrets/DB_ORDERS_PWD }
+  DB_PAYMENTS_PWD:        { file: ./secrets/DB_PAYMENTS_PWD }
+  DB_DELIVERY_PWD:        { file: ./secrets/DB_DELIVERY_PWD }
+  DB_NOTIFICATIONS_PWD:   { file: ./secrets/DB_NOTIFICATIONS_PWD }
+  JWT_SECRET:             { file: ./secrets/JWT_SECRET }
+  GATEWAY_INTERNAL_TOKEN: { file: ./secrets/GATEWAY_INTERNAL_TOKEN }
+  SVC_ORDERS_KEY:         { file: ./secrets/SVC_ORDERS_KEY }
+  SVC_PAYMENTS_KEY:       { file: ./secrets/SVC_PAYMENTS_KEY }
+  SVC_DELIVERY_KEY:       { file: ./secrets/SVC_DELIVERY_KEY }
+  SVC_GRAPHQL_KEY:        { file: ./secrets/SVC_GRAPHQL_KEY }
+  WEBHOOK_SECRET:         { file: ./secrets/WEBHOOK_SECRET }
+  SEED_ADMIN_PWD:         { file: ./secrets/SEED_ADMIN_PWD }
+  SVC_AUTH_KEY:           { file: ./secrets/SVC_AUTH_KEY }
+  VAULT_ROOT_TOKEN:       { file: ./secrets/VAULT_ROOT_TOKEN }
+  VAULT_TOKEN_GATEWAY:    { file: ./secrets/VAULT_TOKEN_GATEWAY }
+  VAULT_TOKEN_AUTH:       { file: ./secrets/VAULT_TOKEN_AUTH }
+  VAULT_TOKEN_CLIENTS:    { file: ./secrets/VAULT_TOKEN_CLIENTS }
+  VAULT_TOKEN_INVENTORY:  { file: ./secrets/VAULT_TOKEN_INVENTORY }
+  VAULT_TOKEN_ORDERS:     { file: ./secrets/VAULT_TOKEN_ORDERS }
+  VAULT_TOKEN_PAYMENTS:   { file: ./secrets/VAULT_TOKEN_PAYMENTS }
+  VAULT_TOKEN_DELIVERY:   { file: ./secrets/VAULT_TOKEN_DELIVERY }
+  VAULT_TOKEN_NOTIFICATIONS: { file: ./secrets/VAULT_TOKEN_NOTIFICATIONS }
+  VAULT_TOKEN_GRAPHQL:    { file: ./secrets/VAULT_TOKEN_GRAPHQL }

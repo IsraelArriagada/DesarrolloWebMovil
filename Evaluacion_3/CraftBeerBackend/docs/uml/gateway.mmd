@@ -1,0 +1,115 @@
+%% Módulo 5 — UML de clases del API Gateway, políticas, GraphQL Gateway y fronteras de confianza
+%% Fuente editable: Mermaid. Renderizar: npx @mermaid-js/mermaid-cli -i gateway.mmd -o gateway.svg
+classDiagram
+  direction TB
+
+  class WebProxy {
+    <<nginx>>
+    +publica :8080
+    +sirveFrontend()
+    +sobrescribeXRealIP()
+    +cabecerasSeguridad CSP
+  }
+  class ApiGateway {
+    <<Ocelot>>
+    +baseUrl /api/v1
+    +sanitizarCabeceras()
+    +inyectarIdentidad()
+    +asignarIdRateLimit()
+    +correlationId()
+  }
+  class RouteDefinition {
+    +string upstreamPath
+    +string[] verbos
+    +string downstreamPath
+    +int prioridad
+  }
+  class AuthenticationPolicy {
+    +esquema Bearer JWT HS256
+    +issuer craftbeer
+    +audience craftbeer-api
+    +validarFirmaYExpiracion()
+  }
+  class AuthorizationPolicy {
+    +RouteClaimsRequirement role
+  }
+  class RateLimitPolicy {
+    +int limite
+    +string periodo
+    +clientIdHeader X-RateLimit-Client
+  }
+  class QoSPolicy {
+    +int timeoutMs = 8000
+  }
+  class ServiceTarget {
+    +string host
+    +int puerto = 8080
+  }
+  class SecretProvider {
+    <<Docker secrets>>
+    +get(nombre) string
+  }
+  class AuthService {
+    <<ClientsService>>
+    +emitirJWT(sub, role) 30 min
+    +BCrypt costo 12
+    +bloqueo 5 intentos
+  }
+  class GatewayTrustMiddleware {
+    <<en cada servicio>>
+    +validarXGatewayToken()
+    +validarXServiceKey()
+    +construirPrincipal(X-User-Id, X-User-Role)
+  }
+  class GraphQLGateway {
+    <<HotChocolate, privado>>
+    +maxDepth = 5
+    +maxComplexity = 150
+    +timeout = 10 s
+    +maxPageSize = 20
+    +introspeccion solo Development
+  }
+  class Schema
+  class Resolver {
+    +Query.catalogo
+    +Query.resumenPedido
+    +ItemPedido.producto
+    +Producto.stockInterno
+  }
+  class FieldAuthorization {
+    +Pedido.idCliente : ADMIN,CAJERO,DUENO
+    +Producto.stockInterno : ADMIN,CAJERO,DUENO
+  }
+  class ProductoByIdDataLoader {
+    +LoadBatchAsync(ids) POST /products/batch
+  }
+  class UpstreamAdapter {
+    +reenviaIdentidadUsuario()
+    +X-Service-Key SVC_GRAPHQL_KEY
+  }
+  class PasarelaPrueba {
+    <<proveedor externo simulado>>
+    +checkout()
+    +firmarWebhook HMAC-SHA256
+  }
+
+  WebProxy "1" --> "1" ApiGateway : proxy /api/v1
+  ApiGateway "1" *-- "1..*" RouteDefinition : 21 rutas explícitas
+  RouteDefinition "0..*" --> "0..1" AuthenticationPolicy : rutas protegidas
+  RouteDefinition "0..*" --> "0..1" AuthorizationPolicy : rutas con rol
+  RouteDefinition "1" *-- "1" RateLimitPolicy
+  RouteDefinition "1" *-- "1" QoSPolicy
+  RouteDefinition "0..*" --> "1" ServiceTarget : destino
+  ApiGateway ..> SecretProvider : JWT_SECRET, GATEWAY_INTERNAL_TOKEN
+  AuthenticationPolicy ..> AuthService : valida tokens emitidos por
+  ServiceTarget "1" --> "1" GatewayTrustMiddleware : protegido por
+  ServiceTarget <|-- GraphQLGateway
+  GraphQLGateway "1" *-- "1" Schema
+  Schema "1" *-- "1..*" Resolver
+  Resolver "0..*" --> "0..*" FieldAuthorization : aplica
+  Resolver ..> ProductoByIdDataLoader : batching
+  Resolver ..> UpstreamAdapter : llama orders / inventory
+  ProductoByIdDataLoader ..> UpstreamAdapter
+  UpstreamAdapter ..> SecretProvider : SVC_GRAPHQL_KEY
+  PasarelaPrueba ..> ApiGateway : POST /payments/webhook firmado
+  PasarelaPrueba ..> SecretProvider : WEBHOOK_SECRET

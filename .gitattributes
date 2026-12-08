@@ -1,2 +1,3 @@
 # Los scripts que corren dentro de Linux (init de Oracle) deben conservar LF aunque se clonen en Windows
 *.sh text eol=lf
+*.cmd text eol=crlf

@@ -1,0 +1,34 @@
+%% Módulo 3/8 — Mapa de componentes, redes y despliegue (docker-compose.yml)
+%% El API Gateway está en ambas redes (edge y backend). Secretos por contenedor: ver docs/05_rutas_y_secretos.md
+flowchart LR
+  B["Navegador<br/>frontend caso 10"]
+  subgraph edge["Red edge (pública)"]
+    W["web · nginx<br/>:8080 publicado"]
+    P["pasarela de prueba<br/>:5100 publicado"]
+    G["API Gateway · Ocelot<br/>JWT · roles · rate limit · timeouts"]
+  end
+  subgraph backend["Red backend (internal: sin Internet, sin puertos)"]
+    Q["GraphQL Gateway<br/>HotChocolate"]
+    C["clients<br/>+ Auth / JWT"]
+    I["inventory"]
+    O["orders"]
+    PA["payments"]
+    D["delivery"]
+    N["notifications<br/>+ worker correo"]
+    DB[("Oracle 21c XE<br/>1 esquema por servicio")]
+  end
+
+  B -- "HTTP /" --> W
+  B -- "checkout" --> P
+  W -- "/api/v1" --> G
+  P -- "webhook HMAC" --> G
+  G --> C & I & O & PA & D & Q
+  Q -- "REST + identidad usuario" --> O & I
+  O -- "eligibility" --> C
+  O -- "reservas" --> I
+  PA -- "pedido / estado" --> O
+  PA -- "confirmar reserva" --> I
+  PA -- "orden despacho" --> D
+  PA -- "boleta por correo" --> N
+  D -- "estado" --> O
+  C & I & O & PA & D & N --> DB

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio — Craft & Beer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@tailwindcss/browser@4.3.3/dist/index.global.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <style type="text/tailwindcss">
+    @theme {
+      --font-display: 'Fredoka', system-ui, sans-serif;
+      --ambar: #FFB100; --ambar-suave: #FFE29A; --naranja: #FF6B4A; --teal: #1FAE93;
+      --purpura: #8B4FE3; --tinta: #2B1B12; --tinta-suave: #7A6A5D; --crema: #FFF8EA;
+    }
+    body { background-color: var(--crema); color: var(--tinta); font-family: 'Nunito', system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <section class="relative overflow-hidden bg-gradient-to-br from-[var(--ambar)] to-[var(--naranja)]">
+      <span class="burbuja" style="left:12%;width:14px;height:14px;animation-delay:0s"></span>
+      <span class="burbuja" style="left:38%;width:10px;height:10px;animation-delay:1.4s"></span>
+      <span class="burbuja" style="left:71%;width:18px;height:18px;animation-delay:2.6s"></span>
+      <div class="mx-auto max-w-[1200px] px-6 py-20 md:py-28 grid md:grid-cols-2 gap-10 items-center relative">
+        <div>
+          <p class="font-display text-white/90 text-lg mb-2">Hecha en lotes chicos</p>
+          <h1 class="font-display text-4xl md:text-6xl text-white leading-tight mb-5">Cerveza artesanal,<br>fresca y sin apuro.</h1>
+          <p class="text-white/90 text-lg mb-8 max-w-md">Botellas, growlers recargables y packs de degustación con despacho a domicilio.</p>
+          <a href="productos.html" class="inline-block rounded-full bg-[var(--tinta)] text-white font-bold px-7 py-3 hover:bg-white hover:text-[var(--tinta)] transition-colors">Ver catálogo</a>
+        </div>
+        <div class="hidden md:flex justify-center">
+          <svg class="icon text-white animar-flotar" style="width:14rem;height:14rem;stroke-width:.9"><use href="#icon-mug"></use></svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="mx-auto max-w-[1200px] px-6 py-16 grid gap-6 md:grid-cols-3">
+      <div class="bg-white rounded-2xl p-6 shadow-md">
+        <svg class="icon icon-lg text-[var(--naranja)] mb-2"><use href="#icon-bottle"></use></svg>
+        <h3 class="font-display text-xl mb-1">Recetas propias</h3>
+        <p class="text-[var(--tinta-suave)] text-sm">IPA, Stout y Pale Ale elaboradas en nuestra planta.</p>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-md">
+        <svg class="icon icon-lg text-[var(--teal)] mb-2"><use href="#icon-jar"></use></svg>
+        <h3 class="font-display text-xl mb-1">Growlers recargables</h3>
+        <p class="text-[var(--tinta-suave)] text-sm">Formatos de 1 L y 1,9 L para compartir.</p>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-md">
+        <svg class="icon icon-lg text-[var(--purpura)] mb-2"><use href="#icon-truck"></use></svg>
+        <h3 class="font-display text-xl mb-1">Despacho con verificación</h3>
+        <p class="text-[var(--tinta-suave)] text-sm">Gratis bajo 3 km o sobre $25.000. Se verifica la edad al entregar.</p>
+      </div>
+    </section>
+
+    <section class="mx-auto max-w-[1200px] px-6">
+      <h2 class="font-display text-3xl mb-8 text-center">Destacados del catálogo</h2>
+      <div id="destacados" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <p class="text-center text-[var(--tinta-suave)] col-span-full">Cargando…</p>
+      </div>
+    </section>
+
+    <section id="club" class="mx-auto max-w-[1200px] px-6 py-20">
+      <div class="rounded-3xl bg-[var(--tinta)] text-white p-10 md:p-14 grid md:grid-cols-[1fr_auto] gap-6 items-center">
+        <div>
+          <p class="font-display text-[var(--ambar-suave)] text-lg">Club Cervecero</p>
+          <h2 class="font-display text-3xl md:text-4xl mb-3">6 cervezas sorpresa cada mes</h2>
+          <p class="text-white/70">Suscríbete desde el catálogo (categoría Suscripciones).</p>
+        </div>
+        <a href="productos.html?categoria=Suscripciones" class="rounded-full bg-[var(--ambar)] text-[var(--tinta)] font-bold px-7 py-3 hover:bg-white transition-colors">Quiero unirme</a>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer" class="bg-[var(--tinta)] py-8 text-center mt-10"></footer>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/inicio.js"></script>
+</body>
+</html>

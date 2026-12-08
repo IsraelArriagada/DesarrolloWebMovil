@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión — Craft & Beer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@tailwindcss/browser@4.3.3/dist/index.global.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <style type="text/tailwindcss">
+    @theme {
+      --font-display: 'Fredoka', system-ui, sans-serif;
+      --ambar: #FFB100; --ambar-suave: #FFE29A; --naranja: #FF6B4A; --teal: #1FAE93;
+      --purpura: #8B4FE3; --tinta: #2B1B12; --tinta-suave: #7A6A5D; --crema: #FFF8EA;
+    }
+    body { background-color: var(--crema); color: var(--tinta); font-family: 'Nunito', system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="mx-auto max-w-[1200px] px-6 py-14 min-h-[70vh]">
+    <h1 class="font-display text-4xl mb-2">Gestión</h1>
+    <p class="text-[var(--tinta-suave)] mb-8">Rol: <strong id="rolActual"></strong>. Solo ves las secciones de tu rol; el backend valida cada operación.</p>
+    <p id="sinAcceso" class="oculto bg-white rounded-2xl p-6 shadow">Debes <a class="font-bold text-[var(--naranja)]" href="cuenta.html">iniciar sesión</a> con una cuenta de personal.</p>
+
+    <!-- ADMIN: productos e inventario -->
+    <section id="secProductos" data-roles="ADMIN,CAJERO,DUENO" class="oculto bg-white rounded-2xl shadow-md p-6 mb-8 overflow-x-auto">
+      <div class="flex items-center justify-between mb-4 gap-3 flex-wrap">
+        <h2 class="font-display text-2xl">Productos e inventario</h2>
+        <span class="text-xs text-[var(--tinta-suave)]">Vía GraphQL: <code>stockInterno</code> solo se entrega a roles internos</span>
+      </div>
+      <table class="tabla"><thead><tr><th>ID</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th><th></th></tr></thead>
+        <tbody id="tablaProductos"></tbody></table>
+      <form id="formProducto" data-roles="ADMIN" class="oculto grid md:grid-cols-6 gap-3 mt-6 items-end">
+        <div><label class="text-xs font-bold" for="fId">ID</label><input id="fId" type="number" min="1" class="campo" required></div>
+        <div class="md:col-span-2"><label class="text-xs font-bold" for="fNombre">Nombre</label><input id="fNombre" class="campo" required maxlength="100"></div>
+        <div><label class="text-xs font-bold" for="fCat">Categoría</label>
+          <select id="fCat" class="campo"><option>Botellas</option><option>Growlers</option><option>Packs</option><option>Suscripciones</option></select></div>
+        <div><label class="text-xs font-bold" for="fPrecio">Precio</label><input id="fPrecio" type="number" min="1" class="campo" required></div>
+        <div><label class="text-xs font-bold" for="fStock">Stock</label><input id="fStock" type="number" min="0" class="campo" required></div>
+        <div class="md:col-span-6 flex gap-2"><button class="btn btn-pri text-sm" id="btnGuardarProd">Crear producto</button>
+          <button type="button" class="btn btn-sec text-sm" id="btnLimpiarProd">Limpiar</button></div>
+      </form>
+    </section>
+
+    <!-- CAJERO / ADMIN / DUEÑO: consulta de pedido y boleta -->
+    <section id="secCaja" data-roles="ADMIN,CAJERO,DUENO" class="oculto bg-white rounded-2xl shadow-md p-6 mb-8">
+      <h2 class="font-display text-2xl mb-4">Pedidos y boletas</h2>
+      <form id="formBuscar" class="flex gap-2 max-w-md mb-4">
+        <input id="bId" type="number" min="1" class="campo" placeholder="N° de pedido" required>
+        <button class="btn btn-pri text-sm">Buscar</button>
+      </form>
+      <div id="resultadoPedido"></div>
+    </section>
+
+    <!-- ADMIN / DUEÑO: reporte de ventas -->
+    <section id="secReporte" data-roles="ADMIN,DUENO" class="oculto bg-white rounded-2xl shadow-md p-6 mb-8 overflow-x-auto">
+      <h2 class="font-display text-2xl mb-4">Reporte de ventas</h2>
+      <form id="formReporte" class="flex flex-wrap gap-3 items-end mb-4">
+        <div><label class="text-xs font-bold" for="rDesde">Desde</label><input id="rDesde" type="date" class="campo"></div>
+        <div><label class="text-xs font-bold" for="rHasta">Hasta</label><input id="rHasta" type="date" class="campo"></div>
+        <button class="btn btn-pri text-sm">Generar</button>
+      </form>
+      <div id="resultadoReporte"></div>
+    </section>
+
+    <!-- DESPACHO / ADMIN: cola de despacho con verificación de edad -->
+    <section id="secDespacho" data-roles="ADMIN,DESPACHO" class="oculto bg-white rounded-2xl shadow-md p-6 mb-8 overflow-x-auto">
+      <div class="flex items-center justify-between mb-4 gap-3 flex-wrap">
+        <h2 class="font-display text-2xl">Cola de despacho</h2>
+        <select id="filtroDespacho" class="campo max-w-[200px]">
+          <option value="">Todos</option><option>PENDIENTE</option><option>EN_PREPARACION</option><option>EN_RUTA</option><option>ENTREGADO</option><option>FALLIDO</option>
+        </select>
+      </div>
+      <table class="tabla"><thead><tr><th>Orden</th><th>Pedido</th><th>Dirección</th><th>Teléfono</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="tablaDespacho"></tbody></table>
+    </section>
+  </main>
+  <footer id="site-footer" class="bg-[var(--tinta)] py-8 text-center mt-10"></footer>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
