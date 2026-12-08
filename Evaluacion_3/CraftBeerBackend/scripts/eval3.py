@@ -14,6 +14,9 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "e2e"))
+from infra import limpiar  # noqa: E402  (depura JWT, credenciales de Vault y valores de ./secrets)
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EVI = ROOT / "evidencia"
 EVI.mkdir(exist_ok=True)
@@ -103,7 +106,7 @@ def logs(log=None):
     d.mkdir(exist_ok=True)
     for s in SERVICIOS + ["vault-init"]:
         _, out = sh(["docker", "compose", "logs", "--no-color", "--timestamps", s], log, quiet=True)
-        (d / f"{s}.log").write_text(out, encoding="utf-8")
+        (d / f"{s}.log").write_text(limpiar(out), encoding="utf-8")
     log(f"Logs guardados en {d.relative_to(ROOT)}")
     return 0
 

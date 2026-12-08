@@ -55,7 +55,7 @@ def arranque_secretos(destino):
     audit = []
     for ln in out.splitlines():
         i = ln.find("{")
-        if i < 0 or '"craftbeer/' not in ln:
+        if i < 0 or 'craftbeer/' not in ln:
             continue
         try:
             e = json.loads(ln[i:])
@@ -67,7 +67,7 @@ def arranque_secretos(destino):
         audit.append(f"{e.get('time')} {req.get('operation')} {req.get('path')} política={e.get('auth', {}).get('policies')} "
                      f"token={e.get('auth', {}).get('display_name')} error={e.get('error', '') or '-'}")
     lineas += ["", "[vault — auditoría (respuestas a lecturas de secret/craftbeer/*); valores HMAC, nunca en claro]"] + audit
-    destino.write_text("\n".join(lineas), encoding="utf-8")
+    destino.write_text(limpiar("\n".join(lineas)), encoding="utf-8")
 
 
 def md(reg):

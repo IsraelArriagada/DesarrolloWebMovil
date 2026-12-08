@@ -59,9 +59,23 @@ def logs_por_cid(cids, desde, servicios=None, extra=()):
 TOKEN_RX = re.compile(r"eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+")
 
 
+VAULT_RX = re.compile(r"(Root Token|Unseal Key|root_token|token_id)(\"?\s*[:=]\s*\"?)[A-Za-z0-9.+/=_-]{8,}")
+
+
 def limpiar(texto):
-    """Quita JWT de cualquier texto de evidencia."""
-    return TOKEN_RX.sub("<JWT depurado>", texto)
+    """Quita JWT y credenciales de Vault (modo dev imprime token raíz y unseal key) y cualquier valor de ./secrets."""
+    texto = TOKEN_RX.sub("<JWT depurado>", texto)
+    texto = VAULT_RX.sub(r"\1\2<depurado>", texto)
+    d = ROOT / "secrets"
+    if d.exists():
+        for f in d.iterdir():
+            try:
+                v = f.read_text(encoding="ascii").strip()
+            except Exception:
+                continue
+            if len(v) >= 8:
+                texto = texto.replace(v, f"<{f.name} depurado>")
+    return texto
 
 
 # ------------------------------------------------------------------ persistencia (Oracle)
