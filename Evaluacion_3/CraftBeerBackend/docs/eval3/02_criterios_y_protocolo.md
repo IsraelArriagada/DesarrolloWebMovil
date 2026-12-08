@@ -87,4 +87,5 @@ Las pruebas solo de escritorio (P18, P19, P21) manipulan contenedores o Vault, n
 
 | Versión | Fecha | Cambio | Motivo | Pruebas a repetir |
 |---|---|---|---|---|
-| v1 | 2026-12-08 | Versión inicial | — | — |
+| v1 | 2026-12-08 13:20 | Versión inicial | — | — |
+| v1.1 | 2026-12-08 14:15 | Correcciones de la **implementación** de la suite detectadas en ENSAYO01–03: lectura completa de la respuesta (P01), espera sin `eval` compatible con la CSP de la tienda (P04, P18), espera de la respuesta de red antes de evaluarla (todas). **P17 se endurece:** ahora exige que la consulta llegue al GraphQL (no 401/403) y sea rechazada por costo; en ENSAYO01 había "aprobado" por un 401, lo que no demostraba el límite. **Ningún criterio de aceptación se relajó.** | Los ensayos mostraron fallas del script que no eran del sistema y un falso positivo | Todas: las corridas oficiales RUN01–RUN03 se ejecutan con v1.1 |
