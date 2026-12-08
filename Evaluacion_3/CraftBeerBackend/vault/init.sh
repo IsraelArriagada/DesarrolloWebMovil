@@ -33,7 +33,7 @@ politica() {  # politica <servicio> <SECRETO...>
   # Token con id conocido por el servicio (archivo VAULT_TOKEN_<SVC>), sin la política "default" y renovable.
   vault token revoke "$(cat /run/secrets/VAULT_TOKEN_$(echo "$svc" | tr a-z A-Z))" >/dev/null 2>&1 || true
   vault token create -id="$(cat /run/secrets/VAULT_TOKEN_$(echo "$svc" | tr a-z A-Z))" -policy="$svc" \
-      -no-default-policy -orphan -period=24h -display-name="$svc" >/dev/null
+      -no-default-policy -orphan -period=24h -display-name="$svc" >/dev/null 2>&1
   echo "[vault-init] política '$svc' -> $*"
 }
 
