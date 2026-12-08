@@ -169,11 +169,25 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(b)
 
     def _body(self):
-        n = int(self.headers.get("Content-Length") or 0)
-        if n > 16384:
-            return None
         try:
-            return json.loads(self.rfile.read(n) or b"{}")
+            if "chunked" in (self.headers.get("Transfer-Encoding") or "").lower():
+                # INC-01: aceptar también cuerpos "chunked" (antes se leían como vacíos)
+                data = b""
+                while True:
+                    size = int(self.rfile.readline().strip().split(b";")[0], 16)
+                    if size == 0:
+                        self.rfile.readline()
+                        break
+                    data += self.rfile.read(size)
+                    self.rfile.readline()
+                    if len(data) > 16384:
+                        return None
+            else:
+                n = int(self.headers.get("Content-Length") or 0)
+                if n > 16384:
+                    return None
+                data = self.rfile.read(n)
+            return json.loads(data or b"{}")
         except ValueError:
             return None
 

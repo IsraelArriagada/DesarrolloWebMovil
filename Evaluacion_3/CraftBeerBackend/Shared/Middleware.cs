@@ -16,7 +16,7 @@ public class CorrelationMiddleware(RequestDelegate next, ILogger<CorrelationMidd
         ctx.Items[Header] = id;
         ctx.Response.Headers[Header] = id;
         // Scope de texto: con IncludeScopes cada línea de log de esta petición (incluidas las de la BD) lleva "cid=...".
-        using (log.BeginScope("cid={Cid}", id))
+        Cid.Current = id;
         {
             var path = ctx.Request.Path.Value ?? "";
             if (path.StartsWith("/health")) { await next(ctx); return; }

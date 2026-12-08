@@ -239,7 +239,7 @@ class OutboxProcessor(Db db, IHttpClientFactory http, ILogger<OutboxProcessor> l
                 var id = Convert.ToInt64(r["ID_EVENTO"]);
                 var tipo = (string)r["TIPO"]!;
                 // Cada efecto se registra con el cid de la compra que lo originó (guardado en OUTBOX_EVENTO).
-                using var scope = r["CORRELATION_ID"] is string ecid && soloPedido is null ? log.BeginScope("cid={Cid}", ecid) : null;
+                if (r["CORRELATION_ID"] is string ecid) Cid.Current = ecid;
                 try
                 {
                     var p = JsonSerializer.Deserialize<EvPayload>((string)r["PAYLOAD"]!, J)!;

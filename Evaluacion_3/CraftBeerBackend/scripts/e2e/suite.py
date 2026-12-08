@@ -13,6 +13,8 @@ import time
 import traceback
 import uuid
 
+from playwright.sync_api import expect
+
 from infra import (ahora_iso, bd, detener, iniciar, jwt_expirado, limpiar, logs_por_cid, vault_leer, webhook_firmado)
 
 BASE = "http://localhost:8080"
@@ -52,7 +54,7 @@ class Red:
             r = req.response()
             body = None
             try:
-                body = limpiar(r.text())[:600] if r else None
+                body = limpiar(r.text())[:6000] if r else None
             except Exception:
                 pass
             self._reg(req, r.status if r else None, {"respuesta": body, "X-Correlation-Id(respuesta)": r.headers.get("x-correlation-id") if r else None})
@@ -218,7 +220,7 @@ class Suite:
         def p03(page, red, r):
             correo = f"menor.{uuid.uuid4().hex[:6]}@prueba.cl"
             s.registrar(page, correo, nac=time.strftime("%Y-%m-%d", time.localtime(time.time() - 16 * 365 * 86400)))
-            page.wait_for_function("document.getElementById('msgAuth').textContent.length > 0")
+            page.wait_for_selector("#msgAuth:not(:empty)")
             msg = page.inner_text("#msgAuth")
             c = red.ultima("POST", r"^/api/v1/clients$")
             esperar(c and c["status"] == 422, f"esperado 422, obtenido {c and c['status']}")
@@ -230,7 +232,7 @@ class Suite:
         # ---------------- F03 Login ----------------
         def p04(page, red, r):
             s.login(page, s.estado["correoA"], clave="ClaveIncorrecta1")
-            page.wait_for_function("document.getElementById('msgAuth').textContent.length > 0")
+            page.wait_for_selector("#msgAuth:not(:empty)")
             c = red.ultima("POST", r"^/api/v1/auth/login$")
             esperar(c and c["status"] == 401, f"esperado 401, obtenido {c and c['status']}")
             esperar("token" not in (c.get("respuesta") or ""), "la respuesta trae un token")
@@ -436,6 +438,7 @@ class Suite:
             page.wait_for_selector("#vistaCliente:not(.oculto)")
             bomba = "{ a:catalogo(first:20){nodes{id}} " + " ".join(f"b{i}:catalogo(first:20){{nodes{{id}}}}" for i in range(30)) + " }"
             g = page.evaluate("async q => await gql(q)", bomba)
+            esperar(g["status"] not in (0, 401, 403), f"la consulta no llegó al GraphQL (HTTP {g['status']}): no prueba el límite")
             esperar(not g["ok"] and g.get("errors"), f"la consulta costosa no fue rechazada: {str(g)[:200]}")
             return f"Consulta de 31 catálogos rechazada: {g['errors'][0].get('message', '')[:120]}"
         s.prueba("P17", "GraphQL: consulta sobre el límite", "R09", "CA17", "La consulta que excede el costo configurado (150) es rechazada", p17)
@@ -447,7 +450,7 @@ class Suite:
             detener("inventory")
             try:
                 page.click(f"#tablaPedidos button.ver[data-id='{s.estado['pedidoA']}']")
-                page.wait_for_function("!document.getElementById('detallePedido').textContent.includes('Cargando')", timeout=30000)
+                expect(page.locator("#detallePedido")).not_to_contain_text("Cargando", timeout=30000)
                 txt = page.inner_text("#detallePedido")
                 g = red.ultima("POST", r"^/api/v1/graphql$")
                 parcial = "no están disponibles" in txt
@@ -457,7 +460,8 @@ class Suite:
                 ok = iniciar("inventory")
             esperar(ok, "inventory no volvió a healthy")
             page.click(f"#tablaPedidos button.ver[data-id='{s.estado['pedidoA']}']")
-            page.wait_for_function("!document.getElementById('detallePedido').textContent.includes('no están disponibles')", timeout=30000)
+            expect(page.locator("#detallePedido table")).to_be_visible(timeout=30000)
+            expect(page.locator("#detallePedido")).not_to_contain_text("no están disponibles", timeout=30000)
             return "Con inventory detenido el detalle muestra el pedido con aviso de datos de catálogo no disponibles (no como completo); al reiniciar se recupera"
         s.prueba("P18", "GraphQL con dependencia caída", "R09", "CA18", "Error parcial visible (aviso), nunca presentado como información completa; recuperación al volver inventory", p18, solo_escritorio=True)
 

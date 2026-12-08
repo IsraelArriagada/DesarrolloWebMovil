@@ -3,10 +3,7 @@ using GraphQLGateway;
 using HotChocolate.Execution.Configuration;
 
 var b = WebApplication.CreateBuilder(args);
-b.Logging.ClearProviders();
-b.Logging.AddSimpleConsole(o => { o.SingleLine = true; o.IncludeScopes = true; o.TimestampFormat = "HH:mm:ss.fff "; });
-b.Logging.AddFilter("Microsoft", LogLevel.Warning);
-b.Logging.AddFilter("System.Net.Http", LogLevel.Warning);
+b.UseCidLogging();
 // Evaluación 3: los secretos se piden a Vault al arrancar (fallar temprano si la política no los permite).
 Secrets.Get("GATEWAY_INTERNAL_TOKEN"); Secrets.Get("SVC_GRAPHQL_KEY");
 GatewayTrustMiddleware.Callers = []; // solo acepta tráfico del API Gateway (X-Gateway-Token)

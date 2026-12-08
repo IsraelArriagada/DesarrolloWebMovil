@@ -16,11 +16,10 @@ using Ocelot.Middleware;
 //    entonces Ocelot enruta al backend. La decisión viaja como claim "authz" y Ocelot exige authz=PERMITIDO.
 //  * Log: entrada, consulta al Auth Service, destino del enrutamiento y resultado, todo con el mismo cid.
 var b = WebApplication.CreateBuilder(args);
-b.Logging.ClearProviders();
-b.Logging.AddSimpleConsole(o => { o.SingleLine = true; o.IncludeScopes = true; o.TimestampFormat = "HH:mm:ss.fff "; });
-b.Logging.AddFilter("Microsoft", LogLevel.Warning);
+b.UseCidLogging();
 b.Logging.AddFilter("System.Net.Http", LogLevel.Warning);
-b.Logging.AddFilter("Ocelot", LogLevel.Warning);
+b.Logging.AddFilter("Ocelot", LogLevel.Error);
+b.Logging.AddFilter("AuthServiceHandler", LogLevel.Information);
 
 b.Configuration.AddJsonFile("ocelot.json", optional: false, reloadOnChange: false);
 b.Services.AddOcelot(b.Configuration);
@@ -61,7 +60,7 @@ app.Use(async (ctx, next) =>
     // El Gateway se identifica ante los servicios con el secreto obtenido de Vault
     ctx.Request.Headers["X-Gateway-Token"] = internalToken;
 
-    using (log.BeginScope("cid={Cid}", cid))
+    Cid.Current = cid;
     {
         var sw = Stopwatch.StartNew();
         log.LogInformation("GW <- {M} {P}{Q} desde {Ip} (frontend vía nginx){Bearer}", ctx.Request.Method, ctx.Request.Path,
@@ -70,8 +69,10 @@ app.Use(async (ctx, next) =>
         string destino;
         try
         {
+            // Si Ocelot registró errores (autenticación, autorización, límite, ruta inexistente) la petición NO se envió al backend.
+            var errores = ctx.Items.Errors();
             var d = ctx.Items.DownstreamRequest();
-            destino = d is null ? "(no enrutado)" : $"{d.Method} {d.Scheme}://{d.Host}:{d.Port}{d.AbsolutePath}";
+            destino = (errores is { Count: > 0 } || d is null) ? "(no enrutado)" : $"{d.Method} {d.Scheme}://{d.Host}:{d.Port}{d.AbsolutePath}";
         }
         catch { destino = "(no enrutado)"; }
         var st = ctx.Response.StatusCode;
@@ -113,9 +114,12 @@ public class AuthServiceHandler(IOptionsMonitor<AuthenticationSchemeOptions> o, 
         int code;
         try
         {
+            // INC-01: JsonContent se envía "chunked" (sin Content-Length) y el Auth Service recibía el cuerpo vacío.
+            // Se serializa a StringContent, que siempre declara Content-Length.
+            var json = System.Text.Json.JsonSerializer.Serialize(new { token = authz[7..].Trim(), method = Request.Method, path = Request.Path.Value });
             using var req = new HttpRequestMessage(HttpMethod.Post, "/auth/authorize")
             {
-                Content = JsonContent.Create(new { token = authz[7..].Trim(), method = Request.Method, path = Request.Path.Value })
+                Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json")
             };
             req.Headers.Add("X-Gateway-Token", GatewayToken);
             req.Headers.Add("X-Correlation-Id", Request.Headers["X-Correlation-Id"].FirstOrDefault());

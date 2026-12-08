@@ -14,10 +14,7 @@ public static class Bootstrap
     public static void AddCommon(this WebApplicationBuilder b, Db db, params string[] callers)
     {
         // Logs legibles de una línea, con hora y el cid de la petición en cada línea (scope).
-        b.Logging.ClearProviders();
-        b.Logging.AddSimpleConsole(o => { o.SingleLine = true; o.IncludeScopes = true; o.TimestampFormat = "HH:mm:ss.fff "; });
-        b.Logging.AddFilter("Microsoft", LogLevel.Warning);
-        b.Logging.AddFilter("System.Net.Http", LogLevel.Warning);
+        b.UseCidLogging();
         GatewayTrustMiddleware.Callers = callers
             .Select(n => (n, Secrets.Get($"SVC_{n.ToUpperInvariant()}_KEY")))
             .ToArray();
