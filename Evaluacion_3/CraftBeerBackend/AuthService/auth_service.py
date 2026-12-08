@@ -154,6 +154,9 @@ def mask(correo):
 class H(BaseHTTPRequestHandler):
     server_version = "auth"
     sys_version = ""
+    # INC-02: HTTP/1.1 con keep-alive. Con HTTP/1.0 el servidor cerraba cada conexión y el pool de HttpClient del
+    # Gateway a veces reutilizaba una ya cerrada: la validación fallaba al instante y el usuario recibía un 401.
+    protocol_version = "HTTP/1.1"
 
     def log_message(self, *a):  # el log de acceso lo hacemos nosotros, con cid
         pass

@@ -67,7 +67,9 @@ public class ResumenPedidoType : ObjectType<Pedido>
 public class ItemPedidoExt
 {
     /// <summary>Datos vivos del producto desde Inventory, con DataLoader (1 llamada batch para N ítems).</summary>
-    public Task<Producto> Producto([Parent] ItemPedido item, ProductoByIdDataLoader loader) => loader.LoadAsync(item.IdProducto);
+    // INC-03: anulable. Si inventory no responde, el ítem del pedido se conserva con producto = null y un error
+    // parcial en "errors" (antes el null se propagaba y el ítem completo llegaba como null).
+    public async Task<Producto?> Producto([Parent] ItemPedido item, ProductoByIdDataLoader loader) => await loader.LoadAsync(item.IdProducto);
 }
 
 [ExtendObjectType(typeof(Producto))]

@@ -19,7 +19,7 @@ var b = WebApplication.CreateBuilder(args);
 b.UseCidLogging();
 b.Logging.AddFilter("System.Net.Http", LogLevel.Warning);
 b.Logging.AddFilter("Ocelot", LogLevel.Error);
-b.Logging.AddFilter("AuthServiceHandler", LogLevel.Information);
+b.Logging.AddFilter("AuthServiceHandler", LogLevel.Warning);   // su línea genérica "Bearer was not authenticated" sobra
 
 b.Configuration.AddJsonFile("ocelot.json", optional: false, reloadOnChange: false);
 b.Services.AddOcelot(b.Configuration);
@@ -39,6 +39,7 @@ var app = b.Build();
 var internalToken = Secrets.Get("GATEWAY_INTERNAL_TOKEN");
 AuthServiceHandler.GatewayToken = internalToken;
 var log = app.Logger;
+AuthServiceHandler.AppLog = log;
 var cidRx = new Regex("^[A-Za-z0-9_-]{8,64}$");
 
 app.UseCors();
@@ -99,10 +100,12 @@ public class AuthServiceHandler(IOptionsMonitor<AuthenticationSchemeOptions> o, 
     : AuthenticationHandler<AuthenticationSchemeOptions>(o, lf, e)
 {
     public static string GatewayToken = "";
+    /// <summary>Logger de la aplicación (mismo formato y categoría que el resto del log del Gateway).</summary>
+    public static ILogger? AppLog;
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        var log = Logger;
+        var log = AppLog ?? Logger;
         var authz = Request.Headers.Authorization.FirstOrDefault();
         if (string.IsNullOrEmpty(authz) || !authz.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
         {
@@ -117,15 +120,27 @@ public class AuthServiceHandler(IOptionsMonitor<AuthenticationSchemeOptions> o, 
             // INC-01: JsonContent se envía "chunked" (sin Content-Length) y el Auth Service recibía el cuerpo vacío.
             // Se serializa a StringContent, que siempre declara Content-Length.
             var json = System.Text.Json.JsonSerializer.Serialize(new { token = authz[7..].Trim(), method = Request.Method, path = Request.Path.Value });
-            using var req = new HttpRequestMessage(HttpMethod.Post, "/auth/authorize")
+            HttpResponseMessage? res = null;
+            // INC-02: un reintento si la conexión del pool estaba cerrada (fallo de transporte, no una respuesta del Auth Service).
+            for (var intento = 1; ; intento++)
             {
-                Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json")
-            };
-            req.Headers.Add("X-Gateway-Token", GatewayToken);
-            req.Headers.Add("X-Correlation-Id", Request.Headers["X-Correlation-Id"].FirstOrDefault());
-            using var res = await http.CreateClient("auth").SendAsync(req);
-            code = (int)res.StatusCode;
-            r = code is 200 or 401 ? await res.Content.ReadFromJsonAsync<AuthzRes>() : null;
+                using var req = new HttpRequestMessage(HttpMethod.Post, "/auth/authorize")
+                {
+                    Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json")
+                };
+                req.Headers.Add("X-Gateway-Token", GatewayToken);
+                req.Headers.Add("X-Correlation-Id", Request.Headers["X-Correlation-Id"].FirstOrDefault());
+                try { res = await http.CreateClient("auth").SendAsync(req); break; }
+                catch (HttpRequestException ex) when (intento == 1)
+                {
+                    log.LogWarning("GW AUTH: conexión con Auth Service interrumpida ({E}); se reintenta una vez", ex.Message);
+                }
+            }
+            using (res)
+            {
+                code = (int)res.StatusCode;
+                r = code is 200 or 401 ? await res.Content.ReadFromJsonAsync<AuthzRes>() : null;
+            }
         }
         catch (Exception ex)
         {

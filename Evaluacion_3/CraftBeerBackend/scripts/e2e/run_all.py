@@ -21,7 +21,7 @@ import sys
 import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from infra import ROOT, ahora_iso, commit, run  # noqa: E402
+from infra import ROOT, ahora_iso, commit, limpiar, run  # noqa: E402
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -129,6 +129,12 @@ def main():
             reg["fin"] = ahora_iso()
             browser.close()
         arranque_secretos(evid / "arranque_secretos.log")
+        # logs completos de la corrida (además de los extractos por cid de cada prueba)
+        dl = evid / "logs_completos"
+        dl.mkdir(exist_ok=True)
+        for sv in ["gateway", "auth", "clients", "inventory", "orders", "payments", "delivery", "notifications", "graphql", "pasarela", "vault-init"]:
+            _, out = run(["docker", "compose", "logs", "--no-color", "--timestamps", sv], timeout=120)
+            (dl / f"{sv}.log").write_text(limpiar(out), encoding="utf-8")
         (evid / "registro.json").write_text(json.dumps(reg, ensure_ascii=False, indent=2), encoding="utf-8")
         (evid / "registro.md").write_text(md(reg), encoding="utf-8")
         resumen.append((run_id, vista, {e: sum(1 for r in reg["pruebas"] if r["estado"] == e) for e in ("APROBADA", "FALLIDA", "BLOQUEADA", "NO_EJECUTADA")}))

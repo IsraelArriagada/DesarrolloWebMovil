@@ -108,14 +108,17 @@
       box.innerHTML = `<p>${esc(g.errors?.[0]?.message || 'Pedido no encontrado')}</p>`;
       return;
     }
-    const parcial = g.errors?.length ? '<p class="text-xs text-[var(--naranja)] mb-2">Algunos datos del catálogo no están disponibles en este momento.</p>' : '';
+    // INC-03: un ítem puede venir incompleto si falla una dependencia: nunca se presenta como información completa.
+    const items = (o.items || []).filter(Boolean);
+    const faltan = (o.items || []).length !== items.length || !o.items;
+    const parcial = (g.errors?.length || faltan) ? '<p class="text-xs text-[var(--naranja)] mb-2">Algunos datos del catálogo no están disponibles en este momento.</p>' : '';
     // Un pedido ya pagado lo anula la tienda (no hay reembolso automático); el backend responde 409 si se intenta.
     const anulable = o.estado === 'PENDIENTE_PAGO';
     box.innerHTML = `
       <div class="flex items-center justify-between mb-3"><h3 class="font-display text-xl">Pedido ${esc(o.referencia)}</h3>${estadoChip(o.estado)}</div>
       ${parcial}
       <table class="tabla mb-3"><thead><tr><th>Producto</th><th>Cant.</th><th>Precio pagado</th><th>Hoy</th></tr></thead><tbody>
-      ${o.items.map((i) => `<tr><td>${esc(i.nombre)}<br><span class="text-xs text-[var(--tinta-suave)]">${esc(i.producto?.categoria || '')}</span></td>
+      ${items.map((i) => `<tr><td>${esc(i.nombre)}<br><span class="text-xs text-[var(--tinta-suave)]">${esc(i.producto?.categoria || '')}</span></td>
         <td>${i.cantidad}</td><td>${money(i.precioUnitario)}</td>
         <td class="text-xs">${i.producto ? (i.producto.disponible ? money(i.producto.precio) : 'No disponible') : '—'}</td></tr>`).join('')}
       </tbody></table>
