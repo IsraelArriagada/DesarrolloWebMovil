@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Para la demostración: consulta directa en Oracle (independiente de la pantalla) del estado de un pedido.
     python scripts/ver_bd.py PED-1A2B3C4D5E6F
+    python scripts/ver_bd.py ultimo          (el último pedido creado)
 Muestra PEDIDO y DETALLE (esquema ORDERS), PAGO, VENTA, BOLETA y OUTBOX (PAYMENTS) y la reserva (INVENTORY)."""
 import sys
 import pathlib
@@ -15,6 +16,12 @@ except Exception:
 if len(sys.argv) < 2 or not sys.argv[1].replace("-", "").isalnum():
     sys.exit(__doc__)
 ref = sys.argv[1]
+if ref.lower() == "ultimo":
+    u = bd("orders", "SELECT REF FROM PEDIDO ORDER BY ID_PEDIDO DESC FETCH FIRST 1 ROWS ONLY")
+    if not u or isinstance(u, dict):
+        sys.exit(f"No hay pedidos todavía. {u if isinstance(u, dict) else ''}")
+    ref = u[0]["REF"]
+    print(f"Último pedido: {ref}")
 
 
 def tabla(titulo, filas):
