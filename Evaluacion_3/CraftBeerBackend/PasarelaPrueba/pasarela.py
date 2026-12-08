@@ -53,8 +53,10 @@ def send_webhook(order_id: int, tx: str, amount: int, status: str) -> tuple[int,
     body = json.dumps({"orderId": order_id, "txId": tx, "amount": amount, "status": status},
                       separators=(",", ":")).encode()
     sig = hmac.new(secret().encode(), body, hashlib.sha256).hexdigest()
+    # Evaluación 3: el webhook lleva su propio cid ("pasarela-<pedido>-<tx>") para seguirlo en los logs.
+    cid = f"pasarela-{order_id}-{tx[-8:]}"
     req = urllib.request.Request(WEBHOOK_URL, data=body, method="POST",
-                                 headers={"Content-Type": "application/json", "X-Signature": sig})
+                                 headers={"Content-Type": "application/json", "X-Signature": sig, "X-Correlation-Id": cid})
     try:
         with urllib.request.urlopen(req, timeout=10) as r:
             return r.status, json.loads(r.read() or b"{}")
@@ -133,7 +135,7 @@ class H(BaseHTTPRequestHandler):
         oid, amount = int(m.group(1)), int(m.group(2))
         tx = TX_BY_CHECKOUT.setdefault(cid, "TX-" + secrets.token_hex(8).upper())
         status, resp = send_webhook(oid, tx, amount, decision)
-        log.info("webhook pedido=%s decision=%s -> %s", oid, decision, status)
+        log.info("webhook pedido=%s decision=%s cid=pasarela-%s-%s -> %s", oid, decision, oid, tx[-8:], status)
         if decision == "REJECTED":
             result = "rechazado"
         elif status == 200 and (resp.get("confirmado") or resp.get("duplicado")):
