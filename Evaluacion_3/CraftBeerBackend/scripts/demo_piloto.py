@@ -54,11 +54,35 @@ def guion(paso, piloto=None, tu=None, di=None):
         print("DI:      «" + "\n          ".join(textwrap.wrap(di, 88)) + "»\n")
 
 
-def pausa(txt="Enter para continuar"):
+TOTAL_PAUSAS = 18
+_pausa_n = 0
+
+
+def _vaciar_teclado():
+    """Descarta teclas presionadas mientras el piloto trabajaba (evita saltarse pasos con un Enter de más)."""
     try:
-        input(f"[{txt}] ")
+        import msvcrt
+        while msvcrt.kbhit():
+            msvcrt.getwch()
+    except ImportError:
+        pass
+
+
+def pausa(siguiente, mirar):
+    """Muestra qué pasará al presionar Enter y a qué ventana mirar; luego espera 2 s para que alcances a mirar."""
+    global _pausa_n
+    _pausa_n += 1
+    print("-" * 60)
+    print(f"AL PRESIONAR ENTER:  {siguiente}")
+    print(f"MIRA:                {mirar}")
+    _vaciar_teclado()
+    try:
+        input(f"\n[Enter = paso {_pausa_n} de {TOTAL_PAUSAS}] ")
     except EOFError:
         pass
+    print(f"... comenzando en 2 segundos: mira {mirar}")
+    time.sleep(2)
+    print("... en curso, espera (no presiones Enter)")
 
 
 _n = 0
@@ -155,7 +179,7 @@ def grabar():
                  "4) Pestaña Network: marca 'Keep log' y clic en 'Fetch/XHR'. "
                  "5) En la página, haz clic en el diagrama de cajas para verlo grande. "
                  "6) Empieza a grabar el MONITOR PRINCIPAL y vuelve a esta ventana.")
-        pausa("Enter cuando ya estés grabando")
+        pausa("empieza la presentación (paso 1.1, diagrama)", "CHROME (izquierda), el diagrama")
 
         # ---------------- Parte 1
         guion("1.1 — diagrama",
@@ -166,11 +190,11 @@ def grabar():
                  "Auth Service si el usuario puede hacer esa acción. Luego envía la llamada al microservicio, que guarda en "
                  "Oracle. Todos los servicios obtienen sus secretos de Vault. Cada acción lleva un identificador, el cid, que "
                  "aparece en todos los contenedores.")
-        pausa()
+        pausa("se escribe y ejecuta 'docker compose ps'", "POWERSHELL (derecha)")
         visor("docker compose ps", ["docker", "compose", "ps", "--format", "table {{.Service}}\t{{.Status}}"])
         guion("1.2 — contenedores", tu="Señala la lista en la ventana PowerShell.",
               di="Estos son los contenedores: web, gateway, auth, vault, los microservicios y Oracle. Todos están funcionando.")
-        pausa()
+        pausa("el piloto inicia sesión y arma el carrito", "CHROME (izquierda)")
 
         # ---------------- Parte 2: pedido
         guion("2.1 — iniciar sesión y armar el carrito", piloto="Inicia sesión y agrega una IPA Tropical al carrito.")
@@ -191,7 +215,7 @@ def grabar():
         tienda.check("#mayor")
         guion("2.1 — iniciar sesión y armar el carrito", piloto="Listo el carrito. Con Enter confirma el pedido.",
               di="Inicié sesión y confirmo un pedido. El navegador solo envía el producto y la cantidad; el total lo calcula el servidor.")
-        pausa()
+        pausa("el piloto presiona 'Confirmar pedido'", "CHROME (izquierda)")
         tienda.click("#btnConfirmar")
         tienda.wait_for_selector("#btnPagar")
         guion("2.2 — punto 1: el frontend llamó al Gateway",
@@ -199,7 +223,7 @@ def grabar():
                  "(/api/v1/orders), Status Code 201 y, bajando a Request Headers, x-correlation-id (web-…).",
               di="Punto uno: el frontend llamó al API Gateway en /api/v1/orders y recibió 201, creado. Nunca habla directo con "
                  "un microservicio. Este es el cid de la acción.")
-        pausa()
+        pausa("se ejecuta ver_cadena.py pedido (logs del pedido)", "POWERSHELL (derecha)")
 
         cmd, ver = py("ver_cadena.py", "pedido")
         visor(ver, cmd, resaltar=["GW AUTH", r"ENRUTADO a POST http://orders", "VALIDACIÓN: token válido",
@@ -215,12 +239,12 @@ def grabar():
                  "[▶5] Punto cuatro: orders aceptó la llamada porque trae el secreto del Gateway, que comparó con el valor que "
                  "obtuvo de Vault; sin él la rechaza con 403. [▶6 a ▶9] Punto cinco: orders creó el pedido y su detalle en "
                  "Oracle dentro de una transacción, confirmada con COMMIT.")
-        pausa()
+        pausa("se ejecuta 'docker compose logs orders | findstr SecretManager'", "POWERSHELL (derecha)")
         visor("docker compose logs orders | findstr SecretManager", ["docker", "compose", "logs", "orders"],
               filtro="SecretManager", todas=["Vault OK"])
         guion("2.4 — los secretos vienen de Vault", tu="Señala las líneas amarillas.",
               di="Al arrancar, orders le pidió a Vault solo sus secretos, con su propio token. El log dice cuál pidió, nunca el valor.")
-        pausa()
+        pausa("el piloto presiona 'Pagar' y abre la pasarela", "CHROME (izquierda)")
 
         # ---------------- Parte 3: pago
         tienda.bring_to_front()
@@ -228,13 +252,13 @@ def grabar():
         tienda.wait_for_url("**localhost:5100/checkout**")
         guion("3.1 — pasarela de prueba", piloto="Abrió la pasarela. Con Enter aprueba el pago.",
               di="Pago en la pasarela de prueba, que simula al proveedor real con su mismo contrato.")
-        pausa()
+        pausa("el piloto presiona 'Aprobar pago'", "CHROME (izquierda)")
         tienda.click("button[value=APPROVED]")
         tienda.wait_for_url("**/cuenta.html**")
         tienda.wait_for_selector("#detallePedido .chip")
         guion("3.1 — pedido pagado", tu="Señala en Chrome el aviso verde y el estado PAGADO.",
               di="El pedido queda pagado, pero no porque lo diga el navegador: lo confirma el proveedor con un aviso firmado al backend.")
-        pausa()
+        pausa("se ejecuta ver_cadena.py webhook (confirmación del pago)", "POWERSHELL (derecha)")
 
         cmd, ver = py("ver_cadena.py", "webhook")
         visor(ver, cmd, resaltar=["payments/webhook desde", r"PATCH /orders/\d+/status: X-Service-Key",
@@ -246,13 +270,13 @@ def grabar():
                  "ningún otro servicio puede hacerlo. [▶4] Payments verificó la firma con el secreto que obtuvo de Vault. "
                  "[▶5 a ▶7] Luego, en una sola transacción, confirmó el pago, emitió la boleta y guardó las tareas siguientes, "
                  "para que nada se pierda si un servicio está caído.")
-        pausa()
+        pausa("se ejecuta ver_bd.py ultimo (base de datos)", "POWERSHELL (derecha)")
         cmd, ver = py("ver_bd.py", "ultimo")
         visor(ver, cmd, todas=["PAGADO", "APROBADO", "ENVIADO", "B-0"])
         guion("3.3 — la base de datos", tu="Señala las filas amarillas.",
               di="Esta es una consulta directa a Oracle, no la pantalla: pedido pagado, pago aprobado por 3.990, boleta emitida "
                  "y todas las tareas enviadas. Si recargo la tienda, el pedido sigue pagado porque vive en la base.")
-        pausa()
+        pausa("se ejecutan curl (sin sesión) y ver_cadena.py mispedidos", "POWERSHELL (derecha)")
 
         # ---------------- Parte 4: rechazos
         visor(f"curl.exe -i {BASE}/api/v1/orders/me",
@@ -261,7 +285,7 @@ def grabar():
         visor(ver, cmd, resaltar=["401 NO enrutado"], cls_=False)
         guion("4.1 — sin sesión", tu="Señala ▶1 (401) y ▶2 (NO enrutado).",
               di="Sin sesión, la respuesta es 401 y el Gateway no enruta: orders nunca recibe la petición.")
-        pausa()
+        pausa("la tienda intenta crear un producto (403) y se ejecuta ver_cadena.py producto", "CHROME (fila 'products' en Network) y luego POWERSHELL")
 
         tienda.bring_to_front()
         tienda.evaluate("""async () => { await api('/products', {method:'POST',
@@ -272,7 +296,7 @@ def grabar():
               tu="En Chrome, Network: señala la fila 'products' en rojo (403). Luego en PowerShell las líneas amarillas.",
               di="Como cliente intento crear un producto directamente en la API. [▶1] El Auth Service lo deniega porque "
                  "requiere ADMIN, [▶2] y el Gateway no enruta.")
-        pausa()
+        pausa("se ejecutan webhook_falso.py y ver_cadena.py demo-webhook-falso", "POWERSHELL (derecha)")
 
         cmd, ver = py("webhook_falso.py", "1")
         visor(ver, cmd, resaltar=["Respuesta: 401"], ocultar=["Para ver qué hizo"])
@@ -281,14 +305,14 @@ def grabar():
         guion("4.3 — pago falso", tu="Señala ▶1 y ▶2.",
               di="Alguien envía un aviso falso diciendo que el pedido se pagó con un peso. Payments verifica la firma con su "
                  "secreto de Vault, no coincide, y lo rechaza sin tocar la base.")
-        pausa()
+        pausa("se ejecuta vault_permiso.py", "POWERSHELL (derecha)")
 
         cmd, ver = py("vault_permiso.py")
         visor(ver, cmd, resaltar=[r"\[ENTREGA\]", r"\[NIEGA\]"])
         guion("4.4 — Vault solo entrega lo propio", tu="Señala ▶1 y ▶2.",
               di="Con el token de orders, Vault entrega la clave de su base de datos, pero niega el secreto de pagos. Si "
                  "alguien compromete orders, no puede falsificar pagos.")
-        pausa()
+        pausa("Chrome abre los resultados en GitHub", "CHROME (izquierda)")
 
         # ---------------- Parte 5
         res = ctx.new_page()
@@ -297,7 +321,7 @@ def grabar():
               di="Esto no es solo una demo. 22 pruebas automáticas parten desde el navegador y guardan captura, red, logs por "
                  "cid y una consulta a la base. Las corrí tres veces desde la base limpia, dos en escritorio y una en celular "
                  "emulado: 63 de 63 aprobadas, más 85 de 85 pruebas de regresión.")
-        pausa()
+        pausa("Chrome abre la bitácora en INC-01", "CHROME (izquierda)")
         bit = ctx.new_page()
         bit.goto(f"{GH}/docs/eval3/04_bitacora_e_incidencias.md")
         try:
@@ -308,13 +332,13 @@ def grabar():
               di="Los ensayos encontraron tres defectos reales. Por ejemplo, todas las rutas protegidas respondían 401 porque "
                  "el Gateway enviaba la consulta al Auth Service sin su largo. Lo corregimos y lo volvimos a probar. Los "
                  "registros que fallaron se conservan.")
-        pausa()
+        pausa("nada nuevo: dices el cierre", "la cámara sigue en el monitor principal")
         guion("5.2 — límites y cierre", tu="Al terminar de hablar, detén la grabación y presiona Enter.",
               di="Lo que no está demostrado: la pasarela y el correo son de prueba, el celular fue emulado, Vault está en modo "
                  "laboratorio, la expiración de pedidos impagos no se probó y no hubo pruebas de rendimiento. Por eso no digo "
                  "que esté listo para producción. Lo que sí sostengo con evidencia es que, en el entorno evaluado, el módulo de "
                  "pedidos y pagos funciona de punta a punta, y con eso la plataforma comercial cumple su objetivo. Gracias.")
-        pausa()
+        pausa("termina la demo (detén la grabación ANTES de presionar Enter)", "ESTA ventana")
         tmp = COLA / "999.tmp"
         tmp.write_text(json.dumps({"fin": True}), encoding="utf-8")
         tmp.replace(COLA / "999.json")
