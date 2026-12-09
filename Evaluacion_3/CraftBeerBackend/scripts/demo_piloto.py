@@ -206,6 +206,8 @@ def grabar():
         tienda.wait_for_selector("#vistaCliente:not(.oculto)")
         time.sleep(1)
         tienda.goto(f"{BASE}/productos.html")
+        # El carrito vive en localStorage del perfil de Chrome: se vacía para que el pedido sea siempre 1 IPA ($3.990)
+        tienda.evaluate("localStorage.removeItem(Carrito.KEY); document.dispatchEvent(new Event('carrito'))")
         tienda.wait_for_selector(".btn-agregar:not([disabled])")
         time.sleep(1)
         tienda.locator("article", has_text="IPA Tropical").locator(".btn-agregar").first.click()
@@ -274,7 +276,7 @@ def grabar():
         cmd, ver = py("ver_bd.py", "ultimo")
         visor(ver, cmd, todas=["PAGADO", "APROBADO", "ENVIADO", "B-0"])
         guion("3.3 — la base de datos", tu="Señala las filas amarillas.",
-              di="Esta es una consulta directa a Oracle, no la pantalla: pedido pagado, pago aprobado por 3.990, boleta emitida "
+              di="Esta es una consulta directa a Oracle, no la pantalla: pedido pagado, pago aprobado por el total del pedido, boleta emitida "
                  "y todas las tareas enviadas. Si recargo la tienda, el pedido sigue pagado porque vive en la base.")
         pausa("se ejecutan curl (sin sesión) y ver_cadena.py mispedidos", "POWERSHELL (derecha)")
 
