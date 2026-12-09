@@ -70,7 +70,7 @@ sequenceDiagram
   PA-->>U: 200 {checkoutUrl}
   U->>PS: Aprobar pago
   PS->>GW: POST /api/v1/payments/webhook (X-Signature HMAC, cid=pasarela-…)
-  GW->>PA: (ruta pública: sin Auth Service; la protege la firma)
+  GW->>PA: ruta pública sin Auth Service (la protege la firma)
   Note over PA: SECRETOS: HMAC-SHA256 con WEBHOOK_SECRET (Vault) → ACEPTADO
   PA->>DB: BEGIN · SP_CONFIRMAR_PAGO · 4 × INSERT OUTBOX_EVENTO · COMMIT
   PA->>OR: PATCH /orders/{id}/status PAGADO (X-Service-Key de payments)

@@ -2,17 +2,22 @@
 """Piloto automático de la demostración del video (Evaluación 3, módulo Pedidos + Pagos).
 
     python scripts/demo_piloto.py preparar   # ANTES de grabar: base limpia + sistema arriba + cuenta demo
-    python scripts/demo_piloto.py grabar     # MIENTRAS grabas: hace cada paso y espera Enter entre pasos
+    python scripts/demo_piloto.py grabar     # la demo, paso a paso
 
-Todo ocurre de verdad sobre el sistema en ejecución: un Chrome visible (con F12 abierto) hace los clics y
-esta ventana muestra los logs de los contenedores y la base de datos. Entre paso y paso se detiene hasta
-que presionas Enter en ESTA ventana, para que puedas grabar con calma y poner la voz después.
+Tres ventanas:
+  * ESTA ventana = tu CONTROL (ponla en el segundo monitor, no se graba): dice qué hace el piloto, qué debes
+    señalar y qué decir; avanzas con Enter.
+  * Chrome (mitad izquierda del monitor principal): la tienda, con el panel F12 en Network.
+  * "Windows PowerShell" (mitad derecha del monitor principal): escribe y ejecuta los comandos de verdad y
+    resalta en amarillo, numeradas (▶1, ▶2...), las líneas que debes señalar.
+Todo ocurre sobre el sistema real en ejecución.
 """
 import json
 import os
 import pathlib
 import subprocess
 import sys
+import textwrap
 import time
 import urllib.error
 import urllib.request
@@ -24,6 +29,8 @@ GH = "https://github.com/IsraelArriagada/DesarrolloWebMovil/blob/evaluacion-3/Ev
 CUENTA = {"nombre": "Ana Demo", "correo": "demo@prueba.cl", "password": "Demo2026x", "telefono": "+56912345678",
           "fechaNacimiento": "1995-03-15", "direccion": "Av. Providencia 1234, Santiago", "aceptaTerminos": True}
 PERFIL = ROOT / ".demo_perfil_chrome"
+COLA = ROOT / ".demo_cola"
+OCULTAR = ["CorrelationMiddleware"]  # entrada/salida de cada servicio: redundante con el Gateway
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -35,23 +42,72 @@ def cls():
     os.system("cls" if os.name == "nt" else "clear")
 
 
-def pausa(etiqueta):
-    """Espera Enter. Muestra solo una marca discreta con el número de paso del guion."""
+def guion(paso, piloto=None, tu=None, di=None):
+    """Lo que se ve en la ventana de CONTROL (no se graba)."""
+    cls()
+    print(f"==================== PASO {paso} ====================\n")
+    if piloto:
+        print("PILOTO:  " + "\n         ".join(textwrap.wrap(piloto, 90)) + "\n")
+    if tu:
+        print("TÚ:      " + "\n         ".join(textwrap.wrap(tu, 90)) + "\n")
+    if di:
+        print("DI:      «" + "\n          ".join(textwrap.wrap(di, 88)) + "»\n")
+
+
+def pausa(txt="Enter para continuar"):
     try:
-        input(f"\n[{etiqueta} · Enter] ")
+        input(f"[{txt}] ")
     except EOFError:
         pass
 
 
-def correr(*args):
-    """Ejecuta un comando y muestra su salida en esta ventana (como si se hubiera escrito a mano)."""
-    print(f"PS> {' '.join(args)}")
-    subprocess.run(list(args), cwd=ROOT)
+_n = 0
 
 
-def correr_py(script, *args):
-    print(f"PS> python scripts\\{script} {' '.join(args)}".rstrip())
-    subprocess.run([PY, f"scripts/{script}", *args], cwd=ROOT)
+def visor(mostrar, cmd, resaltar=(), todas=(), cls_=True, filtro=None, ocultar=OCULTAR):
+    """Envía un comando a la ventana de presentación y espera a que termine de mostrarse."""
+    global _n
+    _n += 1
+    f = COLA / f"{_n:03d}.json"
+    tmp = COLA / f"{_n:03d}.tmp"
+    tmp.write_text(json.dumps({"mostrar": mostrar, "cmd": cmd, "resaltar": list(resaltar), "todas": list(todas),
+                               "cls": cls_, "filtro": filtro, "ocultar": list(ocultar)}), encoding="utf-8")
+    tmp.replace(f)
+    hecho = COLA / f"{_n:03d}.hecho"
+    t0 = time.time()
+    while not hecho.exists() and time.time() - t0 < 180:
+        time.sleep(0.2)
+    try:
+        hecho.unlink()
+    except OSError:
+        pass
+
+
+def py(script, *args):
+    return [PY, "-X", "utf8", f"scripts/{script}", *args], f"python scripts\\{script} {' '.join(args)}".rstrip()
+
+
+def pantalla():
+    try:
+        import ctypes
+        u = ctypes.windll.user32
+        return u.GetSystemMetrics(0), u.GetSystemMetrics(1)
+    except Exception:
+        return 1920, 1080
+
+
+def abrir_visor():
+    for f in COLA.glob("*"):
+        try:
+            f.unlink()
+        except OSError:
+            pass
+    comando = f"& '{PY}' -X utf8 scripts\\demo_visor.py"
+    flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
+    try:  # consola clásica: permite fijar tamaño de letra y posición
+        subprocess.Popen(["conhost.exe", "powershell.exe", "-NoLogo", "-NoExit", "-Command", comando], cwd=ROOT)
+    except OSError:
+        subprocess.Popen(["powershell.exe", "-NoLogo", "-NoExit", "-Command", comando], cwd=ROOT, creationflags=flags)
 
 
 # ----------------------------------------------------------------------------------- preparar
@@ -71,45 +127,55 @@ def preparar():
             print("   cuenta creada:", r.status)
     except urllib.error.HTTPError as e:
         print("   respuesta:", e.code, e.read().decode(errors="replace")[:200])
-    print("\nListo. Ahora:")
-    print("  1) Ejecuta DEMO_2_GRABAR.cmd (todavía sin grabar) y sigue la indicación del paso 0.")
-    print("  2) Cuando el paso 0 esté listo, empieza a grabar la pantalla y presiona Enter.")
+    print("\nListo. Ahora ejecuta DEMO_2_GRABAR.cmd.")
 
 
 # ----------------------------------------------------------------------------------- grabar
 def grabar():
     from playwright.sync_api import sync_playwright
 
+    COLA.mkdir(exist_ok=True)
+    ancho, alto = pantalla()
+    w_chrome = int(ancho * 0.55)
+    abrir_visor()
     with sync_playwright() as pw:
         ctx = pw.chromium.launch_persistent_context(
             str(PERFIL), headless=False, no_viewport=True, locale="es-CL",
-            args=["--auto-open-devtools-for-tabs", "--window-position=0,0", "--window-size=1250,1040",
+            args=["--auto-open-devtools-for-tabs", "--window-position=0,0", f"--window-size={w_chrome},{alto - 40}",
                   "--disable-features=Translate"],
             ignore_default_args=["--enable-automation"])
         diagrama = ctx.pages[0] if ctx.pages else ctx.new_page()
         diagrama.goto(f"{GH}/docs/eval3/03_recorrido_solicitudes.md")
 
-        cls()
-        print("PASO 0 — Preparación de la ventana (todavía NO grabes)")
-        print("  a) Pon esta ventana de PowerShell a la DERECHA de la pantalla: haz clic en ella y presiona")
-        print("     la tecla Windows + flecha derecha. Chrome queda a la izquierda.")
-        print("  b) En el panel F12 de Chrome: pestaña Network, marca 'Keep log' y haz clic en 'Fetch/XHR'")
-        print("     (Chrome lo recuerda: solo la primera vez).")
-        print("  c) En Chrome, baja con la rueda hasta que se vea el diagrama de cajas.")
-        print("  d) Empieza a grabar la pantalla y vuelve a hacer clic en esta ventana.")
-        pausa("0 · listo para grabar")
+        guion("0 — dejar todo listo (todavía NO grabes)",
+              piloto="Abrió Chrome (mitad izquierda) y la ventana 'Windows PowerShell' (mitad derecha) del monitor principal.",
+              tu="1) Arrastra ESTA ventana a tu segundo monitor. "
+                 "2) En el panel F12 de Chrome: si aparece el aviso azul 'DevTools is now available in Spanish', clic en "
+                 "'Don't show again'. 3) Tres puntos ⋮ del panel F12 → Dock side → ícono 'Dock to bottom' (panel abajo). "
+                 "4) Pestaña Network: marca 'Keep log' y clic en 'Fetch/XHR'. "
+                 "5) En la página, haz clic en el diagrama de cajas para verlo grande. "
+                 "6) Empieza a grabar el MONITOR PRINCIPAL y vuelve a esta ventana.")
+        pausa("Enter cuando ya estés grabando")
 
         # ---------------- Parte 1
-        cls()
-        pausa("1.1 diagrama (habla sobre el diagrama de Chrome)")
-        correr("docker", "compose", "ps", "--format", "table {{.Service}}\t{{.Status}}")
-        pausa("1.2 contenedores")
+        guion("1.1 — diagrama",
+              tu="Recorre el diagrama con el puntero: Navegador → web (nginx) → API Gateway → 1. /auth/authorize y Auth "
+                 "Service → 2. enruta… → orders → Oracle 21c → Vault → etiqueta X-Correlation-Id.",
+              di="Hola, soy Israel Arriagada, sección 1. Les muestro el módulo de pedidos y pagos de Craft & Beer integrado "
+                 "de punta a punta. El navegador entra por nginx al API Gateway. Antes de enrutar, el Gateway le pregunta al "
+                 "Auth Service si el usuario puede hacer esa acción. Luego envía la llamada al microservicio, que guarda en "
+                 "Oracle. Todos los servicios obtienen sus secretos de Vault. Cada acción lleva un identificador, el cid, que "
+                 "aparece en todos los contenedores.")
+        pausa()
+        visor("docker compose ps", ["docker", "compose", "ps", "--format", "table {{.Service}}\t{{.Status}}"])
+        guion("1.2 — contenedores", tu="Señala la lista en la ventana PowerShell.",
+              di="Estos son los contenedores: web, gateway, auth, vault, los microservicios y Oracle. Todos están funcionando.")
+        pausa()
 
         # ---------------- Parte 2: pedido
-        cls()
+        guion("2.1 — iniciar sesión y armar el carrito", piloto="Inicia sesión y agrega una IPA Tropical al carrito.")
         tienda = ctx.new_page()
         tienda.goto(f"{BASE}/cuenta.html")
-        tienda.fill("#lCorreo", "")
         tienda.type("#lCorreo", CUENTA["correo"], delay=60)
         tienda.type("#lPass", CUENTA["password"], delay=60)
         tienda.click("#formLogin button")
@@ -123,86 +189,137 @@ def grabar():
         tienda.click("#btnCarrito")
         tienda.wait_for_selector("#formCheckout")
         tienda.check("#mayor")
-        time.sleep(1)
-        pausa("2.1 carrito listo — sigue para confirmar el pedido")
+        guion("2.1 — iniciar sesión y armar el carrito", piloto="Listo el carrito. Con Enter confirma el pedido.",
+              di="Inicié sesión y confirmo un pedido. El navegador solo envía el producto y la cantidad; el total lo calcula el servidor.")
+        pausa()
         tienda.click("#btnConfirmar")
         tienda.wait_for_selector("#btnPagar")
-        print("Pedido confirmado. En Chrome, en Network, haz clic en la fila 'orders' y muestra Headers")
-        print("(Request URL, Status Code 201 y, más abajo, x-correlation-id).")
-        pausa("2.2 punto 1 — Network")
+        guion("2.2 — punto 1: el frontend llamó al Gateway",
+              tu="En Chrome, panel Network: clic en la fila 'orders' → pestaña Headers. Señala Request URL "
+                 "(/api/v1/orders), Status Code 201 y, bajando a Request Headers, x-correlation-id (web-…).",
+              di="Punto uno: el frontend llamó al API Gateway en /api/v1/orders y recibió 201, creado. Nunca habla directo con "
+                 "un microservicio. Este es el cid de la acción.")
+        pausa()
 
-        cls()
-        correr_py("ver_cadena.py", "pedido")
-        pausa("2.3 puntos 2 a 5 — sube con la rueda para recorrer la salida")
-        cls()
-        print("PS> docker compose logs orders | findstr SecretManager")
-        out = subprocess.run(["docker", "compose", "logs", "orders"], cwd=ROOT, capture_output=True, text=True,
-                             encoding="utf-8", errors="replace").stdout
-        print("\n".join(l for l in out.splitlines() if "SecretManager" in l))
-        pausa("2.4 secretos desde Vault")
+        cmd, ver = py("ver_cadena.py", "pedido")
+        visor(ver, cmd, resaltar=["GW AUTH", r"ENRUTADO a POST http://orders", "VALIDACIÓN: token válido",
+                                  "SP_RESERVAR_STOCK", "SECRETOS: PERMITIDO POST /orders", "BEGIN TRANSACTION",
+                                  "SP_CREAR_PEDIDO", "INSERT INTO DETALLE_PEDIDO", r"\[tx\] COMMIT"])
+        guion("2.3 — puntos 2 a 5 en los logs",
+              tu="En la ventana PowerShell señala las líneas amarillas en orden (sube con la rueda si hace falta).",
+              di="Este comando muestra los logs de ese mismo cid en cada contenedor. "
+                 "[▶1 y ▶2] Punto dos: el Gateway le pidió la validación al Auth Service y, con el permiso, enrutó la llamada "
+                 "a orders. La línea de la consulta no trae el cid porque se escribe antes de asignarlo; lo dejé registrado como "
+                 "incidencia. [▶3] Punto tres: el Auth Service validó la firma y la vigencia del token, y que el rol CLIENTE "
+                 "puede crear pedidos, antes del enrutamiento. [▶4] Inventory reservó el stock a pedido de orders. "
+                 "[▶5] Punto cuatro: orders aceptó la llamada porque trae el secreto del Gateway, que comparó con el valor que "
+                 "obtuvo de Vault; sin él la rechaza con 403. [▶6 a ▶9] Punto cinco: orders creó el pedido y su detalle en "
+                 "Oracle dentro de una transacción, confirmada con COMMIT.")
+        pausa()
+        visor("docker compose logs orders | findstr SecretManager", ["docker", "compose", "logs", "orders"],
+              filtro="SecretManager", todas=["Vault OK"])
+        guion("2.4 — los secretos vienen de Vault", tu="Señala las líneas amarillas.",
+              di="Al arrancar, orders le pidió a Vault solo sus secretos, con su propio token. El log dice cuál pidió, nunca el valor.")
+        pausa()
 
         # ---------------- Parte 3: pago
-        cls()
         tienda.bring_to_front()
         tienda.click("#btnPagar")
         tienda.wait_for_url("**localhost:5100/checkout**")
-        time.sleep(1.5)
-        pausa("3.1 pasarela de prueba — sigue para aprobar el pago")
+        guion("3.1 — pasarela de prueba", piloto="Abrió la pasarela. Con Enter aprueba el pago.",
+              di="Pago en la pasarela de prueba, que simula al proveedor real con su mismo contrato.")
+        pausa()
         tienda.click("button[value=APPROVED]")
         tienda.wait_for_url("**/cuenta.html**")
         tienda.wait_for_selector("#detallePedido .chip")
-        time.sleep(1.5)
-        pausa("3.1 pedido PAGADO en la tienda")
+        guion("3.1 — pedido pagado", tu="Señala en Chrome el aviso verde y el estado PAGADO.",
+              di="El pedido queda pagado, pero no porque lo diga el navegador: lo confirma el proveedor con un aviso firmado al backend.")
+        pausa()
 
-        cls()
-        correr_py("ver_cadena.py", "webhook")
-        pausa("3.2 webhook firmado — sube con la rueda para recorrer la salida")
-        cls()
-        correr_py("ver_bd.py", "ultimo")
-        pausa("3.3 base de datos")
+        cmd, ver = py("ver_cadena.py", "webhook")
+        visor(ver, cmd, resaltar=["payments/webhook desde", r"PATCH /orders/\d+/status: X-Service-Key",
+                                  "PENDIENTE_PAGO -> PAGADO", "webhook ACEPTADO", "SP_CONFIRMAR_PAGO",
+                                  "INSERT INTO OUTBOX_EVENTO", r"\[tx\] COMMIT"])
+        guion("3.2 — la confirmación firmada", tu="Señala las líneas amarillas en orden.",
+              di="[▶1] Este aviso viene del proveedor, no de un usuario, así que no pasa por el Auth Service; lo protege una "
+                 "firma. [▶2 y ▶3] Orders marcó el pedido como pagado solo porque la orden vino de payments, con su clave; "
+                 "ningún otro servicio puede hacerlo. [▶4] Payments verificó la firma con el secreto que obtuvo de Vault. "
+                 "[▶5 a ▶7] Luego, en una sola transacción, confirmó el pago, emitió la boleta y guardó las tareas siguientes, "
+                 "para que nada se pierda si un servicio está caído.")
+        pausa()
+        cmd, ver = py("ver_bd.py", "ultimo")
+        visor(ver, cmd, todas=["PAGADO", "APROBADO", "ENVIADO", "B-0"])
+        guion("3.3 — la base de datos", tu="Señala las filas amarillas.",
+              di="Esta es una consulta directa a Oracle, no la pantalla: pedido pagado, pago aprobado por 3.990, boleta emitida "
+                 "y todas las tareas enviadas. Si recargo la tienda, el pedido sigue pagado porque vive en la base.")
+        pausa()
 
         # ---------------- Parte 4: rechazos
-        cls()
-        correr("curl.exe" if os.name == "nt" else "curl", "-s", "-i", f"{BASE}/api/v1/orders/me")
-        print()
-        correr_py("ver_cadena.py", "mispedidos")
-        pausa("4.1 sin sesión")
+        visor(f"curl.exe -i {BASE}/api/v1/orders/me",
+              ["curl.exe" if os.name == "nt" else "curl", "-s", "-i", f"{BASE}/api/v1/orders/me"], resaltar=["401"])
+        cmd, ver = py("ver_cadena.py", "mispedidos")
+        visor(ver, cmd, resaltar=["401 NO enrutado"], cls_=False)
+        guion("4.1 — sin sesión", tu="Señala ▶1 (401) y ▶2 (NO enrutado).",
+              di="Sin sesión, la respuesta es 401 y el Gateway no enruta: orders nunca recibe la petición.")
+        pausa()
 
-        cls()
         tienda.bring_to_front()
-        r = tienda.evaluate("""async () => { const r = await api('/products', {method:'POST',
-                 body:{nombre:'Producto pirata', categoria:'Botellas', precio:1, stock:1}}); return r.status; }""")
-        print(f"Desde la tienda (sesión de cliente) se intentó crear un producto: HTTP {r}.")
-        print("En Chrome, en Network, se ve la fila 'products' en rojo con 403.")
-        print()
-        correr_py("ver_cadena.py", "producto")
-        pausa("4.2 rol sin permiso")
+        tienda.evaluate("""async () => { await api('/products', {method:'POST',
+                 body:{nombre:'Producto pirata', categoria:'Botellas', precio:1, stock:1}}); }""")
+        cmd, ver = py("ver_cadena.py", "producto")
+        visor(ver, cmd, resaltar=["DENEGADO", "403 NO enrutado"])
+        guion("4.2 — rol sin permiso",
+              tu="En Chrome, Network: señala la fila 'products' en rojo (403). Luego en PowerShell las líneas amarillas.",
+              di="Como cliente intento crear un producto directamente en la API. [▶1] El Auth Service lo deniega porque "
+                 "requiere ADMIN, [▶2] y el Gateway no enruta.")
+        pausa()
 
-        cls()
-        correr_py("webhook_falso.py", "1")
-        print()
-        correr_py("ver_cadena.py", "demo-webhook-falso")
-        pausa("4.3 pago falso")
+        cmd, ver = py("webhook_falso.py", "1")
+        visor(ver, cmd, resaltar=["Respuesta: 401"], ocultar=["Para ver qué hizo"])
+        cmd, ver = py("ver_cadena.py", "demo-webhook-falso")
+        visor(ver, cmd, resaltar=["webhook RECHAZADO"], cls_=False)
+        guion("4.3 — pago falso", tu="Señala ▶1 y ▶2.",
+              di="Alguien envía un aviso falso diciendo que el pedido se pagó con un peso. Payments verifica la firma con su "
+                 "secreto de Vault, no coincide, y lo rechaza sin tocar la base.")
+        pausa()
 
-        cls()
-        correr_py("vault_permiso.py")
-        pausa("4.4 Vault")
+        cmd, ver = py("vault_permiso.py")
+        visor(ver, cmd, resaltar=[r"\[ENTREGA\]", r"\[NIEGA\]"])
+        guion("4.4 — Vault solo entrega lo propio", tu="Señala ▶1 y ▶2.",
+              di="Con el token de orders, Vault entrega la clave de su base de datos, pero niega el secreto de pagos. Si "
+                 "alguien compromete orders, no puede falsificar pagos.")
+        pausa()
 
         # ---------------- Parte 5
-        cls()
         res = ctx.new_page()
         res.goto(f"{GH}/evidencia/eval3/RUN01/registro.md")
-        pausa("5.1 resultados — baja lentamente por la tabla en Chrome")
+        guion("5.1 — resultados", tu="En Chrome baja lentamente por la tabla de pruebas.",
+              di="Esto no es solo una demo. 22 pruebas automáticas parten desde el navegador y guardan captura, red, logs por "
+                 "cid y una consulta a la base. Las corrí tres veces desde la base limpia, dos en escritorio y una en celular "
+                 "emulado: 63 de 63 aprobadas, más 85 de 85 pruebas de regresión.")
+        pausa()
         bit = ctx.new_page()
         bit.goto(f"{GH}/docs/eval3/04_bitacora_e_incidencias.md")
         try:
             bit.get_by_text("INC-01 — Toda ruta protegida", exact=False).first.scroll_into_view_if_needed(timeout=8000)
         except Exception:
             pass
-        pausa("5.1 bitácora INC-01")
-        pausa("5.2 límites y cierre — detén la grabación y luego presiona Enter")
+        guion("5.1 — errores corregidos", tu="Señala el título INC-01 en Chrome.",
+              di="Los ensayos encontraron tres defectos reales. Por ejemplo, todas las rutas protegidas respondían 401 porque "
+                 "el Gateway enviaba la consulta al Auth Service sin su largo. Lo corregimos y lo volvimos a probar. Los "
+                 "registros que fallaron se conservan.")
+        pausa()
+        guion("5.2 — límites y cierre", tu="Al terminar de hablar, detén la grabación y presiona Enter.",
+              di="Lo que no está demostrado: la pasarela y el correo son de prueba, el celular fue emulado, Vault está en modo "
+                 "laboratorio, la expiración de pedidos impagos no se probó y no hubo pruebas de rendimiento. Por eso no digo "
+                 "que esté listo para producción. Lo que sí sostengo con evidencia es que, en el entorno evaluado, el módulo de "
+                 "pedidos y pagos funciona de punta a punta, y con eso la plataforma comercial cumple su objetivo. Gracias.")
+        pausa()
+        tmp = COLA / "999.tmp"
+        tmp.write_text(json.dumps({"fin": True}), encoding="utf-8")
+        tmp.replace(COLA / "999.json")
         ctx.close()
-    print("Fin de la demostración.")
+    print("Fin de la demostración. Puedes cerrar las ventanas.")
 
 
 if __name__ == "__main__":
