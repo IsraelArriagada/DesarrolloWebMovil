@@ -118,6 +118,7 @@ Los ensayos encontraron **tres defectos reales de integración**; los tres se co
 | INC-03 | Detalle eternamente en "Cargando…" con inventory caído | Campo GraphQL no anulable que propagaba el `null`, y una pantalla que no lo toleraba | `producto` anulable y aviso de datos parciales | ENSAYO03 y RUN01–02 (P18) |
 | INC-04 | Token raíz de Vault en logs de evidencia | Vault en modo dev lo imprime al arrancar | Depuración obligatoria y revisión de toda la carpeta | 0 valores secretos en `evidencia/` |
 | INC-05 | Textos inexactos en el log del Gateway (webhook "vía nginx") | Texto fijo | **Abierta** (baja): no se cambió el sistema después de las corridas oficiales | — |
+| INC-06 | La línea `GW AUTH` del Gateway no lleva cid | La autenticación corre antes del middleware que fija el cid | **Abierta** (baja): `ver_cadena.py` la asocia por posición; corrección pendiente | — |
 
 Los registros originales con fallas (ENSAYO01: 7/22, ENSAYO02: 20/22, ENSAYO03: 21/22) se conservan sin modificar y **no se suman** a los resultados de la versión final.
 

@@ -39,9 +39,34 @@ if cid.lower() in ATAJOS:
 orden = [("gateway", "API GATEWAY"), ("auth", "AUTH SERVICE"), ("clients", "CLIENTS"), ("inventory", "INVENTORY"),
          ("orders", "ORDERS"), ("payments", "PAYMENTS"), ("delivery", "DELIVERY"), ("notifications", "NOTIFICATIONS"),
          ("graphql", "GRAPHQL GATEWAY"), ("pasarela", "PASARELA (doble del proveedor)")]
+import re as _re
+_hora = _re.compile(r"^\s*(\d\d:\d\d:\d\d\.\d{3})")
+
+
+def _gw_auth_sin_cid(todas, cid):
+    """INC-06: el Gateway valida con el Auth Service apenas recibe la petición, antes de su línea "GW <-", y esa
+    línea "GW AUTH" se escribe SIN cid. Se toma la línea GW AUTH (sin cid) inmediatamente anterior a cada
+    "GW <-" de este cid en el log, que es la consulta de esta misma petición."""
+    res, usadas = [], set()
+    for i, l in enumerate(todas):
+        if cid not in l:
+            continue
+        if "GW <-" in l and "con JWT" in l:
+            # la más cercana hacia atrás (hasta 3 líneas, por si otra petición se intercaló)
+            for j in range(i - 1, max(i - 4, -1), -1):
+                if "GW AUTH" in todas[j] and "cid=" not in todas[j] and j not in usadas:
+                    usadas.add(j)
+                    res.append(todas[j].rstrip() + "   [sin cid en el log: es la consulta de esta petición]")
+                    break
+        res.append(l)
+    return res
+
+
 for svc, titulo in orden:
     _, out = run(["docker", "compose", "logs", "--no-color", "--no-log-prefix", svc], timeout=60)
     lineas = [limpiar(l) for l in out.splitlines() if cid in l]
+    if svc == "gateway":
+        lineas = _gw_auth_sin_cid([limpiar(l) for l in out.splitlines()], cid)
     if not lineas:
         continue
     print(f"\n===== {titulo} ({svc}) =====")

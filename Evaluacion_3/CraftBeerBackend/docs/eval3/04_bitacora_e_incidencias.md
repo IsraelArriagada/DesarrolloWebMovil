@@ -82,6 +82,17 @@ Todas las fechas son del 8-dic-2026, hora de Chile (UTC−03:00). Los commits es
 | Decisión | No se corrige en la versión evaluada para no cambiar el sistema después de las corridas oficiales. Se declara en las limitaciones y se corrige en la próxima versión |
 | Estado | **Abierta** |
 
+### INC-06 — La consulta del Gateway al Auth Service se registra sin cid (abierta, baja)
+| Campo | Contenido |
+|---|---|
+| Origen | Preparación del video (8-dic, 23:19): `ver_cadena.py pedido` no mostraba la línea `GW AUTH` |
+| Síntoma | La línea `GW AUTH: consulta a Auth Service …` aparece en el log del Gateway pero sin `cid=…`, por lo que un filtro por cid no la encuentra |
+| Impacto | Bajo: la consulta sí ocurre en cada ruta protegida (la línea existe y el Auth Service registra la misma validación **con** el cid); solo dificulta la correlación en el log del Gateway |
+| Causa | **Confirmada en los logs:** al registrar un esquema de autenticación, ASP.NET Core agrega la autenticación al inicio del pipeline, antes del middleware que fija el cid. Por eso la línea `GW AUTH` aparece inmediatamente **antes** de `GW <-` de la misma petición |
+| Mitigación | `scripts/ver_cadena.py` agrega la línea `GW AUTH` sin cid más cercana anterior a cada `GW <-` de la petición y la marca como tal (50 de 57 casos en RUN01 son contiguos; el resto con 1–3 líneas intercaladas por peticiones simultáneas) |
+| Corrección pendiente | Fijar el cid antes de la autenticación (middleware de correlación como primer componente) y escribirlo en la línea `GW AUTH`. No se aplica a la versión evaluada para no cambiar el sistema después de las corridas oficiales |
+| Estado | **Abierta** |
+
 ## 3. Comprobación posterior y regresión
 
 | Control | Versión | Resultado | Evidencia |
