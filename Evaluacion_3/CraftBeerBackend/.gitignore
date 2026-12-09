@@ -8,3 +8,4 @@ __pycache__/
 # Estado temporal de scripts/prueba_persistencia.py
 .persistencia.json
 .demo_perfil_chrome/
+.demo_cola/
